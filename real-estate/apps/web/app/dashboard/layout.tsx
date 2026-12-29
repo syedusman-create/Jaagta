@@ -11,7 +11,7 @@ import MobileNav from '@/components/navigation/mobile-nav'
 import Nav from '@/components/navigation/nav'
 import UserMenu from '@/components/navigation/user-menu'
 
-import { getNavigationForRole } from '@/lib/auth/navigation'
+import { getNavigationForRole, PLATFORM_NAVIGATION } from '@/lib/auth/navigation'
 import { normalizeCrmRole } from '@/lib/auth/roles'
 import { createClient } from '@/lib/backend/server'
 
@@ -54,19 +54,17 @@ export default async function DashboardLayout({
     redirect('/unauthorized')
   }
 
-  const { data: agency } = await backend
-    .from('tenants')
-    .select('name')
-    .eq('id', profile.tenant_id)
-    .maybeSingle()
+  const [{ data: agency }, { data: isPlatformAdmin }] = await Promise.all([
+    backend.from('tenants').select('name').eq('id', profile.tenant_id).maybeSingle(),
+    backend.rpc('is_platform_admin'),
+  ])
 
   const fullName =
     profile?.full_name ??
     user.email ??
     'User'
 
-  const navigation =
-    getNavigationForRole(role)
+  const navigation = [...getNavigationForRole(role), ...(isPlatformAdmin ? [PLATFORM_NAVIGATION] : [])]
 
   return (
     <AppShell

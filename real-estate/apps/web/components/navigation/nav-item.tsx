@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  Building,
   Building2,
   CalendarDays,
   CheckSquare,
@@ -41,6 +42,7 @@ const ICONS: Record<
   reports: BarChart3,
   imports: UploadCloud,
   team: Users,
+  agencies: Building,
 }
 
 export default function NavItem({

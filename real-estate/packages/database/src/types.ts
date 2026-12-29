@@ -5,6 +5,39 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      agency_invites: {
+        Row: {
+          agency_name: string
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          tenant_id: string | null
+          used_at: string | null
+        }
+        Insert: {
+          agency_name: string
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          tenant_id?: string | null
+          used_at?: string | null
+        }
+        Update: {
+          agency_name?: string
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          tenant_id?: string | null
+          used_at?: string | null
+        }
+        Relationships: []
+      }
       agency_sites: {
         Row: {
           about: string | null
@@ -875,6 +908,21 @@ export type Database = {
           is_default?: boolean
           name?: string
           tenant_id?: string
+        }
+        Relationships: []
+      }
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1929,6 +1977,10 @@ export type Database = {
         Args: { p_code: string }
         Returns: string
       }
+      agency_invite_details: {
+        Args: { p_code: string }
+        Returns: { agency_name: string | null }[]
+      }
       agency_site: {
         Args: { p_slug: string }
         Returns: Json
@@ -1938,7 +1990,7 @@ export type Database = {
         Returns: Json
       }
       create_agency: {
-        Args: { p_agency_name: string; p_full_name: string; p_phone?: string | null }
+        Args: { p_code: string; p_agency_name: string; p_full_name: string; p_phone?: string | null }
         Returns: string
       }
       crm_can_manage_tenant: {
@@ -1972,6 +2024,10 @@ export type Database = {
       invite_details: {
         Args: { p_code: string }
         Returns: { agency_name: string | null; full_name: string | null; email: string | null }[]
+      }
+      is_platform_admin: {
+        Args: Record<never, never>
+        Returns: boolean
       }
       log_call: {
         Args: { p_lead_id: string; p_outcome: Database['public']['Enums']['crm_call_outcome']; p_notes?: string | null; p_next_at?: string | null }

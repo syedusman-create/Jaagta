@@ -159,10 +159,7 @@ export function LoginForm() {
 
       <div className="mt-8 border-t border-brand-navy/10 pt-6">
         <p className="text-center text-sm leading-6 text-brand-navy/60">
-          New to Jaagta?{' '}
-          <Link href="/signup" className="font-semibold text-brand-gold-dark hover:text-brand-navy">
-            Create your agency
-          </Link>
+          New here? Open the invite link that Jaagta or your manager sent you.
         </p>
 
         <Link
