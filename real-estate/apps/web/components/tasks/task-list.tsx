@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import {
+  cancelTask,
   completeTask,
   startTask,
 } from '@/app/dashboard/tasks/actions'
@@ -30,10 +31,6 @@ function formatDate(value: string | null) {
 }
 
 function isOverdue(task: TaskListItem) {
-  if (!task.due_at) {
-    return false
-  }
-
   if (
     task.status === 'completed' ||
     task.status === 'cancelled' ||
@@ -42,7 +39,7 @@ function isOverdue(task: TaskListItem) {
     return false
   }
 
-  return new Date(task.due_at).getTime() < Date.now()
+  return new Date(task.due_at ?? task.scheduled_at).getTime() < Date.now()
 }
 
 function priorityVariant(
@@ -169,7 +166,13 @@ export function TaskList({
                   {task.person_name && (
                     <span>
                       Contact:{' '}
-                      {task.person_name}
+                      {task.lead_id ? (
+                        <Link href={`/dashboard/leads/${task.lead_id}`} className="font-medium text-foreground underline underline-offset-4">
+                          {task.person_name}
+                        </Link>
+                      ) : (
+                        task.person_name
+                      )}
                     </span>
                   )}
                 </div>
@@ -207,6 +210,18 @@ export function TaskList({
                       size="sm"
                     >
                       Complete
+                    </Button>
+                  </form>
+                )}
+                {task.status === 'pending' && (
+                  <form
+                    action={async () => {
+                      'use server'
+                      await cancelTask(task.id)
+                    }}
+                  >
+                    <Button type="submit" size="sm" variant="ghost">
+                      Cancel
                     </Button>
                   </form>
                 )}

@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionForm } from '@/components/ui/action-form'
 import {
   useEffect,
   useMemo,
@@ -104,7 +105,7 @@ export function InventoryCreateForm({
     )
 
   return (
-    <form
+    <ActionForm
       action={formAction}
       className="space-y-8 rounded-lg border bg-card p-6"
     >
@@ -598,6 +599,6 @@ export function InventoryCreateForm({
             : 'Create property'}
         </button>
       </div>
-    </form>
+    </ActionForm>
   )
 }

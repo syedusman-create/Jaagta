@@ -104,8 +104,6 @@ export async function updateLead(
     const { backend } = await currentUser()
 
     const leadId = text(formData.get('lead_id'))
-    const statusId =
-      text(formData.get('status_id')) || null
     const priority = text(formData.get('priority'))
     const temperature = text(
       formData.get('temperature'),
@@ -132,9 +130,7 @@ export async function updateLead(
     const { data: lead, error: leadError } =
       await backend
         .from('leads')
-        .select(
-          'id, pipeline_id, assigned_user_id',
-        )
+        .select('id')
         .eq('id', leadId)
         .maybeSingle()
 
@@ -149,38 +145,6 @@ export async function updateLead(
       priority: priority as LeadPriority,
       temperature: temperature as LeadTemperature,
       notes: notes || null,
-      status_id: statusId,
-    }
-
-    if (statusId) {
-      const { data: stage, error: stageError } =
-        await backend
-          .from('pipeline_stages')
-          .select('id, pipeline_id')
-          .eq('id', statusId)
-          .maybeSingle()
-
-      if (stageError || !stage) {
-        return {
-          ok: false,
-          message:
-            'Selected pipeline stage is invalid.',
-        }
-      }
-
-      if (
-        lead.pipeline_id &&
-        stage.pipeline_id !== lead.pipeline_id
-      ) {
-        return {
-          ok: false,
-          message:
-            'Stage does not belong to this lead pipeline.',
-        }
-      }
-
-      payload.pipeline_id =
-        lead.pipeline_id ?? stage.pipeline_id
     }
 
     const { data: changed, error } = await backend
@@ -544,4 +508,34 @@ export async function refreshRecommendations(
   revalidatePath(
     `/dashboard/leads/${leadId}`,
   )
+}
+
+const outcomes = new Set(['connected', 'no_answer', 'busy', 'callback_requested', 'wrong_number'])
+
+export async function logCall(
+  previous: LeadActionState & { saved: number },
+  formData: FormData,
+): Promise<LeadActionState & { saved: number }> {
+  const failed = (message: string) => ({ ok: false, message, saved: previous.saved })
+  const { backend } = await currentUser()
+  const leadId = text(formData.get('lead_id'))
+  const outcome = text(formData.get('outcome'))
+  const next = text(formData.get('next_at'))
+
+  if (!outcomes.has(outcome)) return failed('Choose what happened.')
+
+  // The form sends Indian time with no zone; the server's own clock is UTC
+  const nextAt = next ? new Date(`${next}+05:30`) : null
+  if (nextAt && !(nextAt.getTime() > Date.now())) return failed('Choose a follow-up time in the future.')
+
+  const { error } = await backend.rpc('log_call', {
+    p_lead_id: leadId,
+    p_outcome: outcome,
+    p_notes: text(formData.get('notes')) || null,
+    p_next_at: nextAt?.toISOString() ?? null,
+  })
+  if (error) return failed(error.message)
+
+  revalidatePath('/dashboard', 'layout')
+  return { ok: true, message: nextAt ? 'Call saved and follow-up planned.' : 'Call saved.', saved: previous.saved + 1 }
 }

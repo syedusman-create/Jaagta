@@ -75,14 +75,6 @@ export default async function CreateLeadPage() {
             </p>
           </div>
         </div>
-
-        <Link
-          href="/dashboard/leads"
-          className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-        >
-          <ArrowLeft className="mr-2 size-4" />
-          Back to leads
-        </Link>
       </header>
 
       <LeadCreateForm

@@ -89,7 +89,7 @@ const NAVIGATION: NavigationGroup[] = [
         permission: 'reports.view',
       },
       {
-        label: 'Import Center',
+        label: 'Import',
         href: '/dashboard/imports',
         icon: 'imports',
         permission: 'imports.leads',

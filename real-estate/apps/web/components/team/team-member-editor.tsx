@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionForm } from '@/components/ui/action-form'
 import {
   useActionState,
   useEffect,
@@ -85,7 +86,7 @@ export function TeamMemberEditor({
         </p>
       </div>
 
-      <form
+      <ActionForm
         action={formAction}
         className="space-y-4"
       >
@@ -213,7 +214,7 @@ export function TeamMemberEditor({
               ? 'Save changes'
               : 'Create invite link'}
         </Button>
-      </form>
+      </ActionForm>
     </div>
   )
 }

@@ -7,6 +7,7 @@ import {
 } from '@/lib/crm/inventory/project-types'
 
 type Props = {
+  canManage: boolean
   projectId: string
   configurations: InventoryConfiguration[]
 }
@@ -14,6 +15,7 @@ type Props = {
 export function ProjectConfigurations({
   projectId,
   configurations,
+  canManage,
 }: Props) {
   return (
     <Card>
@@ -28,12 +30,12 @@ export function ProjectConfigurations({
             </p>
           </div>
 
-          <Link
+          {canManage ? (<Link
             href={`/dashboard/inventory/projects/${projectId}/configurations/new`}
             className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
           >
             Add configuration
-          </Link>
+          </Link>) : null}
         </div>
 
         {configurations.length === 0 ? (
@@ -146,12 +148,12 @@ export function ProjectConfigurations({
                       </td>
 
                       <td className="px-4 py-3">
-                        <Link
+                        {canManage ? (<Link
                           href={`/dashboard/inventory/projects/${projectId}/configurations/${configuration.id}/edit`}
                           className="text-sm font-medium hover:underline"
                         >
                           Edit
-                        </Link>
+                        </Link>) : null}
                       </td>
                     </tr>
                   ),

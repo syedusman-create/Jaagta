@@ -1,14 +1,6 @@
 import Link from 'next/link'
 
-type DealHeaderProps = {
-  query?: string
-  status?: string
-}
-
-export function DealHeader({
-  query = '',
-  status = 'all',
-}: DealHeaderProps) {
+export function DealHeader() {
   return (
     <div className="page-header">
       <div>
@@ -17,7 +9,7 @@ export function DealHeader({
         <h1>Opportunities</h1>
 
         <p className="muted">
-          Move qualified leads through viewing, negotiation and closure.
+          Every buyer with a stage. Open a buyer to change the stage, home or price.
         </p>
       </div>
 

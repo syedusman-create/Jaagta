@@ -43,6 +43,8 @@ export default function LeadCallHistory({
                   <div className="mt-1 text-xs text-muted-foreground">
                     {formatDate(call.started_at)}
                   </div>
+
+                  {call.notes ? <p className="mt-2 text-sm">{call.notes}</p> : null}
                 </div>
 
                 <div className="text-sm capitalize text-muted-foreground">

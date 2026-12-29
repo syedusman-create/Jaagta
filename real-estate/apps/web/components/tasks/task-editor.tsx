@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionForm } from '@/components/ui/action-form'
 import { useActionState } from 'react'
 
 import { createTask } from '@/app/dashboard/tasks/actions'
@@ -11,6 +12,8 @@ import {
 } from '@/lib/crm/tasks/types'
 
 type TaskEditorProps = {
+  currentUserId: string
+  leadId?: string
   users: Array<{
     id: string
     full_name: string
@@ -18,7 +21,6 @@ type TaskEditorProps = {
 
   leads?: Array<{
     id: string
-    person_id: string
     person_name: string
   }>
 }
@@ -31,6 +33,8 @@ const initialState = {
 export function TaskEditor({
   users,
   leads = [],
+  leadId = '',
+  currentUserId,
 }: TaskEditorProps) {
   const [state, action, pending] = useActionState(
     createTask,
@@ -38,7 +42,7 @@ export function TaskEditor({
   )
 
   return (
-    <form
+    <ActionForm
       action={action}
       className="space-y-5 rounded-xl border bg-card p-5"
     >
@@ -48,7 +52,7 @@ export function TaskEditor({
         </h2>
 
         <p className="text-sm text-muted-foreground">
-          Add a manual CRM action for an agent or follow-up workflow.
+          Something to do for a buyer, or for the office.
         </p>
       </div>
 
@@ -82,7 +86,7 @@ export function TaskEditor({
           <select
             id="task_type"
             name="task_type"
-            defaultValue="custom"
+            defaultValue="followup"
             className="h-10 w-full rounded-md border bg-background px-3 text-sm"
           >
             {TASK_TYPES.map((type) => (
@@ -136,7 +140,7 @@ export function TaskEditor({
           <select
             id="assigned_to"
             name="assigned_to"
-            defaultValue=""
+            defaultValue={currentUserId}
             className="h-10 w-full rounded-md border bg-background px-3 text-sm"
           >
             <option value="">
@@ -165,7 +169,7 @@ export function TaskEditor({
           <select
             id="lead_id"
             name="lead_id"
-            defaultValue=""
+            defaultValue={leadId}
             className="h-10 w-full rounded-md border bg-background px-3 text-sm"
           >
             <option value="">
@@ -188,7 +192,7 @@ export function TaskEditor({
             htmlFor="scheduled_at"
             className="text-sm font-medium"
           >
-            Scheduled at
+            When
           </label>
 
           <input
@@ -205,7 +209,7 @@ export function TaskEditor({
             htmlFor="due_at"
             className="text-sm font-medium"
           >
-            Due at
+            Finish by (optional)
           </label>
 
           <input
@@ -255,6 +259,6 @@ export function TaskEditor({
           ? 'Creating...'
           : 'Create task'}
       </button>
-    </form>
+    </ActionForm>
   )
 }

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { can } from '@/lib/auth/access'
 import { createClient } from '@/lib/backend/server'
 import { ProjectDetail } from '@/components/inventory/project-detail'
 import { ProjectConfigurations } from '@/components/inventory/project-configurations'
@@ -15,6 +16,7 @@ export default async function ProjectPage({
 }: Props) {
   const { id } = await params
   const backend = await createClient()
+  const canManage = await can('inventory.manage')
 
   const [
     projectResult,
@@ -97,6 +99,7 @@ export default async function ProjectPage({
   return (
     <div className="space-y-8">
       <ProjectDetail
+        canManage={canManage}
         project={{
           ...projectResult.data,
           developer,
@@ -114,6 +117,7 @@ export default async function ProjectPage({
       />
 
       <ProjectConfigurations
+        canManage={canManage}
         projectId={id}
         configurations={
           configurationsResult.data ?? []

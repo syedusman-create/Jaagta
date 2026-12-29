@@ -40,7 +40,7 @@ export function DealList({ deals }: DealListProps) {
     return (
       <section className="panel">
         <div className="empty">
-          No opportunities match the current filters.
+          Nothing here yet. Open a lead and give it a stage, and it appears here.
         </div>
       </section>
     )
@@ -76,7 +76,7 @@ export function DealList({ deals }: DealListProps) {
                   <span
                     className={`badge ${statusClass(deal.status)}`}
                   >
-                    {deal.status}
+                    {deal.status === 'paused' ? 'on hold' : deal.status}
                   </span>
                 </div>
 
@@ -104,7 +104,7 @@ export function DealList({ deals }: DealListProps) {
 
                 <span className="muted small">
                   {deal.expected_close_date
-                    ? `Close ${deal.expected_close_date}`
+                    ? `Close ${new Date(deal.expected_close_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`
                     : 'No close date'}
                   {' · '}
                   {probability}%

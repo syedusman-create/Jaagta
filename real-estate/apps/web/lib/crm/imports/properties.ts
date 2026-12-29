@@ -1,23 +1,12 @@
 import type { BackendClient } from '@/lib/backend/server'
 
 import type {
-  ImportColumnMapping,
   ImportExecutionResult,
   ImportRow,
 } from './types'
 
-function value(
-  row: ImportRow,
-  mapping: ImportColumnMapping,
-  field: string,
-): string {
-  const column = mapping[field]
-
-  if (!column) {
-    return ''
-  }
-
-  return row.values[column]?.trim() ?? ''
+function value(row: ImportRow, field: string): string {
+  return row.values[field] ?? ''
 }
 
 function nullableNumber(
@@ -45,7 +34,6 @@ function slugify(valueToSlugify: string): string {
 export async function executePropertyImport(
   backend: BackendClient,
   rows: ImportRow[],
-  mapping: ImportColumnMapping,
 ): Promise<ImportExecutionResult> {
   let importedRows = 0
   let skippedRows = 0
@@ -61,7 +49,6 @@ export async function executePropertyImport(
     try {
       const projectName = value(
         row,
-        mapping,
         'project_name',
       )
 
@@ -70,7 +57,7 @@ export async function executePropertyImport(
       }
 
       const projectSlug =
-        value(row, mapping, 'project_slug') ||
+        value(row, 'project_slug') ||
         slugify(projectName)
 
       if (!projectSlug) {
@@ -80,16 +67,12 @@ export async function executePropertyImport(
       }
 
       /*
-       * Resolve developer when one is supplied.
-       *
-       * Developers are global inventory entities, so this lookup
-       * intentionally does not use a tenant filter.
+       * Find the builder, or add one.
        */
       let developerId: string | null = null
 
       const developerName = value(
         row,
-        mapping,
         'developer_name',
       )
 
@@ -111,6 +94,16 @@ export async function executePropertyImport(
         }
 
         developerId = developer?.id ?? null
+
+        if (!developerId) {
+          const { data: added, error: addError } = await backend
+            .from('developers')
+            .insert({ name: developerName, slug: slugify(developerName) })
+            .select('id')
+            .single()
+          if (addError) throw new Error(`Unable to add the builder: ${addError.message}`)
+          developerId = added.id
+        }
       }
 
       /*
@@ -149,74 +142,64 @@ export async function executePropertyImport(
             property_category:
               value(
                 row,
-                mapping,
                 'property_category',
               ) || 'primary_sale',
             property_type:
               value(
                 row,
-                mapping,
                 'property_type',
               ) || 'apartment',
             city:
-              value(row, mapping, 'city') || null,
+              value(row, 'city') || null,
             state:
-              value(row, mapping, 'state') || null,
+              value(row, 'state') || null,
             postal_code:
-              value(row, mapping, 'postal_code') || null,
+              value(row, 'postal_code') || null,
             address_line_1:
               value(
                 row,
-                mapping,
                 'address_line_1',
               ) || null,
             address_line_2:
               value(
                 row,
-                mapping,
                 'address_line_2',
               ) || null,
             status:
               value(
                 row,
-                mapping,
                 'project_status',
               ) || 'upcoming',
             launch_date:
               value(
                 row,
-                mapping,
                 'launch_date',
               ) || null,
             possession_date:
               value(
                 row,
-                mapping,
                 'possession_date',
               ) || null,
             rera_number:
               value(
                 row,
-                mapping,
                 'rera_number',
               ) || null,
             description:
               value(
                 row,
-                mapping,
                 'description',
               ) || null,
             highlights:
               value(
                 row,
-                mapping,
                 'highlights',
               ) || null,
             price_min: nullableNumber(
-              value(row, mapping, 'price_min'),
+              value(row, 'price_min'),
             ),
             price_max: nullableNumber(
-              value(row, mapping, 'price_max'),
+              value(row, 'price_max'),
             ),
           })
           .select('id')
@@ -246,7 +229,6 @@ export async function executePropertyImport(
        */
       const configurationName = value(
         row,
-        mapping,
         'configuration_name',
       )
 
@@ -290,7 +272,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'bedrooms',
                   ),
                 ) ?? 0,
@@ -298,7 +279,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'bathrooms',
                   ),
                 ),
@@ -306,7 +286,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'carpet_area_min',
                   ),
                 ),
@@ -314,7 +293,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'carpet_area_max',
                   ),
                 ),
@@ -322,7 +300,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'builtup_area_min',
                   ),
                 ),
@@ -330,7 +307,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'builtup_area_max',
                   ),
                 ),
@@ -338,7 +314,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'super_builtup_area_min',
                   ),
                 ),
@@ -346,7 +321,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'super_builtup_area_max',
                   ),
                 ),
@@ -354,7 +328,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'price_min',
                   ),
                 ),
@@ -362,7 +335,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'price_max',
                   ),
                 ),
@@ -394,7 +366,6 @@ export async function executePropertyImport(
        */
       const unitNumber = value(
         row,
-        mapping,
         'unit_number',
       )
 
@@ -442,7 +413,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'floor_number',
                   ),
                 ),
@@ -450,7 +420,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'carpet_area_sqft',
                   ),
                 ),
@@ -458,7 +427,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'builtup_area_sqft',
                   ),
                 ),
@@ -466,7 +434,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'super_builtup_area_sqft',
                   ),
                 ),
@@ -474,7 +441,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'balcony_area_sqft',
                   ),
                 ),
@@ -482,7 +448,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'bedrooms',
                   ),
                 ),
@@ -490,21 +455,18 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'bathrooms',
                   ),
                 ),
               facing:
                 value(
                   row,
-                  mapping,
                   'facing',
                 ) || null,
               parking_count:
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'parking_count',
                   ),
                 ),
@@ -512,7 +474,6 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'asking_price',
                   ),
                 ),
@@ -520,14 +481,12 @@ export async function executePropertyImport(
                 nullableNumber(
                   value(
                     row,
-                    mapping,
                     'price_per_sqft',
                   ),
                 ),
               status:
                 value(
                   row,
-                  mapping,
                   'unit_status',
                 ) || 'available',
             })

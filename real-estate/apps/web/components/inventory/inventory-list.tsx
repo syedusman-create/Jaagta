@@ -1,3 +1,4 @@
+import { sentence } from '@/lib/utils'
 import Link from 'next/link'
 
 import {
@@ -192,7 +193,7 @@ export function InventoryList({
                         </div>
 
                         <div className="text-xs text-muted-foreground">
-                          {item.listing.status}
+                          {sentence(item.listing.status)}
                         </div>
                       </div>
                     ) : (

@@ -1,452 +1,52 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '../../../lib/backend/server'
-import type {
-  DealActionState,
-  DealStatus,
-} from '../../../lib/crm/deals/types'
 
-const DEAL_STATUSES: DealStatus[] = [
-  'open',
-  'won',
-  'lost',
-  'paused',
-]
+import { createClient } from '@/lib/backend/server'
+import { NOT_CHANGED } from '@/lib/backend/messages'
+import type { DealActionState } from '@/lib/crm/deals/types'
 
-type Context = {
-  backend: Awaited<ReturnType<typeof createClient>>
-  userId: string
-  profile: {
-    id: string
-    tenant_code: string
-    workspace_id: string | null
-    role: string
-    full_name: string
-  }
-}
+const failed = (message: string): DealActionState => ({ ok: false, message })
 
-async function context(): Promise<Context> {
+/** Saves a buyer's stage and the sale that goes with it. The database keeps the lead, the deal and the home in step. */
+export async function saveSale(_previous: DealActionState, form: FormData): Promise<DealActionState> {
+  const text = (name: string) => String(form.get(name) ?? '').trim()
   const backend = await createClient()
+  const leadId = text('lead_id')
+  const stageId = text('stage_id')
 
-  const { data: claims } =
-    await backend.auth.getClaims()
+  if (!stageId) {
+    const { data, error } = await backend.from('leads').update({ status_id: null }).eq('id', leadId).select('id')
+    if (error) return failed(error.message)
+    if (!data?.length) return failed(NOT_CHANGED)
+  } else {
+    const { data: stage } = await backend.from('pipeline_stages').select('stage_type').eq('id', stageId).maybeSingle()
+    if (!stage) return failed('Choose a stage.')
 
-  const userId = claims?.claims.sub
-
-  if (!userId) {
-    throw new Error('Authentication required')
-  }
-
-  const db = backend as any
-
-  const { data: profile, error } = await db
-    .from('users')
-    .select(
-      'id, tenant_code, workspace_id, role, full_name',
-    )
-    .eq('id', userId)
-    .maybeSingle()
-
-  if (error) {
-    throw new Error(error.message)
-  }
-
-  if (!profile) {
-    throw new Error('CRM profile not found')
-  }
-
-  return {
-    backend,
-    userId,
-    profile,
-  }
-}
-
-function parseMoney(value: FormDataEntryValue | null) {
-  if (
-    value === null ||
-    typeof value !== 'string' ||
-    !value.trim()
-  ) {
-    return null
-  }
-
-  const number = Number(value)
-
-  if (!Number.isFinite(number) || number < 0) {
-    throw new Error('Deal value must be a valid amount')
-  }
-
-  return number
-}
-
-function parseProbability(
-  value: FormDataEntryValue | null,
-) {
-  if (
-    value === null ||
-    typeof value !== 'string' ||
-    !value.trim()
-  ) {
-    return null
-  }
-
-  const number = Number(value)
-
-  if (
-    !Number.isInteger(number) ||
-    number < 0 ||
-    number > 100
-  ) {
-    throw new Error(
-      'Probability must be between 0 and 100',
-    )
-  }
-
-  return number
-}
-
-function nullableString(
-  value: FormDataEntryValue | null,
-) {
-  if (
-    value === null ||
-    typeof value !== 'string'
-  ) {
-    return null
-  }
-
-  const trimmed = value.trim()
-
-  return trimmed || null
-}
-
-async function ensureManagerOrOwner(
-  ctx: Context,
-  dealId: string,
-) {
-  const db = ctx.backend as any
-
-  const { data: deal, error } = await db
-    .from('deals')
-    .select(
-      'id, tenant_id, lead_id, owner_user_id',
-    )
-    .eq('id', dealId)
-    .maybeSingle()
-
-  if (error) {
-    throw new Error(error.message)
-  }
-
-  if (!deal) {
-    throw new Error('Opportunity not found')
-  }
-
-  const { data: canManage } = await db.rpc(
-    'crm_can_manage_tenant',
-  )
-
-  const ownsDeal =
-    deal.owner_user_id === ctx.userId
-
-  const { data: lead } = await db
-    .from('leads')
-    .select('assigned_user_id')
-    .eq('id', deal.lead_id)
-    .maybeSingle()
-
-  const ownsLead =
-    lead?.assigned_user_id === ctx.userId
-
-  if (!canManage && !ownsDeal && !ownsLead) {
-    throw new Error(
-      'You do not have permission to edit this opportunity',
-    )
-  }
-
-  return deal
-}
-
-export async function saveDeal(
-  input: {
-    deal_id: string
-    deal_name: string
-    deal_value: number | null
-    expected_close_date: string | null
-    probability: number | null
-    status: DealStatus
-    stage_id: string | null
-    owner_user_id: string | null
-    lost_reason: string | null
-    notes: string | null
-  },
-): Promise<DealActionState> {
-  try {
-    const ctx = await context()
-    const db = ctx.backend as any
-
-    if (!DEAL_STATUSES.includes(input.status)) {
-      throw new Error('Invalid opportunity status')
+    const lostReason = text('lost_reason')
+    if (stage.stage_type === 'closed_lost' && !lostReason) return failed('Write why it was lost.')
+    if (['under_contract', 'closed_won'].includes(stage.stage_type) && !text('unit_id')) {
+      return failed('Choose the home this buyer is taking.')
     }
 
-    if (!input.deal_name.trim()) {
-      throw new Error(
-        'Opportunity name is required',
-      )
+    const { data: dealId, error: openError } = await backend.rpc('ensure_lead_deal', { p_lead_id: leadId })
+    if (openError) return failed(openError.message)
+
+    const values: Record<string, unknown> = {
+      stage_id: stageId,
+      unit_id: text('unit_id') || null,
+      deal_value: text('deal_value') ? Number(text('deal_value')) : null,
+      status: form.get('paused') === 'on' ? 'paused' : 'open',
+      lost_reason: lostReason || null,
     }
+    // Not on the form once a sale is closed, and then it stays as it was
+    if (form.has('expected_close_date')) values.expected_close_date = text('expected_close_date') || null
 
-    if (
-      input.status === 'lost' &&
-      !input.lost_reason?.trim()
-    ) {
-      throw new Error(
-        'Lost reason is required when marking an opportunity lost',
-      )
-    }
-
-    const deal = await ensureManagerOrOwner(
-      ctx,
-      input.deal_id,
-    )
-
-    if (input.stage_id) {
-      const { data: stage } = await db
-        .from('pipeline_stages')
-        .select('id, pipeline_id')
-        .eq('id', input.stage_id)
-        .maybeSingle()
-
-      if (!stage) {
-        throw new Error(
-          'Selected pipeline stage was not found',
-        )
-      }
-
-      if (
-        deal.pipeline_id &&
-        stage.pipeline_id !== deal.pipeline_id
-      ) {
-        throw new Error(
-          'Selected stage does not belong to the opportunity pipeline',
-        )
-      }
-    }
-
-    if (input.owner_user_id) {
-      const { data: owner } = await db
-        .from('users')
-        .select('id, tenant_code, is_active')
-        .eq('id', input.owner_user_id)
-        .maybeSingle()
-
-      if (
-        !owner ||
-        owner.tenant_code !== ctx.profile.tenant_code ||
-        !owner.is_active
-      ) {
-        throw new Error(
-          'Selected owner is not an active user in this tenant',
-        )
-      }
-    }
-
-    const closed =
-      input.status === 'won' ||
-      input.status === 'lost'
-
-    const { error } = await db
-      .from('deals')
-      .update({
-        deal_name: input.deal_name.trim(),
-        deal_value: input.deal_value,
-        expected_close_date:
-          input.expected_close_date,
-        probability: input.probability,
-        status: input.status,
-        stage_id: input.stage_id,
-        owner_user_id:
-          input.owner_user_id,
-        lost_reason:
-          input.status === 'lost'
-            ? input.lost_reason
-            : null,
-        notes: input.notes,
-        closed_at: closed
-          ? deal.closed_at ?? new Date().toISOString()
-          : null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', input.deal_id)
-
-    if (error) {
-      throw new Error(error.message)
-    }
-
-    revalidatePath('/dashboard/deals')
-    revalidatePath(
-      `/dashboard/leads/${deal.lead_id}`,
-    )
-    revalidatePath('/dashboard')
-
-    return {
-      ok: true,
-      message: 'Opportunity saved.',
-    }
-  } catch (error) {
-    return {
-      ok: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Unable to save opportunity.',
-    }
+    const { data, error } = await backend.from('deals').update(values).eq('id', dealId).select('id')
+    if (error) return failed(error.message)
+    if (!data?.length) return failed(NOT_CHANGED)
   }
-}
 
-export async function saveDealForm(
-  _previous: DealActionState,
-  formData: FormData,
-): Promise<DealActionState> {
-  try {
-    return await saveDeal({
-      deal_id: String(
-        formData.get('deal_id') ?? '',
-      ),
-      deal_name: String(
-        formData.get('deal_name') ?? '',
-      ),
-      deal_value: parseMoney(
-        formData.get('deal_value'),
-      ),
-      expected_close_date:
-        nullableString(
-          formData.get(
-            'expected_close_date',
-          ),
-        ),
-      probability: parseProbability(
-        formData.get('probability'),
-      ),
-      status: String(
-        formData.get('status') ?? 'open',
-      ) as DealStatus,
-      stage_id: nullableString(
-        formData.get('stage_id'),
-      ),
-      owner_user_id: nullableString(
-        formData.get('owner_user_id'),
-      ),
-      lost_reason: nullableString(
-        formData.get('lost_reason'),
-      ),
-      notes: nullableString(
-        formData.get('notes'),
-      ),
-    })
-  } catch (error) {
-    return {
-      ok: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Invalid opportunity data.',
-    }
-  }
-}
-
-export async function createDeal(
-  input: {
-    lead_id: string
-    deal_name?: string
-  },
-): Promise<DealActionState & { dealId?: string }> {
-  try {
-    const ctx = await context()
-    const db = ctx.backend as any
-
-    if (!input.lead_id) {
-      throw new Error('Lead is required')
-    }
-
-    const { data: lead, error: leadError } =
-      await db
-        .from('leads')
-        .select(
-          'id, tenant_id, assigned_user_id',
-        )
-        .eq('id', input.lead_id)
-        .maybeSingle()
-
-    if (leadError) {
-      throw new Error(leadError.message)
-    }
-
-    if (!lead) {
-      throw new Error('Lead not found')
-    }
-
-    const { data: canManage } =
-      await db.rpc('crm_can_manage_tenant')
-
-    if (
-      !canManage &&
-      lead.assigned_user_id !== ctx.userId
-    ) {
-      throw new Error(
-        'You do not have permission to create an opportunity for this lead',
-      )
-    }
-
-    const { data: dealId, error } =
-      await db.rpc('ensure_lead_deal', {
-        p_lead_id: input.lead_id,
-        p_deal_name:
-          input.deal_name?.trim() || null,
-      })
-
-    if (error) {
-      throw new Error(error.message)
-    }
-
-    revalidatePath('/dashboard/deals')
-    revalidatePath(
-      `/dashboard/leads/${input.lead_id}`,
-    )
-    revalidatePath('/dashboard')
-
-    return {
-      ok: true,
-      message: 'Opportunity created.',
-      dealId,
-    }
-  } catch (error) {
-    return {
-      ok: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Unable to create opportunity.',
-    }
-  }
-}
-
-export async function createDealForm(
-  _previous: DealActionState,
-  formData: FormData,
-): Promise<DealActionState> {
-  const result = await createDeal({
-    lead_id: String(
-      formData.get('lead_id') ?? '',
-    ),
-    deal_name: String(
-      formData.get('deal_name') ?? '',
-    ),
-  })
-
-  return {
-    ok: result.ok,
-    message: result.message,
-  }
+  revalidatePath('/dashboard', 'layout')
+  return { ok: true, message: 'Saved.' }
 }

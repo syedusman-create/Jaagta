@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { Badge } from '@/components/ui/badge'
 
 type Props = {
@@ -40,17 +38,10 @@ export default function LeadHeader({
           </div>
 
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            {phone && <span>{phone}</span>}
-            {email && <span>{email}</span>}
+            {phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="font-medium text-foreground underline underline-offset-4">{phone}</a>}
+            {email && <a href={`mailto:${email}`} className="underline underline-offset-4">{email}</a>}
           </div>
         </div>
-
-        <Link
-          href="/dashboard/leads"
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          ← Back to leads
-        </Link>
       </div>
 
       <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">

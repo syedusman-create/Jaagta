@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionForm } from '@/components/ui/action-form'
 import { useActionState } from 'react'
 import Link from 'next/link'
 import {
@@ -35,7 +36,7 @@ export function ConfigurationEditor({
     )
 
   return (
-    <form
+    <ActionForm
       action={formAction}
       className="space-y-6 rounded-lg border bg-card p-6"
     >
@@ -317,6 +318,6 @@ export function ConfigurationEditor({
           Cancel
         </Link>
       </div>
-    </form>
+    </ActionForm>
   )
 }

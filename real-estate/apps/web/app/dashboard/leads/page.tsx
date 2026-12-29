@@ -372,6 +372,8 @@ export default async function LeadsPage({
           page={page}
           totalPages={totalPages}
           total={total}
+          search={search}
+          temperature={temperature}
         />
       </section>
     </div>

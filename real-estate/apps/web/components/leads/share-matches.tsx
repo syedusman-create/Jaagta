@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionForm } from '@/components/ui/action-form'
 import { useActionState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -61,7 +62,7 @@ export default function ShareMatches({
     : null
 
   return (
-    <form
+    <ActionForm
       action={formAction}
       className="space-y-4"
     >
@@ -167,6 +168,6 @@ export default function ShareMatches({
           Open WhatsApp with selected properties →
         </a>
       )}
-    </form>
+    </ActionForm>
   )
 }

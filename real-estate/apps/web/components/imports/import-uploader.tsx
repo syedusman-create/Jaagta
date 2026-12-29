@@ -74,7 +74,7 @@ export function ImportUploader({
     <div className="space-y-3">
       <label className="flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center hover:bg-muted/40">
         <span className="text-sm font-medium">
-          Choose CSV file
+          Choose a CSV file
         </span>
 
         <span className="mt-1 text-xs text-muted-foreground">

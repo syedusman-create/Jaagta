@@ -109,7 +109,7 @@ select pg_temp.ok('import: one new, one known, one bad row', (select r->0->>'is_
   from public.bulk_ingest_leads('[{"first_name":"New","phone":"+91 98","budget_max":"5000000","source_name":"99acres"},{"first_name":"Known","phone":"99"},{"first_name":"No contact"}]') r));
 select pg_temp.ok('imported lead counted under its source', (select leads = 1 from public.source_sales_performance where source_name = '99acres'));
 select pg_temp.ok('reports add up', (select total_leads = 3 and hot_leads = 1 and available_units = 2 from public.tenant_dashboard_metrics)
-  and (select sum(leads) = 2 from public.agent_sales_performance) and (select sum(opportunities) = 1 from public.sales_funnel_performance));
+  and (select sum(leads) = 2 from public.agent_sales_performance) and (select sum(opportunities) = 2 from public.sales_funnel_performance));
 update public.users set role = 'manager' where id = 'chetan';
 select pg_temp.login('chetan');
 select pg_temp.refused('a manager makes themselves admin', $$update public.users set role = 'admin' where id = 'chetan'$$);
@@ -185,6 +185,48 @@ set role authenticated; select pg_temp.login('asha');
 select pg_temp.ok('a new enquiry starts the clock again', (select waiting_since = last_enquiry_at and message = 'Still looking' from public.enquiry_inbox));
 update public.tasks set status = 'completed' where lead_id = pg_temp.id('enquiry') and status = 'pending';
 select pg_temp.ok('finishing the call-back task stops it too', (select waiting_since is null from public.enquiry_inbox));
+
+-- From stage to sale
+set role authenticated;
+select pg_temp.login('bala');
+insert into public.units (project_id, unit_number, asking_price) select id, u, 5000000 from public.projects, unnest(array['P-1','P-2']) u;
+insert into ids select 'p1', id from public.units where unit_number = 'P-1';
+with p as (insert into public.people (display_name) values ('Pipe One'), ('Pipe Two') returning id, display_name),
+  l as (insert into public.leads (person_id, assigned_user_id) select id, 'bala' from p returning id, person_id)
+insert into ids select 'lead ' || p.display_name, l.id from l join p on p.id = l.person_id;
+create function pg_temp.stage(p text) returns uuid language sql as $$ select id from public.pipeline_stages where name = p $$;
+select pg_temp.ok('a new lead has no deal yet', (select count(*) = 0 from public.deals where lead_id = pg_temp.id('lead Pipe One')));
+update public.leads set status_id = pg_temp.stage('Qualified') where id in (pg_temp.id('lead Pipe One'), pg_temp.id('lead Pipe Two'));
+select pg_temp.ok('a stage opens the deal', (select count(*) = 2 and bool_and(status = 'open' and owner_user_id = 'bala') from public.deals where lead_id in (pg_temp.id('lead Pipe One'), pg_temp.id('lead Pipe Two'))));
+update public.deals set unit_id = pg_temp.id('p1') where lead_id in (pg_temp.id('lead Pipe One'), pg_temp.id('lead Pipe Two'));
+select pg_temp.ok('the deal takes the price of the home, which stays available', (select bool_and(deal_value = 5000000) from public.deals where unit_id = pg_temp.id('p1')) and (select status = 'available' from public.units where id = pg_temp.id('p1')));
+update public.deals set stage_id = pg_temp.stage('Booking') where lead_id = pg_temp.id('lead Pipe One');
+select pg_temp.ok('booking reserves the home and moves the lead', (select status = 'reserved' from public.units where id = pg_temp.id('p1')) and (select status_id = pg_temp.stage('Booking') from public.leads where id = pg_temp.id('lead Pipe One')));
+select pg_temp.refused('the same home booked twice', format('update public.leads set status_id = %L where id = %L', pg_temp.stage('Booking'), pg_temp.id('lead Pipe Two')));
+select pg_temp.refused('a deal on a home of another agency', format('update public.deals set unit_id = %L where lead_id = %L', pg_temp.id('unit-A-101'), pg_temp.id('lead Pipe Two')));
+update public.leads set status_id = pg_temp.stage('Won') where id = pg_temp.id('lead Pipe One');
+select pg_temp.ok('won closes the lead and the deal, and the home is sold', (select status = 'sold' from public.units where id = pg_temp.id('p1'))
+  and (select closed_at is not null from public.leads where id = pg_temp.id('lead Pipe One')) and (select status = 'won' and closed_at is not null from public.deals where lead_id = pg_temp.id('lead Pipe One'))
+  and (select won_value = 5000000 and won_opportunities = 1 from public.agent_sales_performance where agent_id = 'bala'));
+update public.leads set status_id = pg_temp.stage('Offer made') where id = pg_temp.id('lead Pipe One');
+select pg_temp.ok('a sale that falls through opens everything again', (select status = 'available' from public.units where id = pg_temp.id('p1'))
+  and (select closed_at is null from public.leads where id = pg_temp.id('lead Pipe One')) and (select status = 'open' and closed_at is null from public.deals where lead_id = pg_temp.id('lead Pipe One')));
+insert into public.tasks (lead_id, assigned_to, task_type, title, scheduled_at) values (pg_temp.id('lead Pipe One'), 'bala', 'callback', 'due', now() - interval '1 hour');
+select public.log_call(pg_temp.id('lead Pipe One'), 'connected', 'Wants a visit', now() + interval '1 day');
+select pg_temp.ok('a logged call finishes the due call and plans the next', (select count(*) = 1 from public.calls where lead_id = pg_temp.id('lead Pipe One') and agent_id = 'bala')
+  and (select count(*) filter (where status = 'completed') = 1 and count(*) filter (where status = 'pending' and task_type = 'followup') = 1 from public.tasks where lead_id = pg_temp.id('lead Pipe One')));
+update public.deals set stage_id = pg_temp.stage('Lost'), lost_reason = 'Bought elsewhere' where lead_id = pg_temp.id('lead Pipe One');
+select pg_temp.ok('lost closes the lead with its reason and cancels its calls', (select closed_at is not null and lost_reason = 'Bought elsewhere' from public.leads where id = pg_temp.id('lead Pipe One'))
+  and (select count(*) = 0 from public.tasks where lead_id = pg_temp.id('lead Pipe One') and status = 'pending'));
+insert into public.leads (person_id) select person_id from public.leads where id = pg_temp.id('lead Pipe One');
+select pg_temp.refused('reopening a lead when the buyer has a newer one', format('update public.leads set status_id = null where id = %L', pg_temp.id('lead Pipe One')));
+select pg_temp.ok('an import knows a number without +91', (select r->0->>'is_existing_person' = 'false' and r->1->>'is_existing_person' = 'true'
+  from public.bulk_ingest_leads('[{"display_name":"Imp Ort","phone":"+91 90000 11111","temperature":"hot","assigned_user_id":"bala","budget_min":"100"},{"first_name":"Again","phone":"9000011111"}]') r));
+select pg_temp.ok('and keeps temperature and owner', (select temperature = 'hot' and assigned_user_id = 'bala' from public.lead_dashboard where person_name = 'Imp Ort'));
+select public.update_my_profile('Bala R', '98450');
+select pg_temp.login('asha');
+select pg_temp.refused('another agency logs a call', format('select public.log_call(%L, ''connected'')', pg_temp.id('lead Pipe One')));
+select pg_temp.ok('a profile change stays with its own user', (select bool_and(full_name <> 'Bala R') from public.users));
 
 reset role;
 select pg_temp.ok('row security is on for every table', not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity));

@@ -15,6 +15,7 @@ import {
 } from '@/lib/crm/inventory/project-types'
 
 type Props = {
+  canManage: boolean
   project: ProjectWithDeveloper
   unitCount: number
   configurationCount: number
@@ -29,6 +30,7 @@ export function ProjectDetail({
   unitCount,
   configurationCount,
   unitStatusCounts = {},
+  canManage,
 }: Props) {
   const available =
     unitStatusCounts.available ?? 0
@@ -46,14 +48,7 @@ export function ProjectDetail({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
-          <Link
-            href="/dashboard/inventory/projects"
-            className="text-sm text-muted-foreground hover:underline"
-          >
-            ← Back to projects
-          </Link>
-
-          <h1 className="mt-3 text-2xl font-semibold">
+          <h1 className="text-2xl font-semibold">
             {project.name}
           </h1>
 
@@ -68,12 +63,12 @@ export function ProjectDetail({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Link
+          {canManage ? (<Link
             href={`/dashboard/inventory/new?project=${project.id}`}
             className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Add property
-          </Link>
+          </Link>) : null}
 
           <Link
             href={`/dashboard/inventory?project=${project.id}`}
@@ -82,12 +77,12 @@ export function ProjectDetail({
             View inventory
           </Link>
 
-          <Link
+          {canManage ? (<Link
             href={`/dashboard/inventory/projects/${project.id}/edit`}
             className="inline-flex h-9 items-center justify-center rounded-md border px-4 text-sm font-medium hover:bg-muted"
           >
             Edit project
-          </Link>
+          </Link>) : null}
         </div>
       </div>
 

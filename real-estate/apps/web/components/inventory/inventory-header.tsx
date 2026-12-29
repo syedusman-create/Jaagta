@@ -65,12 +65,12 @@ export async function InventoryHeader() {
         )}
 
         <Link
-          href="/dashboard/inventory"
+          href="/dashboard/inventory/projects"
           className={buttonVariants({
             variant: 'outline',
           })}
         >
-          Refresh
+          Projects
         </Link>
       </div>
     </div>

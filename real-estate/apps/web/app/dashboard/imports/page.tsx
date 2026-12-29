@@ -1,137 +1,45 @@
+import { ArrowRight, Building2, UsersRound } from 'lucide-react'
 import Link from 'next/link'
-import {
-  ArrowRight,
-  Building2,
-  FileSpreadsheet,
-  UsersRound,
-} from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
+import { ImportHistory } from '@/components/imports/import-history'
+import { createClient } from '@/lib/backend/server'
 
-export default function ImportsPage() {
+const kinds = [
+  { href: '/dashboard/imports/leads', icon: UsersRound, title: 'Import buyers', text: 'Your list of buyers, with phone numbers, budgets and what they want.' },
+  { href: '/dashboard/imports/properties', icon: Building2, title: 'Import homes', text: 'Your list of flats, houses and plots, with prices and sizes.' },
+]
+
+export default async function ImportsPage() {
+  const backend = await createClient()
+  const { data: jobs, error } = await backend.from('crm_import_jobs').select('*').order('created_at', { ascending: false }).limit(20)
+  if (error) throw new Error(error.message)
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          <div className="mb-3 flex items-center gap-2">
-            <Badge variant="secondary">
-              Data operations
-            </Badge>
+      <div>
+        <h1 className="text-2xl font-semibold">Import</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Bring in the lists you already keep in Excel or Google Sheets.</p>
+      </div>
 
-            <span className="text-xs text-muted-foreground">
-              Import Center
+      <div className="grid gap-4 md:grid-cols-2">
+        {kinds.map(({ href, icon: Icon, title, text }) => (
+          <Link key={href} href={href} className="group flex items-start gap-4 rounded-xl border bg-card p-5 transition-colors hover:bg-accent/40">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold-dark">
+              <Icon className="size-5" aria-hidden="true" />
             </span>
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight">
-            Import Center
-          </h1>
-
-          <p className="mt-2 text-sm leading-6 text-muted-foreground md:text-base">
-            Bring leads and property inventory into Global
-            Enterprises using structured CSV files.
-          </p>
-        </div>
+            <span className="flex-1">
+              <span className="font-semibold">{title}</span>
+              <span className="mt-1 block text-sm text-muted-foreground">{text}</span>
+            </span>
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Link>
+        ))}
       </div>
 
-      <Separator />
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="group relative overflow-hidden transition-shadow hover:shadow-md">
-          <CardHeader>
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <UsersRound className="size-6" />
-              </div>
-
-              <Badge variant="outline">
-                Leads
-              </Badge>
-            </div>
-
-            <CardTitle className="pt-2 text-xl">
-              Import Leads
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <p className="max-w-lg text-sm leading-6 text-muted-foreground">
-              Import prospective customers, contact details,
-              lead priority, temperature, scoring, and related
-              profile information from CSV.
-            </p>
-
-            
-              <Link href="/dashboard/imports/leads"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary/80">
-                Open lead importer
-                <ArrowRight className="size-4" />
-              </Link>
-            
-          </CardContent>
-        </Card>
-
-        <Card className="group relative overflow-hidden transition-shadow hover:shadow-md">
-          <CardHeader>
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Building2 className="size-6" />
-              </div>
-
-              <Badge variant="outline">
-                Properties
-              </Badge>
-            </div>
-
-            <CardTitle className="pt-2 text-xl">
-              Import Properties
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <p className="max-w-lg text-sm leading-6 text-muted-foreground">
-              Import projects, configurations, and units into
-              inventory with CSV mapping and validation.
-            </p>
-
-            
-              <Link href="/dashboard/imports/properties"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary/80">
-                Open property importer
-                <ArrowRight className="size-4" />
-              </Link>
-            
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card className="border-dashed">
-        <CardContent className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted">
-            <FileSpreadsheet className="size-5 text-muted-foreground" />
-          </div>
-
-          <div className="min-w-0">
-            <p className="font-medium">
-              CSV workflow
-            </p>
-
-            <p className="mt-1 text-sm text-muted-foreground">
-              Upload, map columns, preview records, validate
-              data, and execute the import from the dedicated
-              importer.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <section className="space-y-3">
+        <h2 className="font-semibold">Past imports</h2>
+        <ImportHistory jobs={jobs ?? []} />
+      </section>
     </div>
   )
 }

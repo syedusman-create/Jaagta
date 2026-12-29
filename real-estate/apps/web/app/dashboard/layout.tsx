@@ -33,7 +33,7 @@ export default async function DashboardLayout({
   const { data: profile, error: profileError } =
     await backend
       .from('users')
-      .select('full_name, role, is_active')
+      .select('full_name, role, is_active, tenant_id')
       .eq('id', user.id)
       .maybeSingle()
 
@@ -53,6 +53,12 @@ export default async function DashboardLayout({
   if (!role || !profile.is_active) {
     redirect('/unauthorized')
   }
+
+  const { data: agency } = await backend
+    .from('tenants')
+    .select('name')
+    .eq('id', profile.tenant_id)
+    .maybeSingle()
 
   const fullName =
     profile?.full_name ??
@@ -82,13 +88,9 @@ export default async function DashboardLayout({
             <BackButton />
 
             <div className="min-w-0">
-              <p className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Jaagta
+              <p className="truncate text-sm font-semibold">
+                {agency?.name ?? 'Jaagta'}
               </p>
-
-              <h1 className="truncate text-base font-semibold tracking-tight">
-                Workspace
-              </h1>
             </div>
           </div>
         </Header>

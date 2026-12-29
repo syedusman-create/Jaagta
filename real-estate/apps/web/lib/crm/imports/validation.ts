@@ -1,11 +1,8 @@
-import {
-  LEAD_IMPORT_FIELDS,
-  PROPERTY_IMPORT_FIELDS,
-  type ImportColumnMapping,
-  type ImportRow,
-  type ImportType,
-  type ImportValidationIssue,
-  type ImportValidationResult,
+import type {
+  ImportRow,
+  ImportType,
+  ImportValidationIssue,
+  ImportValidationResult,
 } from './types'
 
 /**
@@ -51,18 +48,8 @@ const UNIT_STATUSES = [
   'off_market',
 ] as const
 
-function value(
-  row: ImportRow,
-  mapping: ImportColumnMapping,
-  field: string,
-): string {
-  const column = mapping[field]
-
-  if (!column) {
-    return ''
-  }
-
-  return row.values[column]?.trim() ?? ''
+function value(row: ImportRow, field: string): string {
+  return row.values[field] ?? ''
 }
 
 function validEmail(
@@ -80,28 +67,6 @@ function validNumber(
     valueToCheck !== '' &&
     Number.isFinite(number)
   )
-}
-
-function numberValue(
-  row: ImportRow,
-  mapping: ImportColumnMapping,
-  field: string,
-): number | null {
-  const fieldValue = value(
-    row,
-    mapping,
-    field,
-  )
-
-  if (!fieldValue) {
-    return null
-  }
-
-  const parsed = Number(fieldValue)
-
-  return Number.isFinite(parsed)
-    ? parsed
-    : null
 }
 
 function validDate(
@@ -166,44 +131,38 @@ function addEnumIssue(
       rowNumber: row.rowNumber,
       field,
       severity: 'error',
-      message: `${label} must be one of: ${allowedValues.join(', ')}.`,
+      message: `${label} "${valueToCheck}" is not one of: ${allowedValues.join(', ').replaceAll('_', ' ')}.`,
     })
   }
 }
 
 function validateLeadRow(
   row: ImportRow,
-  mapping: ImportColumnMapping,
 ): ImportValidationIssue[] {
   const issues: ImportValidationIssue[] = []
 
   const displayName = value(
     row,
-    mapping,
     'display_name',
   )
 
   const firstName = value(
     row,
-    mapping,
     'first_name',
   )
 
   const lastName = value(
     row,
-    mapping,
     'last_name',
   )
 
   const phone = value(
     row,
-    mapping,
     'phone',
   )
 
   const email = value(
     row,
-    mapping,
     'email',
   )
 
@@ -217,7 +176,7 @@ function validateLeadRow(
       field: 'display_name',
       severity: 'error',
       message:
-        'A name is required. Provide display_name or first/last name.',
+        'There is no name.',
     })
   }
 
@@ -227,7 +186,7 @@ function validateLeadRow(
       field: 'phone',
       severity: 'error',
       message:
-        'At least a phone number or email address is required.',
+        'There is no phone number or email.',
     })
   }
 
@@ -245,7 +204,6 @@ function validateLeadRow(
 
   const score = value(
     row,
-    mapping,
     'lead_score',
   )
 
@@ -262,22 +220,29 @@ function validateLeadRow(
       field: 'lead_score',
       severity: 'error',
       message:
-        'Lead score must be a number between 0 and 100.',
+        'The score is not a number between 0 and 100.',
     })
   }
+
+  for (const field of ['budget_min', 'budget_max', 'bedrooms']) {
+    const amount = value(row, field)
+    if (amount && !validNumber(amount)) {
+      issues.push({ rowNumber: row.rowNumber, field, severity: 'error', message: `"${amount}" is not a number.` })
+    }
+  }
+  addEnumIssue(issues, row, 'temperature', value(row, 'temperature'), ['hot', 'warm', 'cold'], 'Temperature')
+  addEnumIssue(issues, row, 'priority', value(row, 'priority'), ['low', 'normal', 'high', 'urgent'], 'Priority')
 
   return issues
 }
 
 function validatePropertyRow(
   row: ImportRow,
-  mapping: ImportColumnMapping,
 ): ImportValidationIssue[] {
   const issues: ImportValidationIssue[] = []
 
   const projectName = value(
     row,
-    mapping,
     'project_name',
   )
 
@@ -292,7 +257,6 @@ function validatePropertyRow(
 
   const propertyType = value(
     row,
-    mapping,
     'property_type',
   )
 
@@ -316,7 +280,6 @@ function validatePropertyRow(
 
   const propertyCategory = value(
     row,
-    mapping,
     'property_category',
   )
 
@@ -333,7 +296,6 @@ function validatePropertyRow(
 
   const projectStatus = value(
     row,
-    mapping,
     'project_status',
   )
 
@@ -350,7 +312,6 @@ function validatePropertyRow(
 
   const unitStatus = value(
     row,
-    mapping,
     'unit_status',
   )
 
@@ -367,13 +328,11 @@ function validatePropertyRow(
 
   const configurationName = value(
     row,
-    mapping,
     'configuration_name',
   )
 
   const unitNumber = value(
     row,
-    mapping,
     'unit_number',
   )
 
@@ -391,31 +350,20 @@ function validatePropertyRow(
   }
 
   const numericFields = [
-    'price_min',
-    'price_max',
     'bedrooms',
     'bathrooms',
-    'carpet_area_min',
-    'carpet_area_max',
-    'builtup_area_min',
-    'builtup_area_max',
-    'super_builtup_area_min',
-    'super_builtup_area_max',
     'floor_number',
     'carpet_area_sqft',
     'builtup_area_sqft',
     'super_builtup_area_sqft',
-    'balcony_area_sqft',
     'parking_count',
     'asking_price',
-    'price_per_sqft',
   ]
 
   for (const field of numericFields) {
     const fieldValue = value(
       row,
-      mapping,
-      field,
+        field,
     )
 
     if (
@@ -429,144 +377,13 @@ function validatePropertyRow(
         rowNumber: row.rowNumber,
         field,
         severity: 'error',
-        message: `${field} must be a non-negative number.`,
+        message: `"${fieldValue}" is not a number.`,
       })
     }
   }
 
-  const priceMin = numberValue(
-    row,
-    mapping,
-    'price_min',
-  )
-
-  const priceMax = numberValue(
-    row,
-    mapping,
-    'price_max',
-  )
-
-  if (
-    priceMin !== null &&
-    priceMax !== null &&
-    priceMin > priceMax
-  ) {
-    issues.push({
-      rowNumber: row.rowNumber,
-      field: 'price_min',
-      severity: 'error',
-      message:
-        'price_min cannot be greater than price_max.',
-    })
-  }
-
-  const carpetAreaMin =
-    numberValue(
-      row,
-      mapping,
-      'carpet_area_min',
-    )
-
-  const carpetAreaMax =
-    numberValue(
-      row,
-      mapping,
-      'carpet_area_max',
-    )
-
-  if (
-    carpetAreaMin !== null &&
-    carpetAreaMax !== null &&
-    carpetAreaMin > carpetAreaMax
-  ) {
-    issues.push({
-      rowNumber: row.rowNumber,
-      field: 'carpet_area_min',
-      severity: 'error',
-      message:
-        'carpet_area_min cannot be greater than carpet_area_max.',
-    })
-  }
-
-  const builtupAreaMin =
-    numberValue(
-      row,
-      mapping,
-      'builtup_area_min',
-    )
-
-  const builtupAreaMax =
-    numberValue(
-      row,
-      mapping,
-      'builtup_area_max',
-    )
-
-  if (
-    builtupAreaMin !== null &&
-    builtupAreaMax !== null &&
-    builtupAreaMin > builtupAreaMax
-  ) {
-    issues.push({
-      rowNumber: row.rowNumber,
-      field: 'builtup_area_min',
-      severity: 'error',
-      message:
-        'builtup_area_min cannot be greater than builtup_area_max.',
-    })
-  }
-
-  const superBuiltupAreaMin =
-    numberValue(
-      row,
-      mapping,
-      'super_builtup_area_min',
-    )
-
-  const superBuiltupAreaMax =
-    numberValue(
-      row,
-      mapping,
-      'super_builtup_area_max',
-    )
-
-  if (
-    superBuiltupAreaMin !== null &&
-    superBuiltupAreaMax !== null &&
-    superBuiltupAreaMin >
-      superBuiltupAreaMax
-  ) {
-    issues.push({
-      rowNumber: row.rowNumber,
-      field: 'super_builtup_area_min',
-      severity: 'error',
-      message:
-        'super_builtup_area_min cannot be greater than super_builtup_area_max.',
-    })
-  }
-
-  const launchDate = value(
-    row,
-    mapping,
-    'launch_date',
-  )
-
-  if (
-    launchDate &&
-    !validDate(launchDate)
-  ) {
-    issues.push({
-      rowNumber: row.rowNumber,
-      field: 'launch_date',
-      severity: 'error',
-      message:
-        'launch_date must use YYYY-MM-DD format and be a valid date.',
-    })
-  }
-
   const possessionDate = value(
     row,
-    mapping,
     'possession_date',
   )
 
@@ -579,41 +396,17 @@ function validatePropertyRow(
       field: 'possession_date',
       severity: 'error',
       message:
-        'possession_date must use YYYY-MM-DD format and be a valid date.',
+        'The possession date should look like 31/12/2027.',
     })
   }
 
-  if (
-    launchDate &&
-    possessionDate &&
-    validDate(launchDate) &&
-    validDate(possessionDate) &&
-    launchDate > possessionDate
-  ) {
-    issues.push({
-      rowNumber: row.rowNumber,
-      field: 'possession_date',
-      severity: 'error',
-      message:
-        'possession_date cannot be earlier than launch_date.',
-    })
-  }
 
   return issues
-}
-
-export function getImportFields(
-  type: ImportType,
-): readonly string[] {
-  return type === 'leads'
-    ? LEAD_IMPORT_FIELDS
-    : PROPERTY_IMPORT_FIELDS
 }
 
 export function validateImport(
   type: ImportType,
   rows: ImportRow[],
-  mapping: ImportColumnMapping,
 ): ImportValidationResult {
   const issues: ImportValidationIssue[] = []
 
@@ -622,12 +415,10 @@ export function validateImport(
       type === 'leads'
         ? validateLeadRow(
             row,
-            mapping,
-          )
+                  )
         : validatePropertyRow(
             row,
-            mapping,
-          )
+                  )
 
     issues.push(...rowIssues)
   }
