@@ -3,7 +3,7 @@ import { Plus, Users } from 'lucide-react'
 
 import LeadFilters from '@/components/leads/lead-filters'
 import LeadList from '@/components/leads/lead-list'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import type {
   LeadFilterTemperature,
   LeadListItem,
@@ -74,7 +74,7 @@ export default async function LeadsPage({
   const requestedPage =
     parsePage(params.page)
 
-  const supabase = await createClient()
+  const backend = await createClient()
 
   /*
    * Resolve the authenticated CRM user.
@@ -82,7 +82,7 @@ export default async function LeadsPage({
   const {
     data: claimsData,
     error: claimsError,
-  } = await supabase.auth.getClaims()
+  } = await backend.auth.getClaims()
 
   if (
     claimsError ||
@@ -115,7 +115,7 @@ export default async function LeadsPage({
   const {
     data: currentUser,
     error: currentUserError,
-  } = await supabase
+  } = await backend
     .from('users')
     .select(
       'id, tenant_code, workspace_id, is_active',
@@ -156,7 +156,7 @@ export default async function LeadsPage({
   const {
     data: tenant,
     error: tenantError,
-  } = await supabase
+  } = await backend
     .from('tenants')
     .select('id')
     .eq(
@@ -192,7 +192,7 @@ export default async function LeadsPage({
   /*
    * Build the lead-dashboard query.
    */
-  let query = supabase
+  let query = backend
     .from('lead_dashboard')
     .select('*', {
       count: 'exact',
@@ -226,7 +226,7 @@ export default async function LeadsPage({
   /*
    * First get the count so we can calculate the valid page range.
    *
-   * Supabase's count is returned together with the paginated query,
+   * The count is returned together with the paginated query,
    * so we initially request the requested page.
    */
   const initialFrom =

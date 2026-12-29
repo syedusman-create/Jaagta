@@ -1,19 +1,19 @@
 import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { normalizeCrmRole } from '@/lib/auth/roles'
 
 export async function InventoryHeader() {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await backend.auth.getUser()
 
   let canManageInventory = false
 
   if (user) {
-    const { data: profile } = await supabase
+    const { data: profile } = await backend
       .from('users')
       .select('role, is_active')
       .eq('id', user.id)

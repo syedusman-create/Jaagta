@@ -1,0 +1,21 @@
+{
+  "name": "jaagta-real-estate",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    // pnpm finds the workspace (real-estate/) from this folder
+    "install": "corepack pnpm install --frozen-lockfile --filter \"@realestate-crm/web...\"",
+    "build": "corepack pnpm exec adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Jaagta Real Estate",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
+}

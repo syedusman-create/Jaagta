@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 import { executeLeadImport } from './leads'
 import { executePropertyImport } from './properties'
@@ -20,10 +20,10 @@ export async function createImportJob(
   mapping: ImportColumnMapping,
 ): Promise<ImportActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
     const { data: tenant, error: tenantError } =
-      await supabase.rpc('crm_current_tenant_id')
+      await backend.rpc('crm_current_tenant_id')
 
     if (tenantError || !tenant) {
       return {
@@ -35,12 +35,12 @@ export async function createImportJob(
     }
 
     const { data: user } =
-      await supabase.auth.getUser()
+      await backend.auth.getUser()
 
     const {
       data,
       error,
-    } = await supabase
+    } = await backend
       .from('crm_import_jobs')
       .insert({
         tenant_id: tenant,
@@ -84,12 +84,12 @@ export async function executeImport(
   mapping: ImportColumnMapping,
 ): Promise<ImportActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
     const {
       data: job,
       error: jobError,
-    } = await supabase
+    } = await backend
       .from('crm_import_jobs')
       .select(
         'id, tenant_id, workspace_id, import_type, status',
@@ -127,7 +127,7 @@ export async function executeImport(
 
     const {
       error: processingError,
-    } = await supabase
+    } = await backend
       .from('crm_import_jobs')
       .update({
         status: 'processing',
@@ -146,14 +146,14 @@ export async function executeImport(
     const result =
       type === 'leads'
         ? await executeLeadImport(
-            supabase,
+            backend,
             rows,
             mapping,
             job.tenant_id,
             job.workspace_id,
           )
         : await executePropertyImport(
-            supabase,
+            backend,
             rows,
             mapping,
           )
@@ -165,7 +165,7 @@ export async function executeImport(
 
     const {
       error: completionError,
-    } = await supabase
+    } = await backend
       .from('crm_import_jobs')
       .update({
         status,

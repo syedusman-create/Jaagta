@@ -1,4 +1,4 @@
-import { updateSession } from './lib/supabase/proxy'
+import { updateSession } from './lib/backend/proxy'
 import type { NextRequest } from 'next/server'
 
 export async function proxy(request: NextRequest) {
@@ -6,5 +6,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: ['/dashboard/:path*', '/welcome'],
 }

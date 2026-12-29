@@ -1,4 +1,4 @@
-import { createClient } from '../../../lib/supabase/server'
+import { createClient } from '../../../lib/backend/server'
 import type {
   DealPipelineRow,
   DealMetrics,
@@ -42,10 +42,10 @@ export default async function DealsPage({
     ? params.status!
     : 'all'
 
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const { data: claims } =
-    await supabase.auth.getClaims()
+    await backend.auth.getClaims()
 
   if (!claims?.claims.sub) {
     return (
@@ -57,7 +57,7 @@ export default async function DealsPage({
     )
   }
 
-  const db = supabase as any
+  const db = backend as any
 
   let query = db
     .from('deal_pipeline')

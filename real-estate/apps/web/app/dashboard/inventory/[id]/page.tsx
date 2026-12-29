@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { InventoryDetail } from '@/components/inventory/inventory-detail'
 import { InventoryEditor } from '@/components/inventory/inventory-editor'
 
@@ -14,12 +14,12 @@ export default async function InventoryDetailPage({
   params,
 }: Props) {
   const { id } = await params
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const {
     data: unit,
     error: unitError,
-  } = await supabase
+  } = await backend
     .from('units')
     .select('*')
     .eq('id', id)
@@ -42,14 +42,14 @@ export default async function InventoryDetailPage({
     configurationsResult,
     developerResult,
   ] = await Promise.all([
-    supabase
+    backend
       .from('projects')
       .select('*')
       .eq('id', unit.project_id)
       .maybeSingle(),
 
     unit.configuration_id
-      ? supabase
+      ? backend
           .from('project_configurations')
           .select('*')
           .eq(
@@ -62,7 +62,7 @@ export default async function InventoryDetailPage({
           error: null,
         }),
 
-    supabase
+    backend
       .from('listings')
       .select('*')
       .eq('unit_id', unit.id)
@@ -72,13 +72,13 @@ export default async function InventoryDetailPage({
       .limit(1)
       .maybeSingle(),
 
-    supabase
+    backend
       .from('projects')
       .select('*')
       .order('name')
       .limit(500),
 
-    supabase
+    backend
       .from('project_phases')
       .select('*')
       .eq(
@@ -89,7 +89,7 @@ export default async function InventoryDetailPage({
       .order('name')
       .limit(500),
 
-    supabase
+    backend
       .from('project_configurations')
       .select('*')
       .eq(
@@ -99,7 +99,7 @@ export default async function InventoryDetailPage({
       .order('configuration_name')
       .limit(500),
 
-    supabase
+    backend
       .from('projects')
       .select('developer_id')
       .eq('id', unit.project_id)
@@ -138,7 +138,7 @@ export default async function InventoryDetailPage({
     data: towers,
     error: towersError,
   } = phaseIds.length
-    ? await supabase
+    ? await backend
         .from('project_towers')
         .select('*')
         .in('phase_id', phaseIds)
@@ -180,7 +180,7 @@ export default async function InventoryDetailPage({
     const {
       data,
       error,
-    } = await supabase
+    } = await backend
       .from('developers')
       .select('*')
       .eq(

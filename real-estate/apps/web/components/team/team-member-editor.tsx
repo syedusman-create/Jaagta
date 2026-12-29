@@ -6,7 +6,7 @@ import {
 } from 'react'
 
 import {
-  createTeamMember,
+  inviteTeamMember,
   updateTeamMember,
 } from '@/lib/crm/team/actions'
 
@@ -16,6 +16,7 @@ import {
   type TeamMember,
 } from '@/lib/crm/team/types'
 
+import { InviteLink } from '@/components/team/invite-link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -35,7 +36,7 @@ export function TeamMemberEditor({
 
   const action = isEditing
     ? updateTeamMember
-    : createTeamMember
+    : inviteTeamMember
 
   const [
     state,
@@ -74,13 +75,13 @@ export function TeamMemberEditor({
         <h2 className="font-semibold">
           {isEditing
             ? 'Edit team member'
-            : 'Add team member'}
+            : 'Invite someone'}
         </h2>
 
         <p className="mt-1 text-sm text-muted-foreground">
           {isEditing
-            ? 'Update the member profile and workspace assignment.'
-            : 'Add a team member to the current tenant.'}
+            ? 'Update their details and role.'
+            : 'You get a link to send them. They choose their own password.'}
         </p>
       </div>
 
@@ -187,23 +188,6 @@ export function TeamMemberEditor({
             </select>
           </div>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="workspace_id"
-              className="text-sm font-medium"
-            >
-              Workspace ID
-            </label>
-
-            <Input
-              id="workspace_id"
-              name="workspace_id"
-              defaultValue={
-                member?.workspace_id ?? ''
-              }
-              placeholder="Workspace UUID"
-            />
-          </div>
         </div>
 
         {state.message && (
@@ -215,6 +199,7 @@ export function TeamMemberEditor({
             }
           >
             {state.message}
+            {state.invitePath && <InviteLink path={state.invitePath} />}
           </div>
         )}
 
@@ -226,7 +211,7 @@ export function TeamMemberEditor({
             ? 'Saving...'
             : isEditing
               ? 'Save changes'
-              : 'Add team member'}
+              : 'Create invite link'}
         </Button>
       </form>
     </div>

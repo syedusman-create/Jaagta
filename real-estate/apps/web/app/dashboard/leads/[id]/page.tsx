@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 import LeadCallHistory from '@/components/leads/lead-call-history'
 import LeadEditor from '@/components/leads/lead-editor'
@@ -29,7 +29,7 @@ export default async function LeadDetailPage({
   params: Promise<Params>
 }) {
   const { id } = await params
-  const supabase = await createClient()
+  const backend = await createClient()
 
   /*
    * Load the lead first.
@@ -40,7 +40,7 @@ export default async function LeadDetailPage({
   const {
     data: lead,
     error: leadError,
-  } = await supabase
+  } = await backend
     .from('leads')
     .select('*')
     .eq('id', id)
@@ -63,13 +63,13 @@ export default async function LeadDetailPage({
     assignedUserResult,
     manageResult,
   ] = await Promise.all([
-    supabase
+    backend
       .from('people')
       .select('*')
       .eq('id', lead.person_id)
       .maybeSingle(),
 
-    supabase
+    backend
       .from('person_phones')
       .select('*')
       .eq('person_id', lead.person_id)
@@ -82,7 +82,7 @@ export default async function LeadDetailPage({
       .limit(1)
       .maybeSingle(),
 
-    supabase
+    backend
       .from('requirements')
       .select('*')
       .eq('lead_id', id)
@@ -93,7 +93,7 @@ export default async function LeadDetailPage({
       .limit(1)
       .maybeSingle(),
 
-    supabase
+    backend
       .from('calls')
       .select('*')
       .eq('lead_id', id)
@@ -102,7 +102,7 @@ export default async function LeadDetailPage({
       })
       .limit(30),
 
-    supabase
+    backend
       .from('tasks')
       .select('*')
       .eq('lead_id', id)
@@ -112,7 +112,7 @@ export default async function LeadDetailPage({
       .limit(30),
 
     lead.pipeline_id
-      ? supabase
+      ? backend
           .from('pipeline_stages')
           .select('*')
           .eq(
@@ -127,7 +127,7 @@ export default async function LeadDetailPage({
           error: null,
         }),
 
-    supabase
+    backend
       .from('lead_activity_timeline')
       .select('*')
       .eq('lead_id', id)
@@ -136,7 +136,7 @@ export default async function LeadDetailPage({
       })
       .limit(100),
 
-    supabase.rpc(
+    backend.rpc(
       'get_property_recommendations',
       {
         p_lead_id: id,
@@ -144,7 +144,7 @@ export default async function LeadDetailPage({
       },
     ),
 
-    supabase
+    backend
       .from('users')
       .select('id, full_name, role')
       .eq('is_active', true)
@@ -153,7 +153,7 @@ export default async function LeadDetailPage({
       }),
 
     lead.assigned_user_id
-      ? supabase
+      ? backend
           .from('users')
           .select('id, full_name, role')
           .eq(
@@ -166,7 +166,7 @@ export default async function LeadDetailPage({
           error: null,
         }),
 
-    supabase.rpc(
+    backend.rpc(
       'crm_can_manage_tenant',
     ),
   ])

@@ -28,3 +28,26 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter "@realestate-crm/web..."
       - run: pnpm --filter "@realestate-crm/web" typecheck
       - run: pnpm --filter "@realestate-crm/web" build
+
+  # Builds the database from its migrations and checks that agencies and
+  # agents only reach their own rows.
+  database:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh database-tests/run.sh
+        working-directory: real-estate/apps/web

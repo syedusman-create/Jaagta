@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { ProjectEditor } from '@/components/inventory/project-editor'
 
 type Props = {
@@ -13,19 +13,19 @@ export default async function EditProjectPage({
   params,
 }: Props) {
   const { id } = await params
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const [
     projectResult,
     developersResult,
   ] = await Promise.all([
-    supabase
+    backend
       .from('projects')
       .select('*')
       .eq('id', id)
       .maybeSingle(),
 
-    supabase
+    backend
       .from('developers')
       .select('*')
       .order('name'),

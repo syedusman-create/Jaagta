@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { BackendClient } from '@/lib/backend/server'
 
 import type {
   ImportColumnMapping,
@@ -110,7 +110,7 @@ function normalizeTemperature(
 }
 
 export async function executeLeadImport(
-  supabase: SupabaseClient,
+  backend: BackendClient,
   rows: ImportRow[],
   mapping: ImportColumnMapping,
   tenantId: string,
@@ -157,19 +157,12 @@ export async function executeLeadImport(
 
       let personId: string | null = null
 
-      /*
-       * First try to find an existing person by email.
-       *
-       * We intentionally do not use ON CONFLICT here because the live
-       * database uses partial unique indexes on person_emails and
-       * person_phones, which cannot be targeted by the simple Supabase
-       * onConflict syntax used previously.
-       */
+      // First try to find an existing person by email.
       if (normalizedEmail) {
         const {
           data: emailMatch,
           error: emailLookupError,
-        } = await supabase
+        } = await backend
           .from('person_emails')
           .select('person_id')
           .eq('normalized_email', normalizedEmail)
@@ -192,7 +185,7 @@ export async function executeLeadImport(
         const {
           data: phoneMatch,
           error: phoneLookupError,
-        } = await supabase
+        } = await backend
           .from('person_phones')
           .select('person_id')
           .eq('normalized_phone', normalizedPhone)
@@ -216,7 +209,7 @@ export async function executeLeadImport(
         const {
           data: person,
           error: personError,
-        } = await supabase
+        } = await backend
           .from('people')
           .insert({
             tenant_id: tenantId,
@@ -280,15 +273,12 @@ export async function executeLeadImport(
       /*
        * Add the email if supplied and if this person does not
        * already have the normalized email.
-       *
-       * We use lookup + insert instead of upsert because the live
-       * database has a partial unique index on this relationship.
        */
       if (normalizedEmail) {
         const {
           data: existingEmail,
           error: existingEmailError,
-        } = await supabase
+        } = await backend
           .from('person_emails')
           .select('id')
           .eq('person_id', personId)
@@ -308,7 +298,7 @@ export async function executeLeadImport(
         if (!existingEmail) {
           const {
             error: emailInsertError,
-          } = await supabase
+          } = await backend
             .from('person_emails')
             .insert({
               person_id: personId,
@@ -334,7 +324,7 @@ export async function executeLeadImport(
         const {
           data: existingPhone,
           error: existingPhoneError,
-        } = await supabase
+        } = await backend
           .from('person_phones')
           .select('id')
           .eq('person_id', personId)
@@ -354,7 +344,7 @@ export async function executeLeadImport(
         if (!existingPhone) {
           const {
             error: phoneInsertError,
-          } = await supabase
+          } = await backend
             .from('person_phones')
             .insert({
               person_id: personId,
@@ -381,7 +371,7 @@ export async function executeLeadImport(
       const {
         data: existingLead,
         error: existingLeadError,
-      } = await supabase
+      } = await backend
         .from('leads')
         .select('id')
         .eq('tenant_id', tenantId)
@@ -470,7 +460,7 @@ export async function executeLeadImport(
        */
       const {
         error: leadError,
-      } = await supabase
+      } = await backend
         .from('leads')
         .insert({
           tenant_id: tenantId,

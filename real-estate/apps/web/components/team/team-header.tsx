@@ -15,16 +15,15 @@ export function TeamHeader() {
         </h1>
 
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage your sales team, roles, workspaces, and
-          account status.
+          Invite your sales team and manage their roles and access.
         </p>
       </div>
 
       <Link
-        href="/dashboard/tasks?create=1"
+        href="/dashboard/team#add-team-member"
         className={buttonVariants()}
       >
-        Add team member
+        Invite someone
       </Link>
     </div>
   )

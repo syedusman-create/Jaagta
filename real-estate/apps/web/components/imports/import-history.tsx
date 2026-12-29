@@ -87,7 +87,7 @@ export function ImportHistory({
               <td className="px-4 py-3">
                 {new Date(
                   job.created_at,
-                ).toLocaleString()}
+                ).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
               </td>
             </tr>
           ))}

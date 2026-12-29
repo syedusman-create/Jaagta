@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 import {
   TeamFilters,
@@ -71,10 +71,10 @@ export default async function TeamPage({
   const filters =
     normalizeFilters(params)
 
-  const supabase =
+  const backend =
     await createClient()
 
-  let query = supabase
+  let query = backend
     .from('users')
     .select(
       'id,tenant_code,full_name,email,phone,role,is_active,workspace_id,created_at,updated_at',

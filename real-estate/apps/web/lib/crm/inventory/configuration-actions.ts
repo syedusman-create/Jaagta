@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
+import { NOT_CHANGED } from '@/lib/backend/messages'
 import type {
   ConfigurationActionState,
 } from '@/lib/crm/inventory/project-types'
@@ -131,7 +132,7 @@ export async function createConfiguration(
   formData: FormData,
 ): Promise<ConfigurationActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
     const projectId = requiredUuid(formData, 'project_id')
     const configurationName = requiredText(
@@ -219,7 +220,7 @@ export async function createConfiguration(
 
     const phaseId = nullableUuid(formData, 'phase_id')
 
-    const { data, error } = await supabase
+    const { data, error } = await backend
       .from('project_configurations')
       .insert({
         project_id: projectId,
@@ -277,7 +278,7 @@ export async function updateConfiguration(
   formData: FormData,
 ): Promise<ConfigurationActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
     const configurationName = requiredText(
       formData,
@@ -364,7 +365,7 @@ export async function updateConfiguration(
 
     const phaseId = nullableUuid(formData, 'phase_id')
 
-    const { error } = await supabase
+    const { data: changed, error } = await backend
       .from('project_configurations')
       .update({
         phase_id: phaseId,
@@ -389,11 +390,19 @@ export async function updateConfiguration(
       })
       .eq('id', configurationId)
       .eq('project_id', projectId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: error.message,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 
@@ -423,9 +432,9 @@ export async function deleteConfiguration(
   projectId: string,
 ): Promise<ConfigurationActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
-    const { count, error: countError } = await supabase
+    const { count, error: countError } = await backend
       .from('units')
       .select('id', {
         count: 'exact',
@@ -448,16 +457,24 @@ export async function deleteConfiguration(
       }
     }
 
-    const { error } = await supabase
+    const { data: changed, error } = await backend
       .from('project_configurations')
       .delete()
       .eq('id', configurationId)
       .eq('project_id', projectId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: error.message,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 

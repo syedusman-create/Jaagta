@@ -13,7 +13,6 @@ export type ProjectConfiguration =
 export type ProjectPhase = Tables<'project_phases'>
 export type ProjectTower = Tables<'project_towers'>
 export type Listing = Tables<'listings'>
-export type PropertyMedia = Tables<'property_media'>
 
 export type UnitStatus = Enums<'crm_unit_status'>
 export type PropertyType = Enums<'crm_property_type'>

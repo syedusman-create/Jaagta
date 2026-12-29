@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { JaagtaLogo } from '@/components/brand/logo'
-import { createClient } from '@/lib/supabase/client'
+import { authErrorMessage, createClient } from '@/lib/backend/client'
 import { Input } from '@/components/ui/input'
 
 export function LoginForm() {
@@ -24,9 +24,9 @@ export function LoginForm() {
     setLoading(true)
     setError(null)
 
-    const supabase = createClient()
+    const backend = createClient()
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
+    const { error: signInError } = await backend.auth.signIn.email({
       email,
       password,
     })
@@ -34,7 +34,7 @@ export function LoginForm() {
     setLoading(false)
 
     if (signInError) {
-      setError(signInError.message)
+      setError(authErrorMessage(signInError))
       return
     }
 
@@ -158,8 +158,11 @@ export function LoginForm() {
       </form>
 
       <div className="mt-8 border-t border-brand-navy/10 pt-6">
-        <p className="text-center text-xs leading-5 text-brand-navy/45">
-          Access is managed by your workspace administrator.
+        <p className="text-center text-sm leading-6 text-brand-navy/60">
+          New to Jaagta?{' '}
+          <Link href="/signup" className="font-semibold text-brand-gold-dark hover:text-brand-navy">
+            Create your agency
+          </Link>
         </p>
 
         <Link

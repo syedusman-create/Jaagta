@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { InventoryCreateForm } from '@/components/inventory/inventory-create-form'
 
 type Props = {
@@ -9,7 +9,7 @@ type Props = {
 
 export default async function NewInventoryPage({ searchParams }: Props) {
   const params = await searchParams
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const [
     projectsResult,
@@ -17,26 +17,26 @@ export default async function NewInventoryPage({ searchParams }: Props) {
     towersResult,
     configurationsResult,
   ] = await Promise.all([
-    supabase
+    backend
       .from('projects')
       .select('*')
       .order('name')
       .limit(500),
 
-    supabase
+    backend
       .from('project_phases')
       .select('*')
       .order('phase_number')
       .order('name')
       .limit(1000),
 
-    supabase
+    backend
       .from('project_towers')
       .select('*')
       .order('name')
       .limit(2000),
 
-    supabase
+    backend
       .from('project_configurations')
       .select('*')
       .order('configuration_name')

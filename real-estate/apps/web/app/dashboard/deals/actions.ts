@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '../../../lib/supabase/server'
+import { createClient } from '../../../lib/backend/server'
 import type {
   DealActionState,
   DealStatus,
@@ -15,7 +15,7 @@ const DEAL_STATUSES: DealStatus[] = [
 ]
 
 type Context = {
-  supabase: Awaited<ReturnType<typeof createClient>>
+  backend: Awaited<ReturnType<typeof createClient>>
   userId: string
   profile: {
     id: string
@@ -27,10 +27,10 @@ type Context = {
 }
 
 async function context(): Promise<Context> {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const { data: claims } =
-    await supabase.auth.getClaims()
+    await backend.auth.getClaims()
 
   const userId = claims?.claims.sub
 
@@ -38,7 +38,7 @@ async function context(): Promise<Context> {
     throw new Error('Authentication required')
   }
 
-  const db = supabase as any
+  const db = backend as any
 
   const { data: profile, error } = await db
     .from('users')
@@ -57,7 +57,7 @@ async function context(): Promise<Context> {
   }
 
   return {
-    supabase,
+    backend,
     userId,
     profile,
   }
@@ -126,7 +126,7 @@ async function ensureManagerOrOwner(
   ctx: Context,
   dealId: string,
 ) {
-  const db = ctx.supabase as any
+  const db = ctx.backend as any
 
   const { data: deal, error } = await db
     .from('deals')
@@ -185,7 +185,7 @@ export async function saveDeal(
 ): Promise<DealActionState> {
   try {
     const ctx = await context()
-    const db = ctx.supabase as any
+    const db = ctx.backend as any
 
     if (!DEAL_STATUSES.includes(input.status)) {
       throw new Error('Invalid opportunity status')
@@ -364,7 +364,7 @@ export async function createDeal(
 ): Promise<DealActionState & { dealId?: string }> {
   try {
     const ctx = await context()
-    const db = ctx.supabase as any
+    const db = ctx.backend as any
 
     if (!input.lead_id) {
       throw new Error('Lead is required')

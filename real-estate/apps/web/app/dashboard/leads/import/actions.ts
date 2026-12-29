@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '../../../../lib/supabase/server'
+import { createClient } from '../../../../lib/backend/server'
 
 export type LeadImportState = {
   ok: boolean
@@ -23,12 +23,12 @@ export async function importLeads(_: LeadImportState = initialState, formData: F
     if (rows.length > 5000) return { ...initialState, ok: false, message: 'Maximum 5,000 leads per import.' }
     if (rows.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) return { ...initialState, ok: false, message: 'Every import row must be an object.' }
 
-    const supabase = await createClient()
-    const { data: claims } = await supabase.auth.getClaims()
+    const backend = await createClient()
+    const { data: claims } = await backend.auth.getClaims()
     if (!claims?.claims.sub) return { ...initialState, ok: false, message: 'Authentication required.' }
 
     const workspaceId = String(formData.get('workspace_id') ?? '').trim() || null
-    const { data, error } = await supabase.rpc('bulk_ingest_leads', {
+    const { data, error } = await backend.rpc('bulk_ingest_leads', {
       p_rows: rows,
       p_workspace_id: workspaceId,
     })

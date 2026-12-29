@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { ProjectDetail } from '@/components/inventory/project-detail'
 import { ProjectConfigurations } from '@/components/inventory/project-configurations'
 
@@ -14,26 +14,26 @@ export default async function ProjectPage({
   params,
 }: Props) {
   const { id } = await params
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const [
     projectResult,
     configurationsResult,
     unitsResult,
   ] = await Promise.all([
-    supabase
+    backend
       .from('projects')
       .select('*')
       .eq('id', id)
       .maybeSingle(),
 
-    supabase
+    backend
       .from('project_configurations')
       .select('*')
       .eq('project_id', id)
       .order('configuration_name'),
 
-    supabase
+    backend
       .from('units')
       .select('id, status')
       .eq('project_id', id),
@@ -67,7 +67,7 @@ export default async function ProjectPage({
     const {
       data,
       error,
-    } = await supabase
+    } = await backend
       .from('developers')
       .select('*')
       .eq(
