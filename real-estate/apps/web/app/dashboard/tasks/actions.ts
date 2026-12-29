@@ -269,3 +269,21 @@ export async function cancelTask(taskId: string): Promise<ActionResult> {
 export async function reopenTask(taskId: string): Promise<ActionResult> {
   return updateTaskStatus(taskId, 'pending')
 }
+/** Moves a task to 10 am tomorrow, Indian time. */
+export async function postponeTask(taskId: string): Promise<ActionResult> {
+  const { backend } = await getCurrentProfile()
+  const tomorrow = new Date(Date.now() + 330 * 60_000 + 86_400_000).toISOString().slice(0, 10)
+  const at = new Date(`${tomorrow}T10:00:00+05:30`).toISOString()
+
+  const { data: changed, error } = await backend
+    .from('tasks')
+    .update({ scheduled_at: at, due_at: at })
+    .eq('id', taskId)
+    .in('status', ['pending', 'in_progress'])
+    .select('id')
+  if (error) return { ok: false, message: error.message }
+  if (!changed?.length) return { ok: false, message: NOT_CHANGED }
+
+  revalidatePath('/dashboard', 'layout')
+  return SUCCESS
+}

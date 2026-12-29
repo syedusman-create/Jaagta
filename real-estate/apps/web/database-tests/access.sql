@@ -233,14 +233,17 @@ select pg_temp.ok('a profile change stays with its own user', (select bool_and(f
 
 -- Site visits
 select pg_temp.login('bala');
+create function pg_temp.idle(who text) returns boolean language sql as $$ select exists (select 1 from public.buyers_without_next_step where buyer_name = who) $$;
 with p as (insert into public.people (display_name) values ('Visit One'), ('Visit Two') returning id, display_name),
   l as (insert into public.leads (person_id, assigned_user_id) select id, 'bala' from p returning id, person_id)
 insert into ids select 'lead ' || p.display_name, l.id from l join p on p.id = l.person_id;
 insert into ids select 'p2', id from public.units where unit_number = 'P-2';
 insert into ids values ('noon', ((now() at time zone 'Asia/Kolkata')::date + 3 + time '12:00') at time zone 'Asia/Kolkata');
 create function pg_temp.noon() returns timestamptz language sql as $$ select v::timestamptz from ids where k = 'noon' $$;
+select pg_temp.ok('a buyer with nothing planned is listed', pg_temp.idle('Visit One') and pg_temp.idle('Visit Two'));
 insert into ids select 'visit', public.save_visit(pg_temp.id('lead Visit One'), pg_temp.noon(), 60, concat_ws(',', pg_temp.id('p1'), pg_temp.id('p2')), 'Main gate');
 select pg_temp.ok('a visit is with the buyer''s agent and lists its homes', (select agent_id = 'bala' and unit_ids like '%,%' and homes like '%P-1%P-2%' and homes_for_buyer not like '%P-1%' from public.visit_list where id = pg_temp.id('visit')));
+select pg_temp.ok('and no longer once a visit is booked', not pg_temp.idle('Visit One'));
 select pg_temp.ok('booking moves the buyer to Site visit', (select status_id = pg_temp.stage('Site visit') from public.leads where id = pg_temp.id('lead Visit One')));
 select pg_temp.ok('and reminds the agent at 6 pm the day before', (select scheduled_at = pg_temp.noon() - interval '18 hours' and status = 'pending' from public.tasks where visit_id = pg_temp.id('visit')));
 select pg_temp.refused('a visit that overlaps', format('select public.save_visit(%L, %L)', pg_temp.id('lead Visit Two'), pg_temp.noon() + interval '30 minutes'));
@@ -260,9 +263,11 @@ select pg_temp.ok('a finished visit is recorded and followed up', (select status
   and (select count(*) filter (where task_type = 'viewing_followup') = 1 and count(*) = 1 from public.tasks where visit_id = pg_temp.id('visit') and status = 'pending'));
 select pg_temp.refused('finishing it twice', format('select public.finish_visit(%L, ''missed'')', pg_temp.id('visit')));
 update public.leads set status_id = pg_temp.stage('Lost') where id = pg_temp.id('lead Visit Two');
+select pg_temp.ok('nor is a lost buyer', not pg_temp.idle('Visit Two'));
 select pg_temp.ok('a lost buyer has no visit or reminder left', (select status = 'cancelled' from public.site_visits where id = pg_temp.id('visit2')) and (select count(*) = 0 from public.tasks where visit_id = pg_temp.id('visit2') and status = 'pending'));
 select pg_temp.refused('a visit for a closed buyer', format('select public.save_visit(%L, %L)', pg_temp.id('lead Visit Two'), pg_temp.noon() + interval '9 hours'));
 select pg_temp.login('asha');
+select pg_temp.ok('another agency sees none of these buyers', (select count(*) = 0 from public.buyers_without_next_step where buyer_name in ('Visit One', 'Visit Two', 'Pipe Two')));
 select pg_temp.ok('another agency sees no visits', (select count(*) = 0 from public.visit_list) and (select count(*) = 0 from public.site_visits) and (select count(*) = 0 from public.site_visit_homes));
 select pg_temp.refused('or books one', format('select public.save_visit(%L, %L)', pg_temp.id('lead Visit One'), pg_temp.noon()));
 select pg_temp.refused('or finishes one', format('select public.finish_visit(%L, ''cancelled'')', pg_temp.id('visit')));
