@@ -14,12 +14,12 @@ export type NavigationIcon =
   | 'reports'
   | 'imports'
   | 'team'
+  | 'agencies'
 
 export type NavigationItem = {
   label: string
   href: string
   icon: NavigationIcon
-  permission: CrmPermission
 }
 
 export type NavigationGroup = {
@@ -27,7 +27,7 @@ export type NavigationGroup = {
   items: NavigationItem[]
 }
 
-const NAVIGATION: NavigationGroup[] = [
+const NAVIGATION: { label: string; items: (NavigationItem & { permission: CrmPermission })[] }[] = [
   {
     label: 'Workspace',
     items: [
@@ -126,4 +126,10 @@ export function getNavigationForRole(
       ),
     }))
     .filter((group) => group.items.length > 0)
+}
+
+/** For the people at Jaagta only; no role in an agency gives it. */
+export const PLATFORM_NAVIGATION: NavigationGroup = {
+  label: 'Jaagta',
+  items: [{ label: 'Agencies', href: '/dashboard/agencies', icon: 'agencies' }],
 }

@@ -1,5 +1,4 @@
-import Link from 'next/link'
-
+import { InviteNote } from '@/components/auth/invite-note'
 import { JoinForm } from '@/components/auth/join-form'
 import { LoginShell } from '@/components/auth/login-shell'
 import { createClient } from '@/lib/backend/server'
@@ -24,15 +23,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
           invite={{ code, agencyName: invite.agency_name, fullName: invite.full_name, email: invite.email ?? '' }}
         />
       ) : (
-        <div>
-          <h1 className="text-3xl font-semibold tracking-[-0.035em] text-brand-navy">This invite no longer works</h1>
-          <p className="mt-3 text-sm leading-6 text-brand-navy/60">
-            It was already used or is more than 7 days old. Ask your manager for a new link.
-          </p>
-          <Link href="/login" className="mt-6 inline-block text-sm font-semibold text-brand-gold-dark hover:text-brand-navy">
-            Go to sign in
-          </Link>
-        </div>
+        <InviteNote title="This invite no longer works">It was already used or is more than 7 days old. Ask your manager for a new link.</InviteNote>
       )}
     </LoginShell>
   )

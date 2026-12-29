@@ -16,18 +16,35 @@ create temp table ids (k text primary key, v text);
 grant all on ids to public;
 create function pg_temp.id(k text) returns uuid language sql as $$ select v::uuid from ids where ids.k = $1 $$;
 
+insert into public.platform_admins (user_id) values ('esha');
+
+set role authenticated;
+
+-- Only Jaagta invites agencies. Esha works at Jaagta.
+select pg_temp.login('esha');
+insert into public.agency_invites (agency_name) values ('Asha Homes'), ('Bala Realty'), ('Spare'), ('Old');
+insert into ids select 'invite ' || agency_name, code from public.agency_invites;
+reset role;
+update public.agency_invites set expires_at = now() where agency_name = 'Old';
 set role authenticated;
 
 -- Joining
 select pg_temp.login('asha');
-select public.create_agency('Asha Homes', 'Asha');
-select pg_temp.refused('a second agency for the same person', $$select public.create_agency('Again', 'Asha')$$);
+select pg_temp.refused('an agency without an invite', $$select public.create_agency('nothing', 'Asha Homes', 'Asha')$$);
+select pg_temp.refused('an agency with an empty invite', $$select public.create_agency(null, 'Asha Homes', 'Asha')$$);
+select pg_temp.refused('an agency with an old invite', format('select public.create_agency(%L, %L, %L)', (select v from ids where k = 'invite Old'), 'Asha Homes', 'Asha'));
+select public.create_agency((select v from ids where k = 'invite Asha Homes'), 'Asha Homes', 'Asha');
+select pg_temp.refused('a second agency for the same person', format('select public.create_agency(%L, %L, %L)', (select v from ids where k = 'invite Spare'), 'Again', 'Asha'));
+select pg_temp.refused('an agency reads the agency invites', 'select 1 from public.agency_invites');
+select pg_temp.refused('an agency invites an agency', $$insert into public.agency_invites (agency_name) values ('x')$$);
+select pg_temp.refused('an agency makes itself Jaagta', $$insert into public.platform_admins (user_id) values ('asha')$$);
 select pg_temp.ok('starts with a pipeline of six stages', (select count(*) = 6 from public.pipeline_stages));
 insert into public.team_invites (full_name, role) values ('Chetan', 'agent');
 insert into ids select 'code', code from public.team_invites;
 insert into ids select 'tenant', public.crm_current_tenant_id();
 select pg_temp.login('bala');
-select public.create_agency('Bala Realty', 'Bala');
+select pg_temp.refused('an agency invite works only once', format('select public.create_agency(%L, %L, %L)', (select v from ids where k = 'invite Asha Homes'), 'Bala Realty', 'Bala'));
+select public.create_agency((select v from ids where k = 'invite Bala Realty'), 'Bala Realty', 'Bala');
 select pg_temp.ok('Bala sees no invites of Asha', (select count(*) = 0 from public.team_invites));
 select pg_temp.login('chetan');
 select pg_temp.ok('no agency yet, sees nothing', (select count(*) = 0 from public.tenants) and (select count(*) = 0 from public.users));
@@ -119,6 +136,12 @@ update public.users set is_active = false where id = 'chetan';
 select pg_temp.login('chetan');
 select pg_temp.ok('switched-off member sees nothing', (select count(*) = 0 from public.leads) and (select count(*) = 0 from public.units) and (select count(*) = 1 from public.users));
 
+-- Inviting agencies gives no view into them
+select pg_temp.login('esha');
+select pg_temp.ok('Jaagta sees which invites were used', (select count(*) = 2 from public.agency_invites where used_at is not null));
+select pg_temp.refused('Jaagta reads an agency''s homes, buyers or team', 'select 1 from public.units union all select 1 from public.leads union all select 1 from public.users');
+select pg_temp.refused('Jaagta cancels a used invite', $$delete from public.agency_invites where agency_name = 'Asha Homes'$$);
+
 -- Signed out
 select pg_temp.login(null);
 set role anon;
@@ -127,7 +150,9 @@ do $$ declare t record; begin
     perform pg_temp.ok('signed out cannot read ' || t.relname, not has_table_privilege('anon', format('public.%I', t.relname), 'select,insert,update,delete'));
   end loop;
 end $$;
-select pg_temp.refused('signed out creates an agency', $$select public.create_agency('x', 'x')$$);
+select pg_temp.refused('signed out creates an agency', format('select public.create_agency(%L, %L, %L)', (select v from ids where k = 'invite Spare'), 'x', 'x'));
+select pg_temp.refused('a used agency invite shows nothing', format('select * from public.agency_invite_details(%L)', (select v from ids where k = 'invite Asha Homes')));
+select pg_temp.ok('an open agency invite shows its name', (select agency_name = 'Spare' from public.agency_invite_details((select v from ids where k = 'invite Spare'))));
 select pg_temp.refused('a used invite shows nothing', format('select * from public.invite_details(%L)', (select v from ids where k = 'code')));
 
 -- Websites

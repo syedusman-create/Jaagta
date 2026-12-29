@@ -4,10 +4,10 @@ import { useState } from 'react'
 
 import { Button, buttonVariants } from '@/components/ui/button'
 
-export function InviteLink({ path }: { path: string }) {
+export function InviteLink({ path, intro = 'Join our team on Jaagta' }: { path: string; intro?: string }) {
   const [copied, setCopied] = useState(false)
   const link = `${window.location.origin}${path}`
-  const message = `Join our team on Jaagta: ${link}`
+  const message = `${intro}: ${link}`
 
   return (
     <div className="mt-3 space-y-3">

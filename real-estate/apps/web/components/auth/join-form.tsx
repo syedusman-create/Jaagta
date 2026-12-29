@@ -9,14 +9,16 @@ import { authErrorMessage, createClient } from '@/lib/backend/client'
 type JoinFormProps = {
   /** The person already has an account and only needs an agency. */
   signedIn: boolean
-  /** Joining someone's team; without it, the person starts their own agency. */
+  /** Starting an agency, with an invite from Jaagta */
+  start?: { code: string; agencyName: string }
+  /** Joining someone's team */
   invite?: { code: string; agencyName: string; fullName: string; email: string }
 }
 
 const inputClass =
   'h-11 border-brand-navy/15 bg-white text-brand-navy placeholder:text-brand-navy/35 focus-visible:border-brand-gold focus-visible:ring-brand-gold/20'
 
-export function JoinForm({ signedIn: initiallySignedIn, invite }: JoinFormProps) {
+export function JoinForm({ signedIn: initiallySignedIn, start, invite }: JoinFormProps) {
   const [signedIn, setSignedIn] = useState(initiallySignedIn)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -51,6 +53,7 @@ export function JoinForm({ signedIn: initiallySignedIn, invite }: JoinFormProps)
     const { error: joinError } = invite
       ? await backend.rpc('accept_invite', { p_code: invite.code })
       : await backend.rpc('create_agency', {
+          p_code: start?.code ?? '',
           p_agency_name: text('agency_name'),
           p_full_name: fullName,
           p_phone: text('phone'),
@@ -81,7 +84,7 @@ export function JoinForm({ signedIn: initiallySignedIn, invite }: JoinFormProps)
       <form onSubmit={submit} className="mt-8 space-y-5">
         {!invite && (
           <>
-            <Field label="Agency name" name="agency_name" autoComplete="organization" />
+            <Field label="Agency name" name="agency_name" autoComplete="organization" defaultValue={start?.agencyName} />
             <Field label="Your name" name="full_name" autoComplete="name" />
             <Field label="Phone (optional)" name="phone" type="tel" autoComplete="tel" required={false} />
           </>
