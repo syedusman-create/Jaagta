@@ -1,3 +1,6 @@
+// Keep real-estate/amplify.jsonc and real-estate/apps/web/amplify.jsonc the same (CI checks).
+// Amplify builds from the one in apps/web, but takes the sign-in settings from the other,
+// and ignores them without an error if that one is missing.
 {
   "name": "jaagta-real-estate",
   "env": {
