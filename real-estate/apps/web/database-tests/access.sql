@@ -206,10 +206,16 @@ select pg_temp.refused('a sixth enquiry within an hour from one number', $$selec
 -- Alerts for new enquiries
 select pg_temp.refused('a visitor takes alerts without the key', $$select * from public.take_enquiry_alerts('guess')$$);
 select pg_temp.refused('a visitor takes alerts with no key', 'select * from public.take_enquiry_alerts(null)');
+select pg_temp.refused('a visitor sets the key', $$select public.set_alert_key(repeat('a', 64))$$);
 select pg_temp.refused('a visitor drops a device', $$select public.drop_alert_device('guess', 'x')$$);
 select pg_temp.refused('a visitor saves a device', $$select public.save_alert_device('https://fcm.googleapis.com/fcm/send/v', repeat('A', 87), repeat('B', 22))$$);
 reset role;
-insert into private.alert_key (sha256) values (encode(sha256('test key'), 'hex'));
+set role service_role;
+select public.set_alert_key(repeat('a', 64));
+select public.set_alert_key(encode(sha256('test key'), 'hex'));
+select pg_temp.refused('a key that is not a hash', $$select public.set_alert_key('test key')$$);
+reset role;
+select pg_temp.ok('there is one alert key', (select count(*) = 1 from private.alert_key));
 select pg_temp.ok('one alert waits for each enquiry', (select count(*) = 6 from private.enquiry_alerts));
 set role authenticated;
 select pg_temp.login('bala');
@@ -223,6 +229,7 @@ select pg_temp.ok('a shared phone moves to whoever turned alerts on last', (sele
 select pg_temp.login('bala');
 select pg_temp.ok('and leaves the person before', (select count(*) = 0 from public.alert_devices));
 select public.save_alert_device('https://fcm.googleapis.com/fcm/send/bala', repeat('A', 87), repeat('B', 22));
+select pg_temp.refused('an admin of an agency sets the key', $$select public.set_alert_key(repeat('a', 64))$$);
 select pg_temp.refused('someone signed in takes alerts', $$select * from public.take_enquiry_alerts('test key')$$);
 select pg_temp.login(null);
 set role anon;

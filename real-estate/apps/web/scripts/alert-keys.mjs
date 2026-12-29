@@ -9,5 +9,5 @@ const key = createHash('sha256').update(`alerts:${encoded}`).digest('hex')
 
 console.log(`ALERT_PUBLIC_KEY=${publicKey}`)
 console.log(`ALERT_PRIVATE_KEY=${encoded}`)
-console.log(`-- Run with admin access to the database:`)
-console.log(`insert into private.alert_key (sha256) values ('${createHash('sha256').update(key).digest('hex')}') on conflict (only_one) do update set sha256 = excluded.sha256;`)
+console.log('# Then, with admin access (service_role):')
+console.log(`select public.set_alert_key('${createHash('sha256').update(key).digest('hex')}');`)

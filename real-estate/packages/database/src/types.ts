@@ -2091,6 +2091,10 @@ export type Database = {
         Args: { p_slug: string; p_name: string; p_phone: string; p_message?: string | null; p_listing_id?: string | null }
         Returns: undefined
       }
+      set_alert_key: {
+        Args: { p_sha256: string }
+        Returns: undefined
+      }
       take_enquiry_alerts: {
         Args: { p_key: string }
         Returns: { lead_id: string | null; buyer: string | null; home: string | null; endpoint: string | null; p256dh: string | null; auth: string | null }[]

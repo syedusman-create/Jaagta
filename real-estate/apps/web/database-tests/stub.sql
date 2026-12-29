@@ -4,6 +4,7 @@ do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon; end if;
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated; end if;
   if not exists (select 1 from pg_roles where rolname = 'amplify_admin') then create role amplify_admin login bypassrls; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role bypassrls; end if;
 end $$;
 do $$ begin execute format('grant all on database %I to amplify_admin', current_database()); end $$;
 alter schema public owner to amplify_admin;
