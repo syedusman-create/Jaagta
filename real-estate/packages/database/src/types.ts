@@ -5,6 +5,51 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      agency_sites: {
+        Row: {
+          about: string | null
+          areas: string | null
+          created_at: string
+          email: string | null
+          headline: string | null
+          is_published: boolean
+          phone: string | null
+          rera_number: string | null
+          slug: string
+          tenant_id: string
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          about?: string | null
+          areas?: string | null
+          created_at?: string
+          email?: string | null
+          headline?: string | null
+          is_published?: boolean
+          phone?: string | null
+          rera_number?: string | null
+          slug: string
+          tenant_id?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          about?: string | null
+          areas?: string | null
+          created_at?: string
+          email?: string | null
+          headline?: string | null
+          is_published?: boolean
+          phone?: string | null
+          rera_number?: string | null
+          slug?: string
+          tenant_id?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
       calls: {
         Row: {
           agent_id: string | null
@@ -518,6 +563,7 @@ export type Database = {
           maintenance_amount: number | null
           published_at: string | null
           rent_amount: number | null
+          show_on_website: boolean
           status: Database['public']['Enums']['crm_listing_status']
           tenant_id: string
           unit_id: string
@@ -537,6 +583,7 @@ export type Database = {
           maintenance_amount?: number | null
           published_at?: string | null
           rent_amount?: number | null
+          show_on_website?: boolean
           status?: Database['public']['Enums']['crm_listing_status']
           tenant_id?: string
           unit_id: string
@@ -556,6 +603,7 @@ export type Database = {
           maintenance_amount?: number | null
           published_at?: string | null
           rent_amount?: number | null
+          show_on_website?: boolean
           status?: Database['public']['Enums']['crm_listing_status']
           tenant_id?: string
           unit_id?: string
@@ -1735,6 +1783,10 @@ export type Database = {
         Args: { p_code: string }
         Returns: string
       }
+      agency_site: {
+        Args: { p_slug: string }
+        Returns: Json
+      }
       bulk_ingest_leads: {
         Args: { p_rows: Json; p_workspace_id?: string | null }
         Returns: Json
@@ -1778,6 +1830,10 @@ export type Database = {
       run_property_recommendations: {
         Args: { p_lead_id: string; p_limit?: number | null }
         Returns: string
+      }
+      send_enquiry: {
+        Args: { p_slug: string; p_name: string; p_phone: string; p_message?: string | null; p_listing_id?: string | null }
+        Returns: undefined
       }
     }
     Enums: {

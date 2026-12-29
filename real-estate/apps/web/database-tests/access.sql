@@ -130,5 +130,40 @@ end $$;
 select pg_temp.refused('signed out creates an agency', $$select public.create_agency('x', 'x')$$);
 select pg_temp.refused('a used invite shows nothing', format('select * from public.invite_details(%L)', (select v from ids where k = 'code')));
 
+-- Websites
+set role authenticated;
+select pg_temp.login('asha');
+select pg_temp.refused('a website at a reserved address', $$insert into public.agency_sites (slug) values ('dashboard')$$);
+insert into public.agency_sites (slug, headline) values ('asha-homes', 'Homes in Whitefield');
+with l as (insert into public.listings (unit_id, listing_type, status, asking_price) values (pg_temp.id('unit-A-101'), 'resale', 'active', 8800000) returning id) insert into ids select 'listing', id from l;
+insert into public.listings (unit_id, listing_type, status, description) values (pg_temp.id('unit-A-102'), 'resale', 'draft', 'Draft home');
+select pg_temp.login('bala');
+select pg_temp.refused('another agency takes the same address', $$insert into public.agency_sites (slug) values ('asha-homes')$$);
+select pg_temp.refused('another agency edits the website', $$update public.agency_sites set headline = 'x'$$);
+insert into public.agency_sites (slug, is_published) values ('bala-realty', true);
+select pg_temp.login(null);
+set role anon;
+select pg_temp.ok('an unpublished website shows nothing', public.agency_site('asha-homes') is null);
+select pg_temp.refused('an enquiry to an unpublished website', $$select public.send_enquiry('asha-homes', 'Ravi', '9876543210')$$);
+reset role; update public.agency_sites set is_published = true; set role anon;
+select pg_temp.ok('a visitor sees the active home and no draft', (select jsonb_array_length(s->'homes') = 1 and s->'homes'->0->>'price' = '8800000' from public.agency_site('Asha-Homes') s));
+select pg_temp.ok('a visitor never sees the unit number, buyers or own price', (select s::text !~ 'A-101|A-102|Asha buyer|Draft home|9000000|tenant' from public.agency_site('asha-homes') s));
+select pg_temp.ok('the other website does not show the home', (select jsonb_array_length(public.agency_site('bala-realty')->'homes') = 0));
+select pg_temp.refused('a visitor reads the listings behind it', $$select * from private.site_listings(gen_random_uuid())$$);
+select pg_temp.refused('an enquiry without a real phone number', $$select public.send_enquiry('asha-homes', 'Ravi', '12345')$$);
+select public.send_enquiry('asha-homes', 'Ravi  Kumar', '+91 98765 43210', 'Is it available?', pg_temp.id('listing'));
+select public.send_enquiry('asha-homes', 'Ravi', '98765-43210', 'Calling again');
+select public.send_enquiry('bala-realty', 'Ravi', '9876543210', null, pg_temp.id('listing'));
+select public.send_enquiry('asha-homes', 'Ravi', '9876543210') from generate_series(1, 3);
+select pg_temp.refused('a sixth enquiry within an hour from one number', $$select public.send_enquiry('asha-homes', 'Ravi', '9876543210')$$);
+set role authenticated;
+select pg_temp.login('asha');
+select pg_temp.ok('one buyer and one lead for five enquiries', (select count(*) = 1 from public.people where display_name = 'Ravi Kumar')
+  and (select count(*) = 1 and min(l.assigned_user_id) = 'asha' from public.leads l join public.people p on p.id = l.person_id where p.display_name = 'Ravi Kumar')
+  and (select count(*) = 5 from public.lead_source_records where raw_payload->>'phone' like '%9876543210'));
+select pg_temp.ok('the agent gets a task naming the home', (select count(*) = 1 from public.tasks where task_type = 'callback' and assigned_to = 'asha' and description like '%A-101%Is it available?'));
+select pg_temp.login('bala');
+select pg_temp.ok('an enquiry stays with its own agency', (select count(*) = 1 from public.lead_source_records) and (select count(*) = 0 from public.tasks where description like '%A-101%'));
+
 reset role;
 select pg_temp.ok('row security is on for every table', not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity));

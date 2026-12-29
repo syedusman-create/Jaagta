@@ -750,6 +750,8 @@ export async function updateListing(
             'maintenance_amount',
           ),
         available_from: availableFrom,
+        show_on_website:
+          formData.get('show_on_website') === 'on',
         furnishing:
           String(
             formData.get(
@@ -892,6 +894,8 @@ export async function createListing(
                 'available_from',
               ) ?? '',
             ).trim() || null,
+          show_on_website:
+            formData.get('show_on_website') === 'on',
           furnishing:
             String(
               formData.get(
@@ -915,7 +919,7 @@ export async function createListing(
     if (error) {
       return {
         ok: false,
-        message: error.message,
+        message: error.code === '42501' ? NOT_CHANGED : error.message,
       }
     }
 
