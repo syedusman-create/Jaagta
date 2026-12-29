@@ -1693,6 +1693,24 @@ export type Database = {
         }
         Relationships: []
       }
+      enquiry_inbox: {
+        Row: {
+          assigned_to: string | null
+          assigned_user_id: string | null
+          buyer_name: string | null
+          enquiries: number | null
+          home: string | null
+          last_contact_at: string | null
+          last_enquiry_at: string | null
+          lead_id: string | null
+          message: string | null
+          phone: string | null
+          source_name: string | null
+          tenant_id: string | null
+          waiting_since: string | null
+        }
+        Relationships: []
+      }
       lead_activity_timeline: {
         Row: {
           activity_id: string | null
@@ -1822,6 +1840,10 @@ export type Database = {
       invite_details: {
         Args: { p_code: string }
         Returns: { agency_name: string | null; full_name: string | null; email: string | null }[]
+      }
+      mark_enquiry_replied: {
+        Args: { p_lead_id: string }
+        Returns: undefined
       }
       reassign_lead: {
         Args: { p_lead_id: string; p_new_assigned_user_id: string; p_reason?: string | null }

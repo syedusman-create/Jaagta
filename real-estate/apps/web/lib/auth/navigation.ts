@@ -4,6 +4,7 @@ import type { CrmRole } from '@/lib/auth/roles'
 
 export type NavigationIcon =
   | 'dashboard'
+  | 'enquiries'
   | 'leads'
   | 'deals'
   | 'tasks'
@@ -34,6 +35,12 @@ const NAVIGATION: NavigationGroup[] = [
         href: '/dashboard',
         icon: 'dashboard',
         permission: 'dashboard.view',
+      },
+      {
+        label: 'Enquiries',
+        href: '/dashboard/enquiries',
+        icon: 'enquiries',
+        permission: 'leads.view',
       },
       {
         label: 'Leads',
