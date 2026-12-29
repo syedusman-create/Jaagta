@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import { MessageCircle, Phone } from 'lucide-react'
 
+import { AlertsSwitch } from '@/components/alerts/alerts-switch'
 import { AutoRefresh } from '@/components/enquiries/auto-refresh'
 import { RepliedButton } from '@/components/enquiries/replied-button'
+import { alertPublicKey } from '@/lib/alerts/send'
 import { createClient } from '@/lib/backend/server'
 import { whatsappNumber } from '@/lib/site/types'
 import type { Tables } from '@realestate-crm/database'
@@ -48,6 +50,8 @@ export default async function EnquiriesPage({ searchParams }: Props) {
         <h1 className="text-2xl font-semibold">Enquiries</h1>
         <p className="mt-1 text-sm text-muted-foreground">Buyers who contacted you. Whoever has waited longest is first.</p>
       </div>
+
+      {alertPublicKey ? <AlertsSwitch publicKey={alertPublicKey} onlyWhenOff /> : null}
 
       <nav aria-label="Enquiries" className="flex gap-2">
         <Link href="/dashboard/enquiries" aria-current={replied ? undefined : 'page'} className={tab(!replied)}>

@@ -6,6 +6,8 @@ import {
 } from 'lucide-react'
 import { useTransition } from 'react'
 
+import { turnOffAlerts } from '@/app/dashboard/settings/alert-actions'
+import { currentSubscription } from '@/lib/alerts/browser'
 import { createClient } from '@/lib/backend/client'
 
 import {
@@ -47,6 +49,14 @@ export default function UserMenu({
 
     function handleLogout() {
         startTransition(async () => {
+            // Whoever uses this device next must not see this person's enquiries
+            try {
+                const subscription = await currentSubscription()
+                if (subscription) {
+                    await turnOffAlerts(subscription.endpoint)
+                    await subscription.unsubscribe()
+                }
+            } catch {}
             await createClient().auth.signOut()
             // A full page load, so nothing of this person's stays in memory
             window.location.assign('/login')
