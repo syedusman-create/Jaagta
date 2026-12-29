@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionForm } from '@/components/ui/action-form'
 import { useActionState } from 'react'
 import Link from 'next/link'
 import {
@@ -37,7 +38,7 @@ export function ProjectEditor({
   )
 
   return (
-    <form
+    <ActionForm
       action={formAction}
       className="space-y-8"
     >
@@ -511,6 +512,6 @@ export function ProjectEditor({
           Cancel
         </Link>
       </div>
-    </form>
+    </ActionForm>
   )
 }

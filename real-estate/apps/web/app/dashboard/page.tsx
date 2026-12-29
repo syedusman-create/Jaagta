@@ -1,4 +1,5 @@
 import DashboardOverview from '@/components/dashboard/overview'
+import { can } from '@/lib/auth/access'
 import { createClient } from '@/lib/backend/server'
 
 export default async function DashboardPage() {
@@ -46,6 +47,7 @@ export default async function DashboardPage() {
 
   return (
     <DashboardOverview
+      canManage={await can('reports.view')}
       metrics={metrics}
       workspaceItems={workspaceItems}
     />

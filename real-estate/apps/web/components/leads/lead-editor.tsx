@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionForm } from '@/components/ui/action-form'
 import { useActionState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -9,7 +10,6 @@ import { Input } from '@/components/ui/input'
 import type {
     LeadActionState,
     LeadRow,
-    PipelineStageRow,
     Requirement,
 } from '@/lib/crm/leads/types'
 
@@ -21,7 +21,6 @@ type Action = (
 type Props = {
     lead: LeadRow
     requirement: Requirement | null
-    stages: PipelineStageRow[]
     agents: Array<{
         id: string
         full_name: string
@@ -41,7 +40,6 @@ const initialState: LeadActionState = {
 export default function LeadEditor({
     lead,
     requirement,
-    stages,
     agents,
     canManage,
     updateLead,
@@ -65,7 +63,7 @@ export default function LeadEditor({
                 </CardHeader>
 
                 <CardContent>
-                    <form
+                    <ActionForm
                         action={leadAction}
                         className="grid gap-4 md:grid-cols-2"
                     >
@@ -107,30 +105,6 @@ export default function LeadEditor({
                                 <option value="urgent">Urgent</option>
                             </select>
                         </label>
-
-                        <label className="space-y-2 md:col-span-2">
-                            <span className="text-sm font-medium">
-                                Pipeline stage
-                            </span>
-
-                            <select
-                                name="status_id"
-                                defaultValue={lead.status_id ?? ''}
-                                className="h-10 w-full rounded-md border bg-background px-3 text-sm"
-                            >
-                                <option value="">New / no stage</option>
-
-                                {stages.map((stage) => (
-                                    <option
-                                        key={stage.id}
-                                        value={stage.id}
-                                    >
-                                        {stage.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-
                         <label className="space-y-2 md:col-span-2">
                             <span className="text-sm font-medium">
                                 Notes
@@ -165,7 +139,7 @@ export default function LeadEditor({
                                 {leadPending ? 'Saving…' : 'Save lead'}
                             </Button>
                         </div>
-                    </form>
+                    </ActionForm>
                 </CardContent>
             </Card>
 
@@ -175,7 +149,7 @@ export default function LeadEditor({
                 </CardHeader>
 
                 <CardContent>
-                    <form
+                    <ActionForm
                         action={requirementAction}
                         className="grid gap-4 md:grid-cols-2"
                     >
@@ -346,7 +320,7 @@ export default function LeadEditor({
                                     : 'Save requirement'}
                             </Button>
                         </div>
-                    </form>
+                    </ActionForm>
                 </CardContent>
             </Card>
 
@@ -357,7 +331,7 @@ export default function LeadEditor({
                     </CardHeader>
 
                     <CardContent>
-                        <form
+                        <ActionForm
                             action={assignmentAction}
                             className="grid gap-3 md:grid-cols-[minmax(220px,0.8fr)_minmax(280px,1.8fr)_auto]"
                         >
@@ -413,7 +387,7 @@ export default function LeadEditor({
                                     ? 'Assigning…'
                                     : 'Assign'}
                             </Button>
-                        </form>
+                        </ActionForm>
 
                         {assignmentState.message && (
                             <p

@@ -14,12 +14,14 @@ function formatDate(value: string) {
 }
 
 export default function LeadNextActions({
+  leadId,
   tasks,
 }: {
+  leadId: string
   tasks: TaskRow[]
 }) {
   const pending = tasks
-    .filter((task) => task.status !== 'completed')
+    .filter((task) => ['pending', 'in_progress'].includes(task.status))
     .sort(
       (a, b) =>
         new Date(a.scheduled_at).getTime() -
@@ -66,10 +68,10 @@ export default function LeadNextActions({
         )}
 
         <Link
-          href="/dashboard/tasks"
+          href={`/dashboard/tasks?create=1&lead=${leadId}`}
           className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
         >
-          Open task queue →
+          Add a task
         </Link>
       </CardContent>
     </Card>

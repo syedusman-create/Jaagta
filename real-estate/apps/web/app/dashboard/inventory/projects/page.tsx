@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { can } from '@/lib/auth/access'
 import { createClient } from '@/lib/backend/server'
 import { ProjectList } from '@/components/inventory/project-list'
 import type {
@@ -58,14 +59,7 @@ export default async function ProjectsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
-          <Link
-            href="/dashboard/inventory"
-            className="text-sm text-muted-foreground hover:underline"
-          >
-            ← Back to inventory
-          </Link>
-
-          <h1 className="mt-3 text-2xl font-semibold">
+          <h1 className="text-2xl font-semibold">
             Projects
           </h1>
 
@@ -75,12 +69,12 @@ export default async function ProjectsPage() {
           </p>
         </div>
 
-        <Link
+        {(await can('inventory.manage')) ? (<Link
           href="/dashboard/inventory/projects/new"
           className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
         >
           New project
-        </Link>
+        </Link>) : null}
       </div>
 
       <ProjectList projects={projects} />

@@ -1,3 +1,4 @@
+import { sentence } from '@/lib/utils'
 import {
   Card,
   CardContent,
@@ -272,7 +273,7 @@ export function InventoryDetail({
                 </div>
 
                 <div className="mt-1 font-medium">
-                  {listing.listing_type}
+                  {sentence(listing.listing_type)}
                 </div>
               </div>
 
@@ -282,7 +283,7 @@ export function InventoryDetail({
                 </div>
 
                 <div className="mt-1 font-medium">
-                  {listing.status}
+                  {sentence(listing.status)}
                 </div>
               </div>
 

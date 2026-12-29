@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/backend/server'
 import { ConfigurationEditor } from '@/components/inventory/configuration-editor'
@@ -32,14 +31,7 @@ export default async function NewConfigurationPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          href={`/dashboard/inventory/projects/${id}`}
-          className="text-sm text-muted-foreground hover:underline"
-        >
-          ← Back to project
-        </Link>
-
-        <h1 className="mt-3 text-2xl font-semibold">
+        <h1 className="text-2xl font-semibold">
           Add configuration
         </h1>
 

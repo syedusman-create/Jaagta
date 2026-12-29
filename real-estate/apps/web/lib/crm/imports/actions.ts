@@ -2,242 +2,65 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { can } from '@/lib/auth/access'
 import { createClient } from '@/lib/backend/server'
 
-import { executeLeadImport } from './leads'
 import { executePropertyImport } from './properties'
+import type { ImportExecutionResult, ImportRow, ImportType } from './types'
 
-import type {
-  ImportActionState,
-  ImportColumnMapping,
-  ImportRow,
-  ImportType,
-} from './types'
+export type ImportPart = Omit<ImportExecutionResult, 'projectsCreated' | 'configurationsCreated' | 'unitsCreated'> & { error?: string }
 
-export async function createImportJob(
-  type: ImportType,
-  fileName: string,
-  mapping: ImportColumnMapping,
-): Promise<ImportActionState> {
-  try {
-    const backend = await createClient()
+const nothing = { importedRows: 0, skippedRows: 0, failedRows: 0, issues: [] }
 
-    const { data: tenant, error: tenantError } =
-      await backend.rpc('crm_current_tenant_id')
+/** Adds one part of a file. The page sends a long file in parts, so that no request takes too long. */
+export async function importRows(type: ImportType, rows: ImportRow[], ownerId: string | null): Promise<ImportPart> {
+  if (!(await can('imports.leads'))) return { ...nothing, error: 'Only managers can import files.' }
+  if (!Array.isArray(rows) || rows.length > 200) return { ...nothing, error: 'That is too many rows at once.' }
+  const backend = await createClient()
 
-    if (tenantError || !tenant) {
-      return {
-        ok: false,
-        message:
-          tenantError?.message ??
-          'Unable to resolve the current tenant.',
-      }
-    }
+  if (type === 'properties') return executePropertyImport(backend, rows)
 
-    const { data: user } =
-      await backend.auth.getUser()
+  const { data, error } = await backend.rpc('bulk_ingest_leads', {
+    p_rows: rows.map(({ values: { bedrooms, ...values } }) => ({
+      ...values,
+      ...(bedrooms ? { bedrooms_min: bedrooms, bedrooms_max: bedrooms } : {}),
+      source_name: values.source_name || 'Imported list',
+      assigned_user_id: ownerId,
+    })),
+  })
+  if (error) return { ...nothing, error: error.message }
 
-    const {
-      data,
-      error,
-    } = await backend
-      .from('crm_import_jobs')
-      .insert({
-        tenant_id: tenant,
-        file_name: fileName,
-        import_type: type,
-        column_mapping: mapping,
-        created_by: user.user?.id ?? null,
-      })
-      .select('id')
-      .single()
-
-    if (error) {
-      return {
-        ok: false,
-        message: error.message,
-      }
-    }
-
-    revalidatePath('/dashboard/imports')
-
-    return {
-      ok: true,
-      message: 'Import created.',
-      importJobId: data.id,
-    }
-  } catch (error) {
-    return {
-      ok: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Unable to create import.',
-    }
+  const result: ImportPart = { ...nothing, issues: [] }
+  for (const item of data as { row: number; ok: boolean; error?: string; owner_preserved?: boolean }[]) {
+    const rowNumber = rows[item.row - 1]?.rowNumber ?? item.row
+    if (!item.ok) {
+      result.failedRows += 1
+      result.issues.push({ rowNumber, severity: 'error', message: item.error ?? 'Not added.' })
+    } else if (item.owner_preserved) {
+      result.skippedRows += 1
+      result.issues.push({ rowNumber, severity: 'warning', message: 'You already have an open lead for this buyer.' })
+    } else result.importedRows += 1
   }
+  return result
 }
 
-export async function executeImport(
-  importJobId: string,
-  type: ImportType,
-  rows: ImportRow[],
-  mapping: ImportColumnMapping,
-): Promise<ImportActionState> {
-  try {
-    const backend = await createClient()
-
-    const {
-      data: job,
-      error: jobError,
-    } = await backend
-      .from('crm_import_jobs')
-      .select(
-        'id, tenant_id, workspace_id, import_type, status',
-      )
-      .eq('id', importJobId)
-      .single()
-
-    if (jobError || !job) {
-      return {
-        ok: false,
-        message:
-          jobError?.message ??
-          'Import job was not found.',
-      }
-    }
-
-    if (job.import_type !== type) {
-      return {
-        ok: false,
-        message:
-          'The selected import type does not match the import job.',
-      }
-    }
-
-    if (
-      job.status !== 'ready' &&
-      job.status !== 'uploaded'
-    ) {
-      return {
-        ok: false,
-        message:
-          'This import is no longer ready to run.',
-      }
-    }
-
-    const {
-      error: processingError,
-    } = await backend
-      .from('crm_import_jobs')
-      .update({
-        status: 'processing',
-        started_at: new Date().toISOString(),
-      })
-      .eq('id', importJobId)
-
-    if (processingError) {
-      return {
-        ok: false,
-        message:
-          processingError.message,
-      }
-    }
-
-    const result =
-      type === 'leads'
-        ? await executeLeadImport(
-            backend,
-            rows,
-            mapping,
-            job.tenant_id,
-            job.workspace_id,
-          )
-        : await executePropertyImport(
-            backend,
-            rows,
-            mapping,
-          )
-
-    const status =
-      result.failedRows > 0
-        ? 'completed_with_errors'
-        : 'completed'
-
-    const {
-      error: completionError,
-    } = await backend
-      .from('crm_import_jobs')
-      .update({
-        status,
-        total_rows: rows.length,
-        valid_rows:
-          rows.length - result.failedRows,
-        invalid_rows: result.failedRows,
-        imported_rows: result.importedRows,
-        skipped_rows: result.skippedRows,
-        error_summary: result.issues,
-        completed_at:
-          new Date().toISOString(),
-      })
-      .eq('id', importJobId)
-
-    if (completionError) {
-      return {
-        ok: false,
-        message:
-          completionError.message,
-        importJobId,
-        importedRows:
-          result.importedRows,
-        skippedRows:
-          result.skippedRows,
-        failedRows:
-          result.failedRows,
-        issues: result.issues,
-        projectsCreated:
-          result.projectsCreated,
-        configurationsCreated:
-          result.configurationsCreated,
-        unitsCreated:
-          result.unitsCreated,
-      }
-    }
-
-    revalidatePath('/dashboard/imports')
-    revalidatePath('/dashboard')
-    revalidatePath('/dashboard/leads')
-    revalidatePath('/dashboard/inventory')
-    revalidatePath('/dashboard/inventory/projects')
-
-    return {
-      ok: true,
-      message:
-        type === 'properties'
-          ? `Property import completed. ${result.unitsCreated ?? 0} units created.`
-          : `Lead import completed. ${result.importedRows} leads imported.`,
-      importJobId,
-      importedRows:
-        result.importedRows,
-      skippedRows:
-        result.skippedRows,
-      failedRows:
-        result.failedRows,
-      issues: result.issues,
-      projectsCreated:
-        result.projectsCreated,
-      configurationsCreated:
-        result.configurationsCreated,
-      unitsCreated:
-        result.unitsCreated,
-    }
-  } catch (error) {
-    return {
-      ok: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Unable to execute import.',
-      importJobId,
-    }
-  }
+/** Keeps a line about the import for the list of past imports. */
+export async function recordImport(type: ImportType, fileName: string, mapping: Record<string, string>, total: number, result: ImportPart) {
+  const backend = await createClient()
+  const now = new Date().toISOString()
+  await backend.from('crm_import_jobs').insert({
+    import_type: type,
+    file_name: fileName.slice(0, 200),
+    column_mapping: mapping,
+    status: result.error ? 'failed' : result.failedRows ? 'completed_with_errors' : 'completed',
+    total_rows: total,
+    valid_rows: total - result.failedRows,
+    invalid_rows: result.failedRows,
+    imported_rows: result.importedRows,
+    skipped_rows: result.skippedRows,
+    error_summary: result.issues.slice(0, 200),
+    started_at: now,
+    completed_at: now,
+  })
+  revalidatePath('/dashboard', 'layout')
 }

@@ -56,14 +56,7 @@ export default async function NewInventoryPage({ searchParams }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <a
-          href="/dashboard/inventory"
-          className="text-sm text-muted-foreground hover:underline"
-        >
-          ← Back to inventory
-        </a>
-
-        <h1 className="mt-3 text-2xl font-semibold">
+        <h1 className="text-2xl font-semibold">
           Add property
         </h1>
 

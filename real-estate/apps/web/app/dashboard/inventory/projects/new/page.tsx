@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { createClient } from '@/lib/backend/server'
 import { ProjectEditor } from '@/components/inventory/project-editor'
 
@@ -17,14 +16,7 @@ export default async function NewProjectPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          href="/dashboard/inventory/projects"
-          className="text-sm text-muted-foreground hover:underline"
-        >
-          ← Back to projects
-        </Link>
-
-        <h1 className="mt-3 text-2xl font-semibold">
+        <h1 className="text-2xl font-semibold">
           Add project
         </h1>
       </div>

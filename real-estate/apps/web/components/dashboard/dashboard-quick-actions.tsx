@@ -12,6 +12,7 @@ type QuickAction = {
   description: string
   href: string
   icon: typeof Plus
+  managers?: boolean
 }
 
 const actions: QuickAction[] = [
@@ -25,17 +26,19 @@ const actions: QuickAction[] = [
     title: 'Add property',
     description: 'Create inventory',
     href: '/dashboard/inventory/new',
+    managers: true,
     icon: Building2,
   },
   {
     title: 'Import data',
     description: 'Bring in CRM records',
     href: '/dashboard/imports',
+    managers: true,
     icon: FileSpreadsheet,
   },
 ]
 
-export default function DashboardQuickActions() {
+export default function DashboardQuickActions({ canManage }: { canManage: boolean }) {
   return (
     <section aria-label="Quick actions">
       <div className="rounded-xl border border-white/10 bg-brand-navy p-5 text-brand-ivory shadow-sm">
@@ -58,13 +61,13 @@ export default function DashboardQuickActions() {
             href="/dashboard/leads"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-gold-light transition-colors hover:text-brand-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
           >
-            View workspace
+            View leads
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
 
         <div className="mt-5 grid gap-2 sm:grid-cols-3">
-          {actions.map((action) => {
+          {actions.filter((action) => canManage || !action.managers).map((action) => {
             const Icon = action.icon
 
             return (

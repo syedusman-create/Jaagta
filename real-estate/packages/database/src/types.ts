@@ -247,6 +247,7 @@ export type Database = {
           stage_id: string | null
           status: string
           tenant_id: string
+          unit_id: string | null
           updated_at: string
           workspace_id: string | null
         }
@@ -266,6 +267,7 @@ export type Database = {
           stage_id?: string | null
           status?: string
           tenant_id?: string
+          unit_id?: string | null
           updated_at?: string
           workspace_id?: string | null
         }
@@ -285,6 +287,7 @@ export type Database = {
           stage_id?: string | null
           status?: string
           tenant_id?: string
+          unit_id?: string | null
           updated_at?: string
           workspace_id?: string | null
         }
@@ -1841,6 +1844,10 @@ export type Database = {
         Args: { p_code: string }
         Returns: { agency_name: string | null; full_name: string | null; email: string | null }[]
       }
+      log_call: {
+        Args: { p_lead_id: string; p_outcome: Database['public']['Enums']['crm_call_outcome']; p_notes?: string | null; p_next_at?: string | null }
+        Returns: undefined
+      }
       mark_enquiry_replied: {
         Args: { p_lead_id: string }
         Returns: undefined
@@ -1855,6 +1862,10 @@ export type Database = {
       }
       send_enquiry: {
         Args: { p_slug: string; p_name: string; p_phone: string; p_message?: string | null; p_listing_id?: string | null }
+        Returns: undefined
+      }
+      update_my_profile: {
+        Args: { p_full_name: string; p_phone?: string | null }
         Returns: undefined
       }
     }

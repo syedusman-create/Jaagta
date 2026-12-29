@@ -19,6 +19,7 @@ type DashboardMetrics = {
 }
 
 type DashboardOverviewProps = {
+  canManage: boolean
   metrics: DashboardMetrics | null
   workspaceItems: Array<{
     title: string
@@ -30,6 +31,7 @@ type DashboardOverviewProps = {
 export default function DashboardOverview({
   metrics,
   workspaceItems,
+  canManage,
 }: DashboardOverviewProps) {
   return (
     <div className="space-y-8 pb-4">
@@ -50,13 +52,13 @@ export default function DashboardOverview({
             </p>
           </div>
 
-          <Link
+          {canManage ? (<Link
             href="/dashboard/reports"
             className="inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-md border border-border/70 bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground lg:self-auto"
           >
             View reports
             <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
+          </Link>) : null}
         </div>
 
         <div className="mt-7">
@@ -64,7 +66,7 @@ export default function DashboardOverview({
         </div>
       </section>
 
-      <DashboardQuickActions />
+      <DashboardQuickActions canManage={canManage} />
 
       <section className="space-y-4">
         <SectionHeader

@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 
 import { createClient } from '@/lib/backend/server'
 import { NOT_CHANGED } from '@/lib/backend/messages'
@@ -195,8 +196,6 @@ export async function createTask(
     revalidatePath('/dashboard/tasks')
     revalidatePath('/dashboard')
     revalidatePath('/dashboard/leads')
-
-    return SUCCESS
   } catch (error) {
     return {
       ok: false,
@@ -204,6 +203,10 @@ export async function createTask(
         error instanceof Error ? error.message : 'Unable to create task.',
     }
   }
+
+  // Closes the form and shows the new task, next to the buyer if it is for one
+  const leadId = parseOptionalUuid(formData.get('lead_id'))
+  redirect(leadId ? `/dashboard/leads/${leadId}` : '/dashboard/tasks')
 }
 
 export async function updateTaskStatus(

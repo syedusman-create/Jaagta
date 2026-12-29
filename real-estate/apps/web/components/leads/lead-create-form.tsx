@@ -1,5 +1,6 @@
 'use client'
 
+import { ActionForm } from '@/components/ui/action-form'
 import { useActionState } from 'react'
 import Link from 'next/link'
 import {
@@ -46,7 +47,7 @@ export function LeadCreateForm({
   )
 
   return (
-    <form action={formAction} className="space-y-8">
+    <ActionForm action={formAction} className="space-y-8">
       {state.message ? (
         <div
           className={[
@@ -298,7 +299,7 @@ export function LeadCreateForm({
           )}
         </button>
       </div>
-    </form>
+    </ActionForm>
   )
 }
 

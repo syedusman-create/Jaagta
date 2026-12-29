@@ -1,179 +1,62 @@
 import { redirect } from 'next/navigation'
-import {
-  Settings,
-  ShieldCheck,
-  UserRound,
-} from 'lucide-react'
 
+import { saveAgency, saveProfile } from '@/app/dashboard/settings/actions'
+import { SettingsForm } from '@/components/settings-form'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { createClient } from '@/lib/backend/server'
-import { normalizeCrmRole } from '@/lib/auth/roles'
-
-import {
-  Avatar,
-  AvatarFallback,
-} from '@/components/ui/avatar'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
+import { sentence } from '@/lib/utils'
 
 export default async function SettingsPage() {
   const backend = await createClient()
+  const { data } = await backend.auth.getUser()
+  if (!data.user) redirect('/login')
 
-  const {
-    data: { user },
-  } = await backend.auth.getUser()
-
-  if (!user) {
-    redirect('/login')
-  }
-
-  const { data: profile } =
-    await backend
-      .from('users')
-      .select('full_name, role')
-      .eq('id', user.id)
-      .maybeSingle()
-
-  const rawFullName =
-    profile?.full_name
-
-  const fullName =
-    typeof rawFullName === 'string' &&
-    rawFullName.trim().length > 0
-      ? rawFullName
-      : user.email ?? 'User'
-
-  const role = normalizeCrmRole(
-    typeof profile?.role === 'string'
-      ? profile.role
-      : null,
-  )
-
-  if (!role) {
-    redirect('/unauthorized')
-  }
-
-  const initials = fullName
-    .split(/\s+/)
-    .filter(
-      (part): part is string =>
-        part.length > 0,
-    )
-    .slice(0, 2)
-    .map((part) =>
-      part.charAt(0).toUpperCase(),
-    )
-    .join('')
-
-  const displayRole = role.replaceAll(
-    '_',
-    ' ',
-  )
+  const { data: profile } = await backend.from('users').select('full_name, phone, role, tenant_id').eq('id', data.user.id).maybeSingle()
+  if (!profile) redirect('/unauthorized')
+  const { data: agency } = await backend.from('tenants').select('name').eq('id', profile.tenant_id).maybeSingle()
 
   return (
-    <div className="page">
-      <div className="mb-8">
-        <div className="eyebrow">
-          Account
-        </div>
+    <div className="max-w-2xl space-y-6">
+      <h1 className="text-2xl font-semibold">Settings</h1>
 
-        <h1 className="mt-2 flex items-center gap-3">
-          <Settings className="size-7 text-brand-gold" />
-          Settings
-        </h1>
+      <Card>
+        <CardHeader>
+          <CardTitle>You</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            You sign in as {data.user.email}. Your role is {sentence(profile.role)}.
+          </p>
+          <SettingsForm action={saveProfile}>
+            <label className="block space-y-2">
+              <span className="text-sm font-medium">Your name</span>
+              <Input name="full_name" required maxLength={120} defaultValue={profile.full_name} />
+            </label>
+            <label className="block space-y-2">
+              <span className="text-sm font-medium">Phone</span>
+              <Input name="phone" type="tel" maxLength={20} defaultValue={profile.phone ?? ''} />
+            </label>
+          </SettingsForm>
+        </CardContent>
+      </Card>
 
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-          Manage your account information and
-          workspace access.
-        </p>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.75fr)]">
+      {profile.role === 'admin' ? (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <UserRound className="size-4 text-brand-gold" />
-              Account
-            </CardTitle>
+            <CardTitle>Your agency</CardTitle>
           </CardHeader>
-
           <CardContent>
-            <div className="flex items-center gap-4">
-              <Avatar className="size-14">
-                <AvatarFallback className="bg-brand-navy text-base font-semibold text-white">
-                  {initials || 'U'}
-                </AvatarFallback>
-              </Avatar>
-
-              <div className="min-w-0">
-                <div className="truncate text-base font-semibold">
-                  {fullName}
-                </div>
-
-                <div className="mt-1 truncate text-sm text-muted-foreground">
-                  {user.email ??
-                    'No email available'}
-                </div>
-              </div>
-            </div>
-
-            <Separator className="my-6" />
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <div className="eyebrow">
-                  Role
-                </div>
-
-                <div className="mt-2 text-sm font-semibold capitalize">
-                  {displayRole}
-                </div>
-              </div>
-
-              <div>
-                <div className="eyebrow">
-                  Account ID
-                </div>
-
-                <div className="mt-2 truncate font-mono text-xs text-muted-foreground">
-                  {user.id}
-                </div>
-              </div>
-            </div>
+            <SettingsForm action={saveAgency}>
+              <label className="block space-y-2">
+                <span className="text-sm font-medium">Agency name</span>
+                <Input name="name" required maxLength={120} defaultValue={agency?.name ?? ''} />
+              </label>
+              <p className="text-sm text-muted-foreground">Buyers see this name on your website.</p>
+            </SettingsForm>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldCheck className="size-4 text-brand-gold" />
-              Access
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <p className="text-sm leading-6 text-muted-foreground">
-              Your workspace access is controlled
-              by your assigned CRM role and
-              permissions.
-            </p>
-
-            <div className="mt-5 rounded-xl border border-border bg-muted/40 p-4">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                Current role
-              </div>
-
-              <div className="mt-2 text-sm font-semibold capitalize">
-                {displayRole}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      ) : null}
     </div>
   )
 }

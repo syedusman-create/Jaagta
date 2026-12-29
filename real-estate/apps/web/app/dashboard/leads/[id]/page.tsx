@@ -1,9 +1,12 @@
 import { notFound } from 'next/navigation'
 
 import { createClient } from '@/lib/backend/server'
+import { formatRupees } from '@/lib/utils'
 
 import LeadCallHistory from '@/components/leads/lead-call-history'
 import LeadEditor from '@/components/leads/lead-editor'
+import { LeadSale } from '@/components/leads/lead-sale'
+import { LogCall } from '@/components/leads/log-call'
 import LeadHeader from '@/components/leads/lead-header'
 import LeadMetrics from '@/components/leads/lead-metrics'
 import LeadNextActions from '@/components/leads/lead-next-actions'
@@ -62,6 +65,10 @@ export default async function LeadDetailPage({
     agentsResult,
     assignedUserResult,
     manageResult,
+    emailResult,
+    dealResult,
+    homesResult,
+    projectsResult,
   ] = await Promise.all([
     backend
       .from('people')
@@ -169,6 +176,25 @@ export default async function LeadDetailPage({
     backend.rpc(
       'crm_can_manage_tenant',
     ),
+
+    backend
+      .from('person_emails')
+      .select('email')
+      .eq('person_id', lead.person_id)
+      .order('is_primary', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+
+    backend.from('deals').select('*').eq('lead_id', id).maybeSingle(),
+
+    backend
+      .from('units')
+      .select('id, unit_number, bedrooms, asking_price, status, project_id')
+      .in('status', ['available', 'reserved'])
+      .order('created_at', { ascending: false })
+      .limit(500),
+
+    backend.from('projects').select('id, name').limit(1000),
   ])
 
   if (
@@ -238,12 +264,38 @@ export default async function LeadDetailPage({
     )
   }
 
+  if (dealResult.error || homesResult.error) {
+    throw new Error((dealResult.error ?? homesResult.error)?.message)
+  }
+
   const person = personResult.data
+  const deal = dealResult.data ?? null
+
+  const projectNames = new Map<string, string>(
+    (projectsResult.data ?? []).map((project: any) => [project.id, project.name]),
+  )
+
+  // The home of a closed sale is no longer among the available ones
+  let homes = homesResult.data ?? []
+  if (deal?.unit_id && !homes.some((home: { id: string }) => home.id === deal.unit_id)) {
+    const { data } = await backend
+      .from('units')
+      .select('id, unit_number, bedrooms, asking_price, status, project_id')
+      .eq('id', deal.unit_id)
+    homes = [...(data ?? []), ...homes]
+  }
+
   const primaryPhone =
     phoneResult.data ?? null
 
   const requirement =
     requirementResult.data ?? null
+
+  const now = Date.now()
+  const nextTask = (tasksResult.data ?? []).find(
+    (task: { status: string; scheduled_at: string }) =>
+      ['pending', 'in_progress'].includes(task.status) && new Date(task.scheduled_at).getTime() >= now,
+  )
 
   const calls =
     callsResult.data ?? []
@@ -283,7 +335,7 @@ export default async function LeadDetailPage({
           primaryPhone?.phone_number ??
           null
         }
-        email={null}
+        email={emailResult.data?.email ?? null}
         temperature={lead.temperature}
         priority={lead.priority}
         stage={currentStage?.name ?? null}
@@ -300,16 +352,34 @@ export default async function LeadDetailPage({
           lead.last_contact_at
         }
         nextFollowup={
-          lead.next_followup_at
+          nextTask?.scheduled_at ?? null
         }
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(360px,1fr)]">
         <div className="space-y-6">
+          <LeadSale
+            leadId={id}
+            stageId={lead.status_id}
+            deal={deal}
+            stages={stages}
+            homes={homes.map((home: any) => ({
+              id: home.id,
+              label: [
+                projectNames.get(home.project_id),
+                home.unit_number,
+                home.bedrooms ? `${home.bedrooms} BHK` : null,
+                home.asking_price ? formatRupees(home.asking_price) : null,
+                home.status === 'available' ? null : home.status,
+              ]
+                .filter(Boolean)
+                .join(' · '),
+            }))}
+          />
+
           <LeadEditor
             lead={lead}
             requirement={requirement}
-            stages={stages}
             agents={agents}
             canManage={canManage}
             updateLead={updateLead}
@@ -333,7 +403,10 @@ export default async function LeadDetailPage({
         </div>
 
         <div className="space-y-6">
+          <LogCall leadId={id} />
+
           <LeadNextActions
+            leadId={id}
             tasks={tasks}
           />
 

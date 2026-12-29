@@ -128,8 +128,8 @@ export default async function TasksPage({
       .order('full_name', { ascending: true }),
 
     backend
-      .from('leads')
-      .select('id, person_id')
+      .from('lead_dashboard')
+      .select('lead_id, person_id, person_name, closed_at')
       .order('created_at', { ascending: false })
       .limit(500),
   ])
@@ -153,7 +153,7 @@ export default async function TasksPage({
   const personIds = [
     ...new Set(
       tasks
-        .map((task) => task.person_id)
+        .map((task: any) => task.person_id)
         .filter((id): id is string => Boolean(id)),
     ),
   ]
@@ -192,23 +192,11 @@ export default async function TasksPage({
     ]),
   )
 
-  const leadsById = new Map(
-    leads.map((lead) => [
-      lead.id,
-      {
-        id: lead.id,
-        person_id: lead.person_id,
-      },
-    ]),
+  const leadsById = new Map<string, { person_name: string }>(
+    leads.map((lead: any) => [lead.lead_id, lead]),
   )
 
   const enrichedTasks: TaskListItem[] = tasks.map((task) => {
-    const personId =
-      task.person_id ??
-      (task.lead_id
-        ? leadsById.get(task.lead_id)?.person_id ?? null
-        : null)
-
     return {
       ...task,
 
@@ -216,11 +204,16 @@ export default async function TasksPage({
         ? usersById.get(task.assigned_to) ?? null
         : null,
 
-      person_name: personId
-        ? peopleById.get(personId) ?? null
-        : null,
+      person_name:
+        (task.lead_id ? leadsById.get(task.lead_id)?.person_name : null) ??
+        (task.person_id ? peopleById.get(task.person_id) : null) ??
+        null,
     }
   })
+
+  // What still has to be done comes first
+  const finished = (task: TaskListItem) => Number(!['pending', 'in_progress'].includes(task.status))
+  enrichedTasks.sort((a, b) => finished(a) - finished(b))
 
   const normalizedQuery = filters.q.trim().toLowerCase()
 
@@ -320,10 +313,6 @@ export default async function TasksPage({
     }).length,
 
     overdue: enrichedTasks.filter((task) => {
-      if (!task.due_at) {
-        return false
-      }
-
       if (
         task.status === 'completed' ||
         task.status === 'cancelled' ||
@@ -332,7 +321,7 @@ export default async function TasksPage({
         return false
       }
 
-      return new Date(task.due_at) < now
+      return new Date(task.due_at ?? task.scheduled_at) < now
     }).length,
 
     completed: enrichedTasks.filter(
@@ -351,7 +340,14 @@ export default async function TasksPage({
       <TaskHeader />
 
       {showCreate ? (
-        <TaskEditor users={editorUsers} />
+        <TaskEditor
+          users={editorUsers}
+          currentUserId={currentUser.id}
+          leadId={getParam(params, 'lead')}
+          leads={leads
+            .filter((lead: any) => !lead.closed_at || lead.lead_id === getParam(params, 'lead'))
+            .map((lead: any) => ({ id: lead.lead_id, person_name: lead.person_name }))}
+        />
       ) : null}
 
       <TaskMetrics metrics={metrics} />

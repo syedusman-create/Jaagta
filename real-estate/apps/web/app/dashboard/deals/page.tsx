@@ -33,7 +33,7 @@ export default async function DealsPage({
 
   const queryText =
     typeof params.q === 'string'
-      ? params.q.trim()
+      ? params.q.replace(/[,%()\\]/g, ' ').trim()
       : ''
 
   const status = statuses.includes(
@@ -167,10 +167,7 @@ export default async function DealsPage({
 
   return (
     <main className="page">
-      <DealHeader
-        query={queryText}
-        status={status}
-      />
+      <DealHeader />
 
       {error ? (
         <div className="notice error">
@@ -183,7 +180,7 @@ export default async function DealsPage({
         metrics={metrics}
       />
 
-      <DealFilters />
+      <DealFilters query={queryText} status={status} />
 
       <DealStageBoard
         stages={visibleStages}

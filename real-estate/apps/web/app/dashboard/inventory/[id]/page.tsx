@@ -1,5 +1,5 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { can } from '@/lib/auth/access'
 import { createClient } from '@/lib/backend/server'
 import { InventoryDetail } from '@/components/inventory/inventory-detail'
 import { InventoryEditor } from '@/components/inventory/inventory-editor'
@@ -16,6 +16,7 @@ export default async function InventoryDetailPage({
 }: Props) {
   const { id } = await params
   const backend = await createClient()
+  const canManage = await can('inventory.manage')
 
   const {
     data: unit,
@@ -200,13 +201,6 @@ export default async function InventoryDetailPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          href="/dashboard/inventory"
-          className="text-sm text-muted-foreground hover:underline"
-        >
-          ← Back to inventory
-        </Link>
-
         <div className="mt-3">
           <h1 className="text-2xl font-semibold">
             Unit {unit.unit_number}
@@ -229,7 +223,7 @@ export default async function InventoryDetailPage({
         listing={listing}
       />
 
-      <ListingEditor unitId={unit.id} listing={listing} />
+      {canManage ? (<><ListingEditor unitId={unit.id} listing={listing} />
 
       <InventoryEditor
         unit={unit}
@@ -241,7 +235,7 @@ export default async function InventoryDetailPage({
         configurations={
           configurationsResult.data ?? []
         }
-      />
+      /></>) : null}
     </div>
   )
 }
