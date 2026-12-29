@@ -1732,6 +1732,19 @@ export type Database = {
         }
         Relationships: []
       }
+      buyers_without_next_step: {
+        Row: {
+          agent_name: string | null
+          buyer_name: string | null
+          created_at: string | null
+          last_contact_at: string | null
+          lead_id: string | null
+          phone: string | null
+          temperature: Database['public']['Enums']['crm_lead_temperature'] | null
+          tenant_id: string | null
+        }
+        Relationships: []
+      }
       deal_pipeline: {
         Row: {
           assigned_user_id: string | null

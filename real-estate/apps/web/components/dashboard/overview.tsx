@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import DashboardQuickActions from './dashboard-quick-actions'
 import KpiGrid from './kpi-grid'
@@ -20,6 +21,7 @@ type DashboardMetrics = {
 
 type DashboardOverviewProps = {
   canManage: boolean
+  today: ReactNode
   metrics: DashboardMetrics | null
   workspaceItems: Array<{
     title: string
@@ -32,6 +34,7 @@ export default function DashboardOverview({
   metrics,
   workspaceItems,
   canManage,
+  today,
 }: DashboardOverviewProps) {
   return (
     <div className="space-y-8 pb-4">
@@ -47,8 +50,7 @@ export default function DashboardOverview({
             </h1>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Monitor sales activity, lead health and property inventory from
-              one place.
+              What needs you today, then how the agency is doing.
             </p>
           </div>
 
@@ -61,7 +63,9 @@ export default function DashboardOverview({
           </Link>) : null}
         </div>
 
-        <div className="mt-7">
+        <div className="mt-7">{today}</div>
+
+        <div className="mt-8">
           <KpiGrid metrics={metrics} />
         </div>
       </section>
