@@ -8,6 +8,7 @@ export type NavigationIcon =
   | 'deals'
   | 'tasks'
   | 'inventory'
+  | 'website'
   | 'reports'
   | 'imports'
   | 'team'
@@ -62,6 +63,12 @@ const NAVIGATION: NavigationGroup[] = [
         href: '/dashboard/inventory',
         icon: 'inventory',
         permission: 'inventory.view',
+      },
+      {
+        label: 'Website',
+        href: '/dashboard/website',
+        icon: 'website',
+        permission: 'inventory.manage',
       },
     ],
   },

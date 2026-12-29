@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/backend/server'
 import { InventoryDetail } from '@/components/inventory/inventory-detail'
 import { InventoryEditor } from '@/components/inventory/inventory-editor'
+import { ListingEditor } from '@/components/inventory/listing-editor'
 
 type Props = {
   params: Promise<{
@@ -227,6 +228,8 @@ export default async function InventoryDetailPage({
         tower={tower}
         listing={listing}
       />
+
+      <ListingEditor unitId={unit.id} listing={listing} />
 
       <InventoryEditor
         unit={unit}

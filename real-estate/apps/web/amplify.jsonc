@@ -1,3 +1,6 @@
+// Keep real-estate/amplify.jsonc and real-estate/apps/web/amplify.jsonc the same (CI checks).
+// Amplify builds from the one in apps/web, but takes the sign-in settings from the other,
+// and ignores them without an error if that one is missing.
 {
   "name": "jaagta-real-estate",
   "env": {
@@ -7,7 +10,8 @@
   "deploy": {
     // pnpm finds the workspace (real-estate/) from this folder
     "install": "corepack pnpm install --frozen-lockfile --filter \"@realestate-crm/web...\"",
-    "build": "corepack pnpm exec adapter-nextjs",
+    // No corepack here: it fails when the build image has a newer pnpm
+    "build": "pnpm exec adapter-nextjs",
     "output_directory": ".amplify"
   },
   "backend": {

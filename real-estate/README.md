@@ -16,5 +16,6 @@ It started as a copy of Realestate_CRM (September 2026) with the auto-dialler re
 - **One database, many agencies:** every table has a `tenant_id`, and row level security keeps each agency to its own rows. A new table needs both, plus a check in `apps/web/database-tests/access.sql`.
 - **Test the database:** `sh database-tests/run.sh` in `apps/web`, with `PGHOST`, `PGPORT` and `PGUSER` pointing at a throwaway Postgres 16. It recreates a database called `jaagta_test`.
 - **Database types:** run the tests, then `pnpm --filter "@realestate-crm/database" types`.
+- **Agency websites:** `app/[agency]` shows one at `/its-address`. Visitors can only call `agency_site()` and `send_enquiry()`; neither gives out unit numbers or buyers. A new page at the top level needs its name added to the reserved addresses in the migrations.
 - **Sign-up is open:** anyone with the link can create an agency of their own.
 - The phone app in `apps/mobile` still expects Supabase. It does not work with this backend, and has not been built or tested since the copy.
