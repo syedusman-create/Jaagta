@@ -16,7 +16,11 @@ export function PasswordForm() {
     const data = new FormData(form)
     setPending(true)
     setResult(null)
-    const { error } = await createClient().auth.changePassword({
+    const { auth } = createClient()
+    // The first use of the client checks the session. If the change overtakes that check,
+    // its answer comes back for the old session and signs this person out too.
+    await auth.getSession()
+    const { error } = await auth.changePassword({
       currentPassword: String(data.get('current_password')),
       newPassword: String(data.get('new_password')),
       revokeOtherSessions: true,
