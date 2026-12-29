@@ -28,6 +28,7 @@ export function authErrorMessage(error: { code?: string; status?: number; messag
       return 'Use a longer password, at least 8 characters.'
   }
 
+  if (error.status === 429) return 'Too many tries. Wait a minute, then try again.'
   if (error.status === 0) return 'We could not reach the server. Check your internet and try again.'
 
   return error.message || 'Something went wrong. Please try again.'
