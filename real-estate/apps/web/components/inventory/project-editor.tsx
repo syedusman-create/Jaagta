@@ -50,6 +50,14 @@ export function ProjectEditor({
           }`}
         >
           {state.message}
+          {state.ok && !project && state.projectId ? (
+            <Link
+              href={`/dashboard/inventory/projects/${state.projectId}`}
+              className="ml-2 font-medium underline"
+            >
+              Open project
+            </Link>
+          ) : null}
         </div>
       )}
 

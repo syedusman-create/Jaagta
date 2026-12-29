@@ -5,12 +5,16 @@ It started as a copy of Realestate_CRM (September 2026) with the auto-dialler re
 
 ## Run the web app
 
-1. Put `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `apps/web/.env.local`.
+1. Put `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY` in `apps/web/.env.local`. They come from the app's AWS Amplify backend. Amplify sets them itself when it deploys.
 2. `pnpm install`
 3. `pnpm --filter "@realestate-crm/web" dev`
 
 ## Know before you build
 
-- `supabase/migrations/` does not contain the main tables (leads, people, projects and so on). They are needed before setting up a new database.
-- The phone app in `apps/mobile` has not been built or tested since the copy.
-- The dialler tables are still in the migrations and the generated types.
+- **Backend:** AWS Amplify Gen 3 (Postgres and sign-in), set up in `apps/web/amplify.jsonc`.
+- **Database:** `apps/web/migrations/` builds everything from empty. Add a new file for each change; never edit one that has been deployed.
+- **One database, many agencies:** every table has a `tenant_id`, and row level security keeps each agency to its own rows. A new table needs both, plus a check in `apps/web/database-tests/access.sql`.
+- **Test the database:** `sh database-tests/run.sh` in `apps/web`, with `PGHOST`, `PGPORT` and `PGUSER` pointing at a throwaway Postgres 16. It recreates a database called `jaagta_test`.
+- **Database types:** run the tests, then `pnpm --filter "@realestate-crm/database" types`.
+- **Sign-up is open:** anyone with the link can create an agency of their own.
+- The phone app in `apps/mobile` still expects Supabase. It does not work with this backend, and has not been built or tested since the copy.

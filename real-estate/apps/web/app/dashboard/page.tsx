@@ -1,10 +1,10 @@
 import DashboardOverview from '@/components/dashboard/overview'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 export default async function DashboardPage() {
-  const supabase = await createClient()
+  const backend = await createClient()
 
-  const { data: metrics } = await supabase
+  const { data: metrics } = await backend
     .from('tenant_dashboard_metrics')
     .select(
       'total_leads, open_leads, hot_leads, calls_last_24h, overdue_tasks, active_projects, available_units, active_listings',

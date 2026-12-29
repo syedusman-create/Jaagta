@@ -27,24 +27,24 @@ Shared domain types, database definitions must be maintained inside `packages/*`
 
 ---
 
-### DEC-002 — Direct Supabase Client Data Access without ORM
+### DEC-002 — Direct Backend Client Data Access without ORM
 
 **Status:** Existing
 
 **Decision:**
-Data access is performed directly using Supabase JS SDK clients (`@supabase/ssr` for Next.js web application and `@supabase/supabase-js` for mobile application and database package) instead of an Object-Relational Mapping (ORM) library like Prisma, Drizzle, or TypeORM.
+Data access is performed directly using the AWS Amplify Gen 3 data client (the phone app still uses `@supabase/supabase-js`) instead of an Object-Relational Mapping (ORM) library like Prisma, Drizzle, or TypeORM.
 
 **Reason:** Not documented.
 
 **Implications:**
-Database schema migrations must be written manually as SQL scripts in `supabase/migrations/`. TypeScript types representing database tables and views must be updated in `packages/database/src/types.ts`.
+Database schema migrations must be written manually as SQL scripts in `apps/web/migrations/`. TypeScript types representing database tables and views are generated into `packages/database/src/types.ts`.
 
 **Evidence:**
-- `apps/web/lib/supabase/server.ts`
-- `apps/web/lib/supabase/client.ts`
+- `apps/web/lib/backend/server.ts`
+- `apps/web/lib/backend/client.ts`
 - `packages/database/package.json`
 - `packages/database/src/types.ts`
-- `supabase/migrations/`
+- `apps/web/migrations/`
 
 ---
 
@@ -107,18 +107,18 @@ Any new protected feature or action must add a permission string to `CRM_PERMISS
 
 ---
 
-### DEC-006 — Middleware Proxy Pattern for Supabase Session Management
+### DEC-006 — Middleware Proxy Pattern for Session Management
 
 **Status:** Existing
 
 **Decision:**
-Next.js middleware entry point is defined in `apps/web/proxy.ts`, which invokes `updateSession(request)` in `apps/web/lib/supabase/proxy.ts` to refresh Supabase authentication tokens on matched requests.
+Next.js middleware entry point is defined in `apps/web/proxy.ts`, which invokes `updateSession(request)` in `apps/web/lib/backend/proxy.ts` to refresh sign-in tokens on matched requests.
 
 **Reason:** Not documented.
 
 **Implications:**
-Global session refreshing and cookie synchronization logic must be maintained within `apps/web/lib/supabase/proxy.ts` and configured in `apps/web/proxy.ts`.
+Global session refreshing and cookie synchronization logic must be maintained within `apps/web/lib/backend/proxy.ts` and configured in `apps/web/proxy.ts`.
 
 **Evidence:**
 - `apps/web/proxy.ts`
-- `apps/web/lib/supabase/proxy.ts`
+- `apps/web/lib/backend/proxy.ts`

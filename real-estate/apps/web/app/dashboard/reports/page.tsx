@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createClient } from '../../../lib/supabase/server'
+import { createClient } from '../../../lib/backend/server'
 
 const money = (value: number) => {
   if (!value) return '₹0'
@@ -9,11 +9,11 @@ const money = (value: number) => {
 }
 
 export default async function ReportsPage() {
-  const supabase = await createClient()
-  const { data: claims } = await supabase.auth.getClaims()
+  const backend = await createClient()
+  const { data: claims } = await backend.auth.getClaims()
   if (!claims?.claims.sub) return <main className="page"><div className="notice">Please sign in to view reports.</div></main>
 
-  const db = supabase as any
+  const db = backend as any
   const [{ data: metrics }, { data: agents }, { data: stages }, { data: sources }, { data: deals }] = await Promise.all([
     db.from('tenant_dashboard_metrics').select('total_leads, open_leads, hot_leads, calls_last_24h, overdue_tasks, active_projects, available_units, active_listings').maybeSingle(),
     db.from('agent_sales_performance').select('*').order('weighted_pipeline_value', { ascending: false }),

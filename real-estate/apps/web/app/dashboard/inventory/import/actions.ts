@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '../../../../lib/supabase/server'
+import { createClient } from '../../../../lib/backend/server'
 
 export type PropertyImportState = {
   ok: boolean
@@ -48,19 +48,19 @@ function optionalDate(row: Record<string, unknown>, key: string) {
 }
 
 async function requireManager() {
-  const supabase = await createClient()
-  const { data: claims } = await supabase.auth.getClaims()
+  const backend = await createClient()
+  const { data: claims } = await backend.auth.getClaims()
   const userId = claims?.claims.sub as string | undefined
   if (!userId) throw new Error('Authentication required.')
 
-  const { data: role } = await supabase.rpc('crm_current_user_role')
+  const { data: role } = await backend.rpc('crm_current_user_role')
   if (!['admin', 'manager', 'super_admin', 'owner'].includes(String(role ?? '').toLowerCase())) {
     throw new Error('Manager access required.')
   }
-  return supabase
+  return backend
 }
 
-async function resolveLocation(supabase: Awaited<ReturnType<typeof createClient>>, row: Record<string, unknown>, city: string | null, state: string | null) {
+async function resolveLocation(backend: Awaited<ReturnType<typeof createClient>>, row: Record<string, unknown>, city: string | null, state: string | null) {
   const locationName = text(row, 'location_name')
   const latitude = optionalNumber(row, 'latitude')
   const longitude = optionalNumber(row, 'longitude')
@@ -69,20 +69,20 @@ async function resolveLocation(supabase: Awaited<ReturnType<typeof createClient>
   if (latitude != null && longitude == null || latitude == null && longitude != null) throw new Error('latitude and longitude must be provided together')
 
   if (locationName) {
-    const { data: named, error } = await supabase.from('locations').select('id, city, latitude, longitude').ilike('name', locationName).limit(25)
+    const { data: named, error } = await backend.from('locations').select('id, city, latitude, longitude').ilike('name', locationName).limit(25)
     if (error) throw new Error(error.message)
     const match = (named ?? []).find((location) => !city || !location.city || location.city.toLowerCase() === city.toLowerCase())
     if (match) return match.id
   }
 
   if (city) {
-    const { data: cityRows, error } = await supabase.from('locations').select('id, name, state, latitude, longitude').ilike('name', city).eq('location_type', 'city').limit(10)
+    const { data: cityRows, error } = await backend.from('locations').select('id, name, state, latitude, longitude').ilike('name', city).eq('location_type', 'city').limit(10)
     if (error) throw new Error(error.message)
     const cityMatch = (cityRows ?? []).find((location) => !state || !location.state || location.state.toLowerCase() === state.toLowerCase()) ?? cityRows?.[0]
     if (cityMatch && !locationName) return cityMatch.id
 
     if (cityMatch && locationName) {
-      const { data: locality, error: localityError } = await supabase.from('locations').select('id').ilike('name', locationName).eq('parent_location_id', cityMatch.id).maybeSingle()
+      const { data: locality, error: localityError } = await backend.from('locations').select('id').ilike('name', locationName).eq('parent_location_id', cityMatch.id).maybeSingle()
       if (localityError) throw new Error(localityError.message)
       if (locality) return locality.id
     }
@@ -93,7 +93,7 @@ async function resolveLocation(supabase: Awaited<ReturnType<typeof createClient>
   const name = locationName || city as string
   const slug = slugify(name)
   const locationType = locationName && city && locationName.toLowerCase() !== city.toLowerCase() ? 'locality' : 'city'
-  const { data: created, error: createError } = await supabase.from('locations').insert({
+  const { data: created, error: createError } = await backend.from('locations').insert({
     name,
     slug,
     location_type: locationType,
@@ -123,7 +123,7 @@ export async function importProperties(_: PropertyImportState = initialState, fo
       return { ...initialState, ok: false, message: 'Every import row must be an object.' }
     }
 
-    const supabase = await requireManager()
+    const backend = await requireManager()
     const errors: { row: number; message: string }[] = []
     let imported = 0
 
@@ -146,24 +146,24 @@ export async function importProperties(_: PropertyImportState = initialState, fo
 
         const city = text(row, 'city') || null
         const state = text(row, 'state') || null
-        const locationId = await resolveLocation(supabase, row, city, state)
+        const locationId = await resolveLocation(backend, row, city, state)
         const developerName = text(row, 'developer_name')
         let developerId: string | null = null
         if (developerName) {
           const developerSlug = slugify(developerName)
-          const { data: existingDeveloper, error: developerLookupError } = await supabase
+          const { data: existingDeveloper, error: developerLookupError } = await backend
             .from('developers').select('id').eq('slug', developerSlug).maybeSingle()
           if (developerLookupError) throw new Error(developerLookupError.message)
           if (existingDeveloper) developerId = existingDeveloper.id
           else {
-            const { data: createdDeveloper, error: developerCreateError } = await supabase
+            const { data: createdDeveloper, error: developerCreateError } = await backend
               .from('developers').insert({ name: developerName, slug: developerSlug }).select('id').single()
             if (developerCreateError || !createdDeveloper) throw new Error(developerCreateError?.message ?? 'Unable to create developer')
             developerId = createdDeveloper.id
           }
         }
 
-        const { data: namedProjects, error: projectLookupError } = await supabase
+        const { data: namedProjects, error: projectLookupError } = await backend
           .from('projects').select('id, city').eq('name', name).limit(25)
         if (projectLookupError) throw new Error(projectLookupError.message)
         const existingProject = (namedProjects ?? []).find((project) => (project.city ?? null) === city) ?? null
@@ -196,17 +196,17 @@ export async function importProperties(_: PropertyImportState = initialState, fo
         }
 
         if (existingProject) {
-          const { error: updateError } = await supabase.from('projects').update(commonPayload).eq('id', existingProject.id)
+          const { error: updateError } = await backend.from('projects').update(commonPayload).eq('id', existingProject.id)
           if (updateError) throw new Error(updateError.message)
         } else {
           const baseSlug = slugify(name) || 'property'
-          const { data: slugMatches, error: slugLookupError } = await supabase.from('projects').select('slug').like('slug', `${baseSlug}%`).limit(100)
+          const { data: slugMatches, error: slugLookupError } = await backend.from('projects').select('slug').like('slug', `${baseSlug}%`).limit(100)
           if (slugLookupError) throw new Error(slugLookupError.message)
           const usedSlugs = new Set((slugMatches ?? []).map((project) => project.slug))
           let slug = baseSlug
           let suffix = 2
           while (usedSlugs.has(slug)) { slug = `${baseSlug}-${suffix}`; suffix += 1 }
-          const { error: insertError } = await supabase.from('projects').insert({ ...commonPayload, slug })
+          const { error: insertError } = await backend.from('projects').insert({ ...commonPayload, slug })
           if (insertError) throw new Error(insertError.message)
         }
         imported += 1

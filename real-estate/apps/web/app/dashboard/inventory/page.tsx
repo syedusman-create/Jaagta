@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { InventoryHeader } from '@/components/inventory/inventory-header'
 import { InventoryMetrics } from '@/components/inventory/inventory-metrics'
 import { InventoryFilters } from '@/components/inventory/inventory-filters'
@@ -35,7 +35,7 @@ export default async function InventoryPage({
   searchParams,
 }: Props) {
   const params = await searchParams
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const [
     projectsResult,
@@ -46,31 +46,31 @@ export default async function InventoryPage({
     configurationsResult,
     listingsResult,
   ] = await Promise.all([
-    supabase
+    backend
       .from('projects')
       .select('*')
       .order('name')
       .limit(500),
 
-    supabase
+    backend
       .from('developers')
       .select('*')
       .order('name')
       .limit(500),
 
-    supabase
+    backend
       .from('project_phases')
       .select('*')
       .order('name')
       .limit(500),
 
-    supabase
+    backend
       .from('project_towers')
       .select('*')
       .order('name')
       .limit(500),
 
-    supabase
+    backend
       .from('units')
       .select('*')
       .order('created_at', {
@@ -78,13 +78,13 @@ export default async function InventoryPage({
       })
       .limit(1000),
 
-    supabase
+    backend
       .from('project_configurations')
       .select('*')
       .order('configuration_name')
       .limit(1000),
 
-    supabase
+    backend
       .from('listings')
       .select('*')
       .order('created_at', {

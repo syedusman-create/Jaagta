@@ -1,24 +1,24 @@
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { ProjectList } from '@/components/inventory/project-list'
 import type {
   ProjectWithDeveloper,
 } from '@/lib/crm/inventory/project-types'
 
 export default async function ProjectsPage() {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const [
     projectsResult,
     developersResult,
   ] = await Promise.all([
-    supabase
+    backend
       .from('projects')
       .select('*')
       .order('name')
       .limit(1000),
 
-    supabase
+    backend
       .from('developers')
       .select('*')
       .order('name')

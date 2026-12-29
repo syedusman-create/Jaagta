@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
+import { NOT_CHANGED } from '@/lib/backend/messages'
 import type {
   TaskPriorityValue,
   TaskStatusValue,
@@ -20,19 +21,19 @@ const SUCCESS: ActionResult = {
 }
 
 async function getCurrentProfile() {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const {
     data: {
       user,
     },
-  } = await supabase.auth.getUser()
+  } = await backend.auth.getUser()
 
   if (!user) {
     throw new Error('You must be signed in.')
   }
 
-  const { data: profile, error } = await supabase
+  const { data: profile, error } = await backend
     .from('users')
     .select('id, tenant_code, workspace_id, role, is_active')
     .eq('id', user.id)
@@ -47,7 +48,7 @@ async function getCurrentProfile() {
   }
 
   return {
-    supabase,
+    backend,
     user,
     profile,
   }
@@ -83,7 +84,10 @@ function parseDateTime(
     return null
   }
 
-  const parsed = new Date(raw)
+  // The form sends local time with no zone; the server's own clock is UTC
+  const parsed = new Date(
+    /T\d{2}:\d{2}(:\d{2})?$/.test(raw) ? `${raw}+05:30` : raw,
+  )
 
   if (Number.isNaN(parsed.getTime())) {
     throw new Error('Invalid date and time.')
@@ -137,7 +141,7 @@ export async function createTask(
   formData: FormData,
 ): Promise<ActionResult> {
   try {
-    const { supabase, profile } = await getCurrentProfile()
+    const { backend, profile } = await getCurrentProfile()
 
     const title = parseOptionalText(formData.get('title'))
     const description = parseOptionalText(formData.get('description'))
@@ -162,9 +166,9 @@ export async function createTask(
     const scheduledAt = parseDateTime(formData.get('scheduled_at'), true)
     const dueAt = parseDateTime(formData.get('due_at'), false)
 
-    const { error } = await supabase.from('tasks').insert({
+    const { error } = await backend.from('tasks').insert({
       tenant_id: (
-        await supabase
+        await backend
           .from('tenants')
           .select('id')
           .eq('tenant_code', profile.tenant_code)
@@ -207,14 +211,14 @@ export async function updateTaskStatus(
   status: TaskStatusValue,
 ): Promise<ActionResult> {
   try {
-    const { supabase } = await getCurrentProfile()
+    const { backend } = await getCurrentProfile()
 
     assertStatus(status)
 
     const completedAt =
       status === 'completed' ? new Date().toISOString() : null
 
-    const { error } = await supabase
+    const { data: changed, error } = await backend
       .from('tasks')
       .update({
         status,
@@ -222,9 +226,14 @@ export async function updateTaskStatus(
         updated_at: new Date().toISOString(),
       })
       .eq('id', taskId)
+      .select('id')
 
     if (error) {
       throw new Error(error.message)
+    }
+
+    if (!changed?.length) {
+      throw new Error(NOT_CHANGED)
     }
 
     revalidatePath('/dashboard/tasks')

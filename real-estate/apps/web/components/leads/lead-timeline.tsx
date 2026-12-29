@@ -4,6 +4,7 @@ import type { LeadActivity } from '@/lib/crm/leads/types'
 
 function formatDate(value: string) {
     return new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
         day: '2-digit',
         month: 'short',
         year: 'numeric',

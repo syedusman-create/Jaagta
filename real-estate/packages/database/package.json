@@ -6,7 +6,7 @@
   "exports": {
     ".": "./src/index.ts"
   },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.57.4"
+  "scripts": {
+    "types": "node generate-types.mjs"
   }
 }

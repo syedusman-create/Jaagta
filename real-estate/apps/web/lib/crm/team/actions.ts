@@ -2,7 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
+import { NOT_CHANGED } from '@/lib/backend/messages'
 
 import type { TeamActionState } from './types'
 
@@ -36,59 +37,13 @@ function validateRole(
   return normalized
 }
 
-async function getCurrentTenantCode(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-): Promise<string> {
-  const {
-    data: tenantId,
-    error: tenantError,
-  } = await supabase.rpc(
-    'crm_current_tenant_id',
-  )
-
-  if (tenantError) {
-    throw new Error(
-      `Unable to resolve current tenant: ${tenantError.message}`,
-    )
-  }
-
-  if (!tenantId) {
-    throw new Error(
-      'No current tenant is available.',
-    )
-  }
-
-  const {
-    data: tenant,
-    error,
-  } = await supabase
-    .from('tenants')
-    .select('tenant_code')
-    .eq('id', tenantId)
-    .single()
-
-  if (error) {
-    throw new Error(
-      `Unable to load current tenant: ${error.message}`,
-    )
-  }
-
-  if (!tenant?.tenant_code) {
-    throw new Error(
-      'Current tenant does not have a tenant code.',
-    )
-  }
-
-  return tenant.tenant_code
-}
-
 async function requireAuthenticatedUser(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  backend: Awaited<ReturnType<typeof createClient>>,
 ) {
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser()
+  } = await backend.auth.getUser()
 
   if (error || !user) {
     throw new Error(
@@ -99,45 +54,16 @@ async function requireAuthenticatedUser(
   return user
 }
 
-export async function createTeamMember(
+export async function inviteTeamMember(
   _previousState: TeamActionState,
   formData: FormData,
 ): Promise<TeamActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
-    await requireAuthenticatedUser(
-      supabase,
-    )
+    await requireAuthenticatedUser(backend)
 
-    const tenantCode =
-      await getCurrentTenantCode(
-        supabase,
-      )
-
-    const fullName = textValue(
-      formData,
-      'full_name',
-    )
-
-    const email = optionalValue(
-      formData,
-      'email',
-    )
-
-    const phone = optionalValue(
-      formData,
-      'phone',
-    )
-
-    const role = validateRole(
-      textValue(formData, 'role'),
-    )
-
-    const workspaceId = optionalValue(
-      formData,
-      'workspace_id',
-    )
+    const fullName = textValue(formData, 'full_name')
 
     if (!fullName) {
       return {
@@ -146,39 +72,32 @@ export async function createTeamMember(
       }
     }
 
-    const {
-      data,
-      error,
-    } = await supabase
-      .from('users')
+    // The database checks that this person may invite, and to which role.
+    const { data, error } = await backend
+      .from('team_invites')
       .insert({
-        tenant_code: tenantCode,
         full_name: fullName,
-        email,
-        phone,
-        role,
-        is_active: true,
-        workspace_id: workspaceId,
+        email: optionalValue(formData, 'email'),
+        phone: optionalValue(formData, 'phone'),
+        role: validateRole(textValue(formData, 'role')),
       })
-      .select('id')
+      .select('code')
       .single()
 
     if (error) {
       return {
         ok: false,
-        message: `Unable to create team member: ${error.message}`,
+        message:
+          'The invite could not be made. Only managers can invite, and only an admin can invite another admin.',
       }
     }
 
-    revalidatePath(
-      '/dashboard/team',
-    )
+    revalidatePath('/dashboard/team')
 
     return {
       ok: true,
-      message:
-        'Team member created successfully.',
-      memberId: data.id,
+      message: `Send this link to ${fullName}. It works once, for 7 days.`,
+      invitePath: `/join/${data.code}`,
     }
   } catch (error) {
     return {
@@ -186,7 +105,7 @@ export async function createTeamMember(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to create team member.',
+          : 'The invite could not be made.',
     }
   }
 }
@@ -196,10 +115,10 @@ export async function updateTeamMember(
   formData: FormData,
 ): Promise<TeamActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
     await requireAuthenticatedUser(
-      supabase,
+      backend,
     )
 
     const memberId = textValue(
@@ -226,11 +145,6 @@ export async function updateTeamMember(
       textValue(formData, 'role'),
     )
 
-    const workspaceId = optionalValue(
-      formData,
-      'workspace_id',
-    )
-
     if (!memberId) {
       return {
         ok: false,
@@ -245,24 +159,29 @@ export async function updateTeamMember(
       }
     }
 
-    const {
-      error,
-    } = await supabase
+    const { data: changed, error } = await backend
       .from('users')
       .update({
         full_name: fullName,
         email,
         phone,
         role,
-        workspace_id: workspaceId,
         updated_at: new Date().toISOString(),
       })
       .eq('id', memberId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: `Unable to update team member: ${error.message}`,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 
@@ -292,10 +211,10 @@ export async function toggleTeamMemberStatus(
   formData: FormData,
 ): Promise<TeamActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
     await requireAuthenticatedUser(
-      supabase,
+      backend,
     )
 
     const memberId = textValue(
@@ -314,20 +233,26 @@ export async function toggleTeamMemberStatus(
       }
     }
 
-    const {
-      error,
-    } = await supabase
+    const { data: changed, error } = await backend
       .from('users')
       .update({
         is_active: nextStatus,
         updated_at: new Date().toISOString(),
       })
       .eq('id', memberId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: `Unable to update member status: ${error.message}`,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 

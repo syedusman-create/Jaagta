@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 
 import type { Tables } from '@realestate-crm/database'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import type {
   Recommendation,
   ShareMatchesState,
@@ -49,10 +49,10 @@ export async function shareMatchedProperties(
   _state: ShareMatchesState,
   formData: FormData,
 ): Promise<ShareMatchesState> {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const { data: claims } =
-    await supabase.auth.getClaims()
+    await backend.auth.getClaims()
 
   const userId = claims?.claims.sub
 
@@ -90,7 +90,7 @@ export async function shareMatchedProperties(
   }
 
   const { data: lead, error: leadError } =
-    await supabase
+    await backend
       .from('leads')
       .select(
         'id, tenant_id, person_id, assigned_user_id',
@@ -111,7 +111,7 @@ export async function shareMatchedProperties(
     lead.assigned_user_id !== userId
   ) {
     const { data: canManage } =
-      await supabase.rpc(
+      await backend.rpc(
         'crm_can_manage_tenant',
       )
 
@@ -180,7 +180,7 @@ export async function shareMatchedProperties(
     projectsResult,
     phoneResult,
   ] = await Promise.all([
-    supabase
+    backend
       .from('units')
       .select(
         'id, project_id, unit_number, bedrooms, bathrooms, super_builtup_area_sqft, asking_price, facing, status',
@@ -188,7 +188,7 @@ export async function shareMatchedProperties(
       .in('id', unitIds),
 
     listingIds.length
-      ? supabase
+      ? backend
           .from('listings')
           .select(
             'id, unit_id, asking_price, rent_amount, status',
@@ -206,12 +206,12 @@ export async function shareMatchedProperties(
           error: null,
         }),
 
-    supabase
+    backend
       .from('projects')
       .select('id, name')
       .in('id', projectIds),
 
-    supabase
+    backend
       .from('person_phones')
       .select('normalized_phone')
       .eq(
@@ -376,7 +376,7 @@ export async function shareMatchedProperties(
   ].join('\n')
 
   const { data: share, error: shareError } =
-    await supabase
+    await backend
       .from('communication_shares')
       .insert({
         tenant_id: lead.tenant_id,
@@ -408,7 +408,7 @@ export async function shareMatchedProperties(
   )
 
   const { error: itemError } =
-    await supabase
+    await backend
       .from('communication_share_items')
       .insert(itemRows)
 
@@ -436,7 +436,7 @@ export async function shareMatchedProperties(
 
   const {
     error: interactionError,
-  } = await supabase
+  } = await backend
     .from('property_interactions')
     .insert(interactionRows)
 

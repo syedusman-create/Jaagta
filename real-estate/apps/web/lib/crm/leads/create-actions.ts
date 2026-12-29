@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { hasPermission } from '@/lib/auth/permissions'
 import {
   normalizeCrmRole,
@@ -56,12 +56,12 @@ function getRole(
 }
 
 async function getCurrentUser(): Promise<CurrentUser> {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const {
     data: claimsData,
     error: claimsError,
-  } = await supabase.auth.getClaims()
+  } = await backend.auth.getClaims()
 
   if (claimsError) {
     throw new Error(
@@ -75,7 +75,7 @@ async function getCurrentUser(): Promise<CurrentUser> {
     throw new Error('Authentication is required.')
   }
 
-  const { data: user, error } = await supabase
+  const { data: user, error } = await backend
     .from('users')
     .select(
       'id, full_name, role, tenant_code, workspace_id, is_active',
@@ -124,12 +124,12 @@ async function getAuthenticatedUserForCreate() {
 }
 
 async function resolveTenantId(
-  supabase: Awaited<
+  backend: Awaited<
     ReturnType<typeof createClient>
   >,
   tenantCode: string,
 ) {
-  const { data, error } = await supabase
+  const { data, error } = await backend
     .from('tenants')
     .select('id')
     .eq('tenant_code', tenantCode)
@@ -145,7 +145,7 @@ async function resolveTenantId(
 }
 
 async function validateAssignment(
-  supabase: Awaited<
+  backend: Awaited<
     ReturnType<typeof createClient>
   >,
   user: CurrentUser,
@@ -171,7 +171,7 @@ async function validateAssignment(
     return user.id
   }
 
-  let query = supabase
+  let query = backend
     .from('users')
     .select(
       'id, tenant_code, workspace_id, is_active',
@@ -214,7 +214,7 @@ export async function getLeadCreateUsers() {
       role,
     } = await getAuthenticatedUserForCreate()
 
-    const supabase = await createClient()
+    const backend = await createClient()
 
     /*
      * Agents and brokers do not need an owner selector.
@@ -231,7 +231,7 @@ export async function getLeadCreateUsers() {
       }
     }
 
-    let query = supabase
+    let query = backend
       .from('users')
       .select(
         'id, full_name, role, is_active, workspace_id',
@@ -303,7 +303,7 @@ export async function createLead(
       role,
     } = await getAuthenticatedUserForCreate()
 
-    const supabase = await createClient()
+    const backend = await createClient()
 
     const firstName = clean(
       formData.get('first_name'),
@@ -438,7 +438,7 @@ export async function createLead(
 
     const assignedUserId =
       await validateAssignment(
-        supabase,
+        backend,
         user,
         role,
         requestedAssignee,
@@ -464,7 +464,7 @@ export async function createLead(
      */
     const tenantId =
       await resolveTenantId(
-        supabase,
+        backend,
         user.tenant_code,
       )
 
@@ -480,7 +480,7 @@ export async function createLead(
       const {
         data: existingEmail,
         error: emailLookupError,
-      } = await supabase
+      } = await backend
         .from('person_emails')
         .select('person_id')
         .eq(
@@ -499,7 +499,7 @@ export async function createLead(
         const {
           data: existingPerson,
           error: personLookupError,
-        } = await supabase
+        } = await backend
           .from('people')
           .select('id')
           .eq(
@@ -532,7 +532,7 @@ export async function createLead(
       const {
         data: existingPhone,
         error: phoneLookupError,
-      } = await supabase
+      } = await backend
         .from('person_phones')
         .select('person_id')
         .eq(
@@ -551,7 +551,7 @@ export async function createLead(
         const {
           data: existingPerson,
           error: personLookupError,
-        } = await supabase
+        } = await backend
           .from('people')
           .select('id')
           .eq(
@@ -575,6 +575,31 @@ export async function createLead(
     }
 
     /*
+     * Agents can't see a colleague's buyers, so the lookups above miss them.
+     */
+    if (!personId) {
+      const { data: known, error: knownError } =
+        await backend.rpc('crm_contact_exists', {
+          p_phone: phone ? normalizePhone(phone) : null,
+          p_email: email ? normalizeEmail(email) : null,
+        })
+
+      if (knownError) {
+        throw new Error(
+          'Unable to check for an existing contact.',
+        )
+      }
+
+      if (known) {
+        return {
+          ok: false,
+          message:
+            'Someone in your team already has this buyer. Ask your manager to assign the lead to you.',
+        }
+      }
+    }
+
+    /*
      * Create a new person when no matching contact exists.
      */
     if (!personId) {
@@ -584,7 +609,7 @@ export async function createLead(
       const {
         data: person,
         error: personError,
-      } = await supabase
+      } = await backend
         .from('people')
         .insert({
           tenant_id: tenantId,
@@ -660,7 +685,7 @@ export async function createLead(
       ) {
         const {
           error: updatePersonError,
-        } = await supabase
+        } = await backend
           .from('people')
           .update(personUpdate)
           .eq('id', personId)
@@ -689,7 +714,7 @@ export async function createLead(
       const {
         data: existingPhone,
         error: existingPhoneError,
-      } = await supabase
+      } = await backend
         .from('person_phones')
         .select('id')
         .eq(
@@ -711,7 +736,7 @@ export async function createLead(
       if (!existingPhone) {
         const {
           error: phoneInsertError,
-        } = await supabase
+        } = await backend
           .from('person_phones')
           .insert({
             person_id: personId,
@@ -743,7 +768,7 @@ export async function createLead(
       const {
         data: existingEmail,
         error: existingEmailError,
-      } = await supabase
+      } = await backend
         .from('person_emails')
         .select('id')
         .eq(
@@ -765,7 +790,7 @@ export async function createLead(
       if (!existingEmail) {
         const {
           error: emailInsertError,
-        } = await supabase
+        } = await backend
           .from('person_emails')
           .insert({
             person_id: personId,
@@ -791,7 +816,7 @@ export async function createLead(
     const {
       data: existingLead,
       error: existingLeadError,
-    } = await supabase
+    } = await backend
       .from('leads')
       .select('id')
       .eq(
@@ -826,7 +851,7 @@ export async function createLead(
     const {
       data: lead,
       error: leadError,
-    } = await supabase
+    } = await backend
       .from('leads')
       .insert({
         tenant_id: tenantId,

@@ -13,35 +13,44 @@ import UserMenu from '@/components/navigation/user-menu'
 
 import { getNavigationForRole } from '@/lib/auth/navigation'
 import { normalizeCrmRole } from '@/lib/auth/roles'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await backend.auth.getUser()
 
   if (!user) {
     redirect('/login')
   }
 
-  const { data: profile } =
-    await supabase
+  const { data: profile, error: profileError } =
+    await backend
       .from('users')
-      .select('full_name, role')
+      .select('full_name, role, is_active')
       .eq('id', user.id)
       .maybeSingle()
 
+  if (profileError) {
+    throw new Error(profileError.message)
+  }
+
+  // Signed in, but not part of an agency yet
+  if (!profile) {
+    redirect('/welcome')
+  }
+
   const role = normalizeCrmRole(
-    profile?.role,
+    profile.role,
   )
 
-  if (!role) {
+  if (!role || !profile.is_active) {
     redirect('/unauthorized')
   }
 

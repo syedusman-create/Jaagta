@@ -13,6 +13,7 @@ function formatDate(value: string | null) {
   }
 
   return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
     day: '2-digit',
     month: 'short',
   }).format(new Date(value))

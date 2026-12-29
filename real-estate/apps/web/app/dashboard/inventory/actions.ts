@@ -1,7 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
+import { NOT_CHANGED } from '@/lib/backend/messages'
 import { hasPermission } from '@/lib/auth/permissions'
 import { normalizeCrmRole } from '@/lib/auth/roles'
 import type {
@@ -15,18 +16,18 @@ export type CreateUnitState =
   InventoryActionState
 
 async function getCurrentUserContext() {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await backend.auth.getUser()
 
   if (!user) {
     throw new Error('Unauthorized')
   }
 
   const { data: profile, error: profileError } =
-    await supabase
+    await backend
       .from('users')
       .select(
         'id, tenant_code, workspace_id, role, is_active',
@@ -47,7 +48,7 @@ async function getCurrentUserContext() {
   const {
     data: tenant,
     error: tenantError,
-  } = await supabase
+  } = await backend
     .from('tenants')
     .select(
       'id, tenant_code, is_active',
@@ -67,7 +68,7 @@ async function getCurrentUserContext() {
   }
 
   return {
-    supabase,
+    backend,
     user,
     profile,
     tenant,
@@ -79,21 +80,29 @@ export async function updateUnitStatus(
   status: UnitStatus,
 ): Promise<InventoryActionState> {
   try {
-    const { supabase } =
+    const { backend } =
       await getCurrentUserContext()
 
-    const { error } = await supabase
+    const { data: changed, error } = await backend
       .from('units')
       .update({
         status,
         updated_at: new Date().toISOString(),
       })
       .eq('id', unitId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: error.message,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 
@@ -122,7 +131,7 @@ export async function updateUnit(
   formData: FormData,
 ): Promise<InventoryActionState> {
   try {
-    const { supabase } =
+    const { backend } =
       await getCurrentUserContext()
 
     const projectId = String(
@@ -187,7 +196,7 @@ export async function updateUnit(
       'available',
     ) as UnitStatus
 
-    const { error } = await supabase
+    const { data: changed, error } = await backend
       .from('units')
       .update({
         project_id: projectId,
@@ -235,11 +244,19 @@ export async function updateUnit(
           new Date().toISOString(),
       })
       .eq('id', unitId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: error.message,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 
@@ -270,7 +287,7 @@ export async function createUnit(
 ): Promise<CreateUnitState> {
   try {
     const {
-      supabase,
+      backend,
       tenant,
       profile,
     } = await getCurrentUserContext()
@@ -376,7 +393,7 @@ export async function createUnit(
     ) as UnitStatus
 
     const { data: project, error: projectError } =
-      await supabase
+      await backend
         .from('projects')
         .select('id')
         .eq('id', projectId)
@@ -400,7 +417,7 @@ export async function createUnit(
       const {
         data: phase,
         error: phaseError,
-      } = await supabase
+      } = await backend
         .from('project_phases')
         .select('id, project_id')
         .eq('id', phaseId)
@@ -429,7 +446,7 @@ export async function createUnit(
       const {
         data: tower,
         error: towerError,
-      } = await supabase
+      } = await backend
         .from('project_towers')
         .select('id, phase_id')
         .eq('id', towerId)
@@ -470,7 +487,7 @@ export async function createUnit(
       const {
         data: configuration,
         error: configurationError,
-      } = await supabase
+      } = await backend
         .from('project_configurations')
         .select('id, project_id')
         .eq('id', configurationId)
@@ -500,7 +517,7 @@ export async function createUnit(
     const {
       data: duplicate,
       error: duplicateError,
-    } = await supabase
+    } = await backend
       .from('units')
       .select('id')
       .eq('project_id', projectId)
@@ -525,7 +542,7 @@ export async function createUnit(
     const {
       data: unit,
       error: unitError,
-    } = await supabase
+    } = await backend
       .from('units')
       .insert({
         project_id: projectId,
@@ -586,7 +603,7 @@ export async function createUnit(
 
       const {
         error: listingError,
-      } = await supabase
+      } = await backend
         .from('listings')
         .insert({
           tenant_id: tenant.id,
@@ -673,7 +690,7 @@ export async function updateListing(
   formData: FormData,
 ): Promise<InventoryActionState> {
   try {
-    const { supabase } =
+    const { backend } =
       await getCurrentUserContext()
 
     const numeric = (name: string) => {
@@ -716,7 +733,7 @@ export async function updateListing(
         ) ?? '',
       ).trim() || null
 
-    const { error } = await supabase
+    const { data: changed, error } = await backend
       .from('listings')
       .update({
         listing_type: listingType,
@@ -751,11 +768,19 @@ export async function updateListing(
       })
       .eq('id', listingId)
       .eq('unit_id', unitId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: error.message,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 
@@ -786,7 +811,7 @@ export async function createListing(
 ): Promise<InventoryActionState> {
   try {
     const {
-      supabase,
+      backend,
       tenant,
       profile,
     } = await getCurrentUserContext()
@@ -820,7 +845,7 @@ export async function createListing(
     const {
       data: unit,
       error: unitError,
-    } = await supabase
+    } = await backend
       .from('units')
       .select('id')
       .eq('id', unitId)
@@ -841,7 +866,7 @@ export async function createListing(
     }
 
     const { error } =
-      await supabase
+      await backend
         .from('listings')
         .insert({
           tenant_id: tenant.id,

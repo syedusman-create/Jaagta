@@ -8,7 +8,8 @@ import type {
   TableUpdate,
 } from '@realestate-crm/database'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
+import { NOT_CHANGED } from '@/lib/backend/messages'
 import type { LeadActionState } from '@/lib/crm/leads/types'
 
 const priorities = new Set<LeadPriority>([
@@ -67,10 +68,10 @@ function numberOrNull(value: string) {
 }
 
 async function currentUser() {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const { data: claims } =
-    await supabase.auth.getClaims()
+    await backend.auth.getClaims()
 
   const userId = claims?.claims.sub
 
@@ -78,7 +79,7 @@ async function currentUser() {
     throw new Error('Authentication required')
   }
 
-  const { data: user, error } = await supabase
+  const { data: user, error } = await backend
     .from('users')
     .select('id, role, tenant_code')
     .eq('id', userId)
@@ -89,7 +90,7 @@ async function currentUser() {
   }
 
   return {
-    supabase,
+    backend,
     userId,
     user,
   }
@@ -100,7 +101,7 @@ export async function updateLead(
   formData: FormData,
 ): Promise<LeadActionState> {
   try {
-    const { supabase } = await currentUser()
+    const { backend } = await currentUser()
 
     const leadId = text(formData.get('lead_id'))
     const statusId =
@@ -129,7 +130,7 @@ export async function updateLead(
     }
 
     const { data: lead, error: leadError } =
-      await supabase
+      await backend
         .from('leads')
         .select(
           'id, pipeline_id, assigned_user_id',
@@ -153,7 +154,7 @@ export async function updateLead(
 
     if (statusId) {
       const { data: stage, error: stageError } =
-        await supabase
+        await backend
           .from('pipeline_stages')
           .select('id, pipeline_id')
           .eq('id', statusId)
@@ -182,15 +183,23 @@ export async function updateLead(
         lead.pipeline_id ?? stage.pipeline_id
     }
 
-    const { error } = await supabase
+    const { data: changed, error } = await backend
       .from('leads')
       .update(payload)
       .eq('id', leadId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: error.message,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 
@@ -220,7 +229,7 @@ export async function updateRequirement(
   formData: FormData,
 ): Promise<LeadActionState> {
   try {
-    const { supabase, userId } =
+    const { backend, userId } =
       await currentUser()
 
     const leadId = text(formData.get('lead_id'))
@@ -328,7 +337,7 @@ export async function updateRequirement(
     }
 
     const { data: lead, error: leadError } =
-      await supabase
+      await backend
         .from('leads')
         .select('id, assigned_user_id')
         .eq('id', leadId)
@@ -347,7 +356,7 @@ export async function updateRequirement(
       lead.assigned_user_id !== userId
     ) {
       const { data: canManage } =
-        await supabase.rpc(
+        await backend.rpc(
           'crm_can_manage_tenant',
         )
 
@@ -393,7 +402,7 @@ export async function updateRequirement(
     }
 
     const { data: existing } =
-      await supabase
+      await backend
         .from('requirements')
         .select('id')
         .eq('lead_id', leadId)
@@ -405,11 +414,11 @@ export async function updateRequirement(
         .maybeSingle()
 
     const mutation = existing
-      ? await supabase
+      ? await backend
           .from('requirements')
           .update(payload)
           .eq('id', existing.id)
-      : await supabase
+      : await backend
           .from('requirements')
           .insert(payload)
 
@@ -444,7 +453,7 @@ export async function reassignLead(
   formData: FormData,
 ): Promise<LeadActionState> {
   try {
-    const { supabase } = await currentUser()
+    const { backend } = await currentUser()
 
     const leadId = text(formData.get('lead_id'))
     const assignedUserId = text(
@@ -460,7 +469,7 @@ export async function reassignLead(
       }
     }
 
-    const { error } = await supabase.rpc(
+    const { error } = await backend.rpc(
       'reassign_lead',
       {
         p_lead_id: leadId,
@@ -501,14 +510,14 @@ export async function reassignLead(
 export async function refreshRecommendations(
   leadId: string,
 ) {
-  const { supabase } = await currentUser()
+  const { backend } = await currentUser()
 
   if (!leadId) {
     throw new Error('Lead reference is missing.')
   }
 
   const { data: lead, error: leadError } =
-    await supabase
+    await backend
       .from('leads')
       .select('id')
       .eq('id', leadId)
@@ -520,7 +529,7 @@ export async function refreshRecommendations(
     )
   }
 
-  const { error } = await supabase.rpc(
+  const { error } = await backend.rpc(
     'run_property_recommendations',
     {
       p_lead_id: leadId,

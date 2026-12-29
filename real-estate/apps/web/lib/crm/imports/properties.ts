@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { BackendClient } from '@/lib/backend/server'
 
 import type {
   ImportColumnMapping,
@@ -43,7 +43,7 @@ function slugify(valueToSlugify: string): string {
 }
 
 export async function executePropertyImport(
-  supabase: SupabaseClient,
+  backend: BackendClient,
   rows: ImportRow[],
   mapping: ImportColumnMapping,
 ): Promise<ImportExecutionResult> {
@@ -97,7 +97,7 @@ export async function executePropertyImport(
         const {
           data: developer,
           error: developerError,
-        } = await supabase
+        } = await backend
           .from('developers')
           .select('id')
           .eq('name', developerName)
@@ -121,7 +121,7 @@ export async function executePropertyImport(
       const {
         data: existingProject,
         error: projectLookupError,
-      } = await supabase
+      } = await backend
         .from('projects')
         .select('id')
         .eq('slug', projectSlug)
@@ -140,7 +140,7 @@ export async function executePropertyImport(
         const {
           data: createdProject,
           error: projectError,
-        } = await supabase
+        } = await backend
           .from('projects')
           .insert({
             developer_id: developerId,
@@ -256,7 +256,7 @@ export async function executePropertyImport(
         const {
           data: existingConfiguration,
           error: configurationLookupError,
-        } = await supabase
+        } = await backend
           .from('project_configurations')
           .select('id')
           .eq('project_id', projectId)
@@ -280,7 +280,7 @@ export async function executePropertyImport(
           const {
             data: createdConfiguration,
             error: configurationError,
-          } = await supabase
+          } = await backend
             .from('project_configurations')
             .insert({
               project_id: projectId,
@@ -402,7 +402,7 @@ export async function executePropertyImport(
         const {
           data: existingUnit,
           error: unitLookupError,
-        } = await supabase
+        } = await backend
           .from('units')
           .select('id')
           .eq('project_id', projectId)
@@ -431,7 +431,7 @@ export async function executePropertyImport(
         }
 
         const { error: unitError } =
-          await supabase
+          await backend
             .from('units')
             .insert({
               project_id: projectId,

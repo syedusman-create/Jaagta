@@ -9,7 +9,7 @@ import {
 } from './types'
 
 /**
- * These values match the live Supabase CRM enums.
+ * These values match the database's enums.
  *
  * Keep these values aligned with the database.
  */

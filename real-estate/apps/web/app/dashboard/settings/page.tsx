@@ -5,7 +5,7 @@ import {
   UserRound,
 } from 'lucide-react'
 
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { normalizeCrmRole } from '@/lib/auth/roles'
 
 import {
@@ -21,18 +21,18 @@ import {
 import { Separator } from '@/components/ui/separator'
 
 export default async function SettingsPage() {
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await backend.auth.getUser()
 
   if (!user) {
     redirect('/login')
   }
 
   const { data: profile } =
-    await supabase
+    await backend
       .from('users')
       .select('full_name, role')
       .eq('id', user.id)

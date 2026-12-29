@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 import { ConfigurationEditor } from '@/components/inventory/configuration-editor'
 
 type Props = {
@@ -13,9 +13,9 @@ export default async function NewConfigurationPage({
   params,
 }: Props) {
   const { id } = await params
-  const supabase = await createClient()
+  const backend = await createClient()
 
-  const { data: project, error } = await supabase
+  const { data: project, error } = await backend
     .from('projects')
     .select('id, name')
     .eq('id', id)

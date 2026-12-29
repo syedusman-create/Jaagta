@@ -10,7 +10,7 @@ import {
   type TaskListFilters,
   type TaskListItem,
 } from '@/lib/crm/tasks/types'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
 
 type SearchParams = Promise<
   Record<string, string | string[] | undefined>
@@ -81,20 +81,20 @@ export default async function TasksPage({
 
   const showCreate = getParam(params, 'create') === '1'
 
-  const supabase = await createClient()
+  const backend = await createClient()
 
   const {
     data: {
       user: currentUser,
     },
-  } = await supabase.auth.getUser()
+  } = await backend.auth.getUser()
 
   if (!currentUser) {
     throw new Error('Unauthorized')
   }
 
   const [tasksResult, usersResult, leadsResult] = await Promise.all([
-    supabase
+    backend
       .from('tasks')
       .select(
         `
@@ -121,13 +121,13 @@ export default async function TasksPage({
       .order('scheduled_at', { ascending: true })
       .limit(500),
 
-    supabase
+    backend
       .from('users')
       .select('id, full_name, role, is_active')
       .eq('is_active', true)
       .order('full_name', { ascending: true }),
 
-    supabase
+    backend
       .from('leads')
       .select('id, person_id')
       .order('created_at', { ascending: false })
@@ -160,7 +160,7 @@ export default async function TasksPage({
 
   const peopleResult =
     personIds.length > 0
-      ? await supabase
+      ? await backend
           .from('people')
           .select('id, first_name, last_name, display_name')
           .in('id', personIds)
@@ -288,8 +288,10 @@ export default async function TasksPage({
 
   const now = new Date()
 
-  const startOfToday = new Date(now)
-  startOfToday.setHours(0, 0, 0, 0)
+  // Midnight in India, whatever zone the server runs in
+  const startOfToday = new Date(
+    `${now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}T00:00:00+05:30`,
+  )
 
   const endOfToday = new Date(startOfToday)
   endOfToday.setDate(endOfToday.getDate() + 1)

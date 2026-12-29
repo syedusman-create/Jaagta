@@ -1,7 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/backend/server'
+import { NOT_CHANGED } from '@/lib/backend/messages'
 import {
   createSlug,
   PROJECT_STATUSES,
@@ -128,11 +129,11 @@ function getProjectEnums(formData: FormData) {
 }
 
 async function validateSlug(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  backend: Awaited<ReturnType<typeof createClient>>,
   slug: string,
   projectId?: string,
 ) {
-  let query = supabase
+  let query = backend
     .from('projects')
     .select('id')
     .eq('slug', slug)
@@ -166,7 +167,7 @@ export async function createProject(
   formData: FormData,
 ): Promise<ProjectActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
     const name = text(formData, 'name')
 
@@ -198,7 +199,7 @@ export async function createProject(
     }
 
     const slugValidation = await validateSlug(
-      supabase,
+      backend,
       slug,
     )
 
@@ -209,7 +210,7 @@ export async function createProject(
       }
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await backend
       .from('projects')
       .insert({
         developer_id: nullableUuid(
@@ -331,7 +332,7 @@ export async function updateProject(
   formData: FormData,
 ): Promise<ProjectActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
     if (!projectId) {
       return {
@@ -370,7 +371,7 @@ export async function updateProject(
     }
 
     const slugValidation = await validateSlug(
-      supabase,
+      backend,
       slug,
       projectId,
     )
@@ -382,7 +383,7 @@ export async function updateProject(
       }
     }
 
-    const { error } = await supabase
+    const { data: changed, error } = await backend
       .from('projects')
       .update({
         developer_id: nullableUuid(
@@ -469,11 +470,19 @@ export async function updateProject(
         updated_at: new Date().toISOString(),
       })
       .eq('id', projectId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: error.message,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 
@@ -505,7 +514,7 @@ export async function deleteProject(
   projectId: string,
 ): Promise<ProjectActionState> {
   try {
-    const supabase = await createClient()
+    const backend = await createClient()
 
     if (!projectId) {
       return {
@@ -515,7 +524,7 @@ export async function deleteProject(
     }
 
     const { count, error: unitError } =
-      await supabase
+      await backend
         .from('units')
         .select('*', {
           count: 'exact',
@@ -541,7 +550,7 @@ export async function deleteProject(
     const {
       count: configurationCount,
       error: configurationError,
-    } = await supabase
+    } = await backend
       .from('project_configurations')
       .select('*', {
         count: 'exact',
@@ -564,15 +573,23 @@ export async function deleteProject(
       }
     }
 
-    const { error } = await supabase
+    const { data: changed, error } = await backend
       .from('projects')
       .delete()
       .eq('id', projectId)
+      .select('id')
 
     if (error) {
       return {
         ok: false,
         message: error.message,
+      }
+    }
+
+    if (!changed?.length) {
+      return {
+        ok: false,
+        message: NOT_CHANGED,
       }
     }
 

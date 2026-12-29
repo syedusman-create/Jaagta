@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import { useTransition } from 'react'
 
-import { logout } from '@/lib/auth/actions'
+import { createClient } from '@/lib/backend/client'
 
 import {
     Avatar,
@@ -46,8 +46,10 @@ export default function UserMenu({
         .join('')
 
     function handleLogout() {
-        startTransition(() => {
-            void logout()
+        startTransition(async () => {
+            await createClient().auth.signOut()
+            // A full page load, so nothing of this person's stays in memory
+            window.location.assign('/login')
         })
     }
 
