@@ -17,6 +17,8 @@ jobs:
         working-directory: real-estate
     steps:
       - uses: actions/checkout@v4
+      - name: Both Amplify settings files are the same
+        run: cmp amplify.jsonc apps/web/amplify.jsonc
       - uses: pnpm/action-setup@v4
         with:
           version: 10.15.0
