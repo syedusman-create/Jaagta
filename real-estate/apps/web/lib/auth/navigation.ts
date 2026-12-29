@@ -7,6 +7,7 @@ export type NavigationIcon =
   | 'enquiries'
   | 'leads'
   | 'deals'
+  | 'visits'
   | 'tasks'
   | 'inventory'
   | 'website'
@@ -53,6 +54,12 @@ const NAVIGATION: NavigationGroup[] = [
         href: '/dashboard/deals',
         icon: 'deals',
         permission: 'deals.view',
+      },
+      {
+        label: 'Site visits',
+        href: '/dashboard/visits',
+        icon: 'visits',
+        permission: 'leads.view',
       },
       {
         label: 'Tasks',

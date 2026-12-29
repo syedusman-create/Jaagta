@@ -15,6 +15,8 @@ It started as a copy of Realestate_CRM (September 2026) with the auto-dialler re
 - **Database:** `apps/web/migrations/` builds everything from empty. Add a new file for each change; never edit one that has been deployed.
 - **One database, many agencies:** every table has a `tenant_id`, and row level security keeps each agency to its own rows. A new table needs both, plus a check in `apps/web/database-tests/access.sql`.
 - **From stage to sale:** a buyer's stage drives the sale. Triggers in `20261229200000_pipeline.sql` open the deal, reserve the home at Booking and mark it sold at Won, so change the stage and never write those by hand.
+- **Few connections:** the free database refuses requests when too many arrive together, so `lib/backend/limit.ts` sends at most four at a time per server.
+- **Site visits:** a visit is always with the agent who has the buyer. Triggers in `20261229210000_site_visits.sql` refuse overlapping visits, move the buyer to Site visit and keep the reminder in step.
 - **Test the database:** `sh database-tests/run.sh` in `apps/web`, with `PGHOST`, `PGPORT` and `PGUSER` pointing at a throwaway Postgres 16. It recreates a database called `jaagta_test`.
 - **Database types:** run the tests, then `pnpm --filter "@realestate-crm/database" types`.
 - **Agency websites:** `app/[agency]` shows one at `/its-address`. Visitors can only call `agency_site()` and `send_enquiry()`; neither gives out unit numbers or buyers. A new page at the top level needs its name added to the reserved addresses in the migrations.

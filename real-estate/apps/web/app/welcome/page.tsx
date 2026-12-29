@@ -11,7 +11,8 @@ export default async function WelcomePage() {
 
   if (!user) redirect('/login')
 
-  const { data: profile } = await backend.from('users').select('id').eq('id', user.id).maybeSingle()
+  const { data: profile, error } = await backend.from('users').select('id').eq('id', user.id).maybeSingle()
+  if (error) throw new Error(error.message)
 
   if (profile) redirect('/dashboard')
 

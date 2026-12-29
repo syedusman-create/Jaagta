@@ -12,9 +12,11 @@ export default async function SettingsPage() {
   const { data } = await backend.auth.getUser()
   if (!data.user) redirect('/login')
 
-  const { data: profile } = await backend.from('users').select('full_name, phone, role, tenant_id').eq('id', data.user.id).maybeSingle()
+  const { data: profile, error } = await backend.from('users').select('full_name, phone, role, tenant_id').eq('id', data.user.id).maybeSingle()
+  if (error) throw new Error(error.message)
   if (!profile) redirect('/unauthorized')
-  const { data: agency } = await backend.from('tenants').select('name').eq('id', profile.tenant_id).maybeSingle()
+  const { data: agency, error: agencyError } = await backend.from('tenants').select('name').eq('id', profile.tenant_id).maybeSingle()
+  if (agencyError) throw new Error(agencyError.message)
 
   return (
     <div className="max-w-2xl space-y-6">

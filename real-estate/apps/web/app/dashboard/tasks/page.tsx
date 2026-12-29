@@ -115,7 +115,8 @@ export default async function TasksPage({
           source_activity_id,
           metadata,
           created_at,
-          updated_at
+          updated_at,
+          visit_id
         `,
       )
       .order('scheduled_at', { ascending: true })

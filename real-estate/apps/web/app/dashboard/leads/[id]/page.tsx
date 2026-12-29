@@ -6,6 +6,7 @@ import { formatRupees } from '@/lib/utils'
 import LeadCallHistory from '@/components/leads/lead-call-history'
 import LeadEditor from '@/components/leads/lead-editor'
 import { LeadSale } from '@/components/leads/lead-sale'
+import { SiteVisits } from '@/components/visits/site-visits'
 import { LogCall } from '@/components/leads/log-call'
 import LeadHeader from '@/components/leads/lead-header'
 import LeadMetrics from '@/components/leads/lead-metrics'
@@ -49,7 +50,12 @@ export default async function LeadDetailPage({
     .eq('id', id)
     .maybeSingle()
 
-  if (leadError || !lead) {
+  // 22P02: the address holds something that is not an id
+  if (leadError && leadError.code !== '22P02') {
+    throw new Error(leadError.message)
+  }
+
+  if (!lead) {
     notFound()
   }
 
@@ -69,6 +75,7 @@ export default async function LeadDetailPage({
     dealResult,
     homesResult,
     projectsResult,
+    visitsResult,
   ] = await Promise.all([
     backend
       .from('people')
@@ -195,12 +202,15 @@ export default async function LeadDetailPage({
       .limit(500),
 
     backend.from('projects').select('id, name').limit(1000),
+
+    backend.from('visit_list').select('*').eq('lead_id', id).order('starts_at', { ascending: false }).limit(50),
   ])
 
-  if (
-    personResult.error ||
-    !personResult.data
-  ) {
+  if (personResult.error) {
+    throw new Error(personResult.error.message)
+  }
+
+  if (!personResult.data) {
     notFound()
   }
 
@@ -264,8 +274,9 @@ export default async function LeadDetailPage({
     )
   }
 
-  if (dealResult.error || homesResult.error) {
-    throw new Error((dealResult.error ?? homesResult.error)?.message)
+  const otherError = dealResult.error ?? homesResult.error ?? projectsResult.error ?? visitsResult.error ?? emailResult.error
+  if (otherError) {
+    throw new Error(otherError.message)
   }
 
   const person = personResult.data
@@ -278,12 +289,26 @@ export default async function LeadDetailPage({
   // The home of a closed sale is no longer among the available ones
   let homes = homesResult.data ?? []
   if (deal?.unit_id && !homes.some((home: { id: string }) => home.id === deal.unit_id)) {
-    const { data } = await backend
+    const { data, error } = await backend
       .from('units')
       .select('id, unit_number, bedrooms, asking_price, status, project_id')
       .eq('id', deal.unit_id)
+    if (error) throw new Error(error.message)
     homes = [...(data ?? []), ...homes]
   }
+
+  const homeOptions = homes.map((home: any) => ({
+    id: home.id as string,
+    label: [
+      projectNames.get(home.project_id),
+      home.unit_number,
+      home.bedrooms ? `${home.bedrooms} BHK` : null,
+      home.asking_price ? formatRupees(home.asking_price) : null,
+      home.status === 'available' ? null : home.status,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  }))
 
   const primaryPhone =
     phoneResult.data ?? null
@@ -363,19 +388,10 @@ export default async function LeadDetailPage({
             stageId={lead.status_id}
             deal={deal}
             stages={stages}
-            homes={homes.map((home: any) => ({
-              id: home.id,
-              label: [
-                projectNames.get(home.project_id),
-                home.unit_number,
-                home.bedrooms ? `${home.bedrooms} BHK` : null,
-                home.asking_price ? formatRupees(home.asking_price) : null,
-                home.status === 'available' ? null : home.status,
-              ]
-                .filter(Boolean)
-                .join(' · '),
-            }))}
+            homes={homeOptions}
           />
+
+          <SiteVisits leadId={id} visits={visitsResult.data ?? []} homes={homeOptions} closed={Boolean(lead.closed_at)} />
 
           <LeadEditor
             lead={lead}

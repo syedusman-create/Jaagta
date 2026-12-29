@@ -123,8 +123,9 @@ export default async function LeadsPage({
     .eq('id', userId)
     .maybeSingle()
 
+  if (currentUserError) throw new Error(currentUserError.message)
+
   if (
-    currentUserError ||
     !currentUser ||
     currentUser.is_active === false
   ) {
@@ -165,7 +166,9 @@ export default async function LeadsPage({
     )
     .maybeSingle()
 
-  if (tenantError || !tenant) {
+  if (tenantError) throw new Error(tenantError.message)
+
+  if (!tenant) {
     return (
       <div className="space-y-7">
         <header className="flex items-start gap-4">

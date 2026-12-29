@@ -9,7 +9,8 @@ const currentRole = cache(async () => {
   const backend = await createClient()
   const { data } = await backend.auth.getUser()
   if (!data.user) return null
-  const { data: profile } = await backend.from('users').select('role, is_active').eq('id', data.user.id).maybeSingle()
+  const { data: profile, error } = await backend.from('users').select('role, is_active').eq('id', data.user.id).maybeSingle()
+  if (error) throw new Error(error.message)
   return profile?.is_active ? normalizeCrmRole(profile.role) : null
 })
 
