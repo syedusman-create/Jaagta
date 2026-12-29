@@ -1,9 +1,11 @@
 import { redirect } from 'next/navigation'
 
 import { saveAgency, saveProfile } from '@/app/dashboard/settings/actions'
+import { AlertsSwitch } from '@/components/alerts/alerts-switch'
 import { SettingsForm } from '@/components/settings-form'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { alertPublicKey } from '@/lib/alerts/send'
 import { createClient } from '@/lib/backend/server'
 import { sentence } from '@/lib/utils'
 
@@ -42,6 +44,8 @@ export default async function SettingsPage() {
           </SettingsForm>
         </CardContent>
       </Card>
+
+      {alertPublicKey ? <AlertsSwitch publicKey={alertPublicKey} /> : null}
 
       {profile.role === 'admin' ? (
         <Card>

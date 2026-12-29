@@ -1,5 +1,6 @@
 'use server'
 
+import { sendEnquiryAlerts } from '@/lib/alerts/send'
 import { createPublicClient } from '@/lib/backend/public'
 
 export type EnquiryState = { ok: boolean; message: string }
@@ -18,7 +19,10 @@ export async function sendEnquiry(slug: string, _previous: EnquiryState, form: F
     p_listing_id: text('listing_id') || null,
   })
 
-  if (!error) return { ok: true, message: '' }
+  if (!error) {
+    await sendEnquiryAlerts()
+    return { ok: true, message: '' }
+  }
 
   // P0001 is a message written for the visitor, in send_enquiry().
   return {

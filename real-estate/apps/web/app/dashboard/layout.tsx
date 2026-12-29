@@ -15,6 +15,9 @@ import { getNavigationForRole, PLATFORM_NAVIGATION } from '@/lib/auth/navigation
 import { normalizeCrmRole } from '@/lib/auth/roles'
 import { createClient } from '@/lib/backend/server'
 
+// Lets people add Jaagta to their home screen, which an iPhone needs for alerts
+export const metadata = { manifest: '/app.webmanifest', icons: { apple: '/icon-192.png' }, appleWebApp: { title: 'Jaagta' } }
+
 export default async function DashboardLayout({
   children,
 }: {

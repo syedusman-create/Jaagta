@@ -83,6 +83,36 @@ export type Database = {
         }
         Relationships: []
       }
+      alert_devices: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       calls: {
         Row: {
           agent_id: string | null
@@ -2009,6 +2039,10 @@ export type Database = {
         Args: Record<never, never>
         Returns: string
       }
+      drop_alert_device: {
+        Args: { p_key: string; p_endpoint: string }
+        Returns: undefined
+      }
       ensure_lead_deal: {
         Args: { p_lead_id: string; p_deal_name?: string | null }
         Returns: string
@@ -2045,6 +2079,10 @@ export type Database = {
         Args: { p_lead_id: string; p_limit?: number | null }
         Returns: string
       }
+      save_alert_device: {
+        Args: { p_endpoint: string; p_p256dh: string; p_auth: string }
+        Returns: undefined
+      }
       save_visit: {
         Args: { p_lead_id: string; p_starts_at: string; p_minutes?: number | null; p_unit_ids?: string | null; p_meeting_point?: string | null; p_notes?: string | null; p_visit_id?: string | null }
         Returns: string
@@ -2052,6 +2090,14 @@ export type Database = {
       send_enquiry: {
         Args: { p_slug: string; p_name: string; p_phone: string; p_message?: string | null; p_listing_id?: string | null }
         Returns: undefined
+      }
+      set_alert_key: {
+        Args: { p_sha256: string }
+        Returns: undefined
+      }
+      take_enquiry_alerts: {
+        Args: { p_key: string }
+        Returns: { lead_id: string | null; buyer: string | null; home: string | null; endpoint: string | null; p256dh: string | null; auth: string | null }[]
       }
       update_my_profile: {
         Args: { p_full_name: string; p_phone?: string | null }

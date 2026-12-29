@@ -202,6 +202,46 @@ select public.send_enquiry('asha-homes', 'Ravi', '98765-43210', 'Calling again')
 select public.send_enquiry('bala-realty', 'Ravi', '9876543210', null, pg_temp.id('listing'));
 select public.send_enquiry('asha-homes', 'Ravi', '9876543210') from generate_series(1, 3);
 select pg_temp.refused('a sixth enquiry within an hour from one number', $$select public.send_enquiry('asha-homes', 'Ravi', '9876543210')$$);
+
+-- Alerts for new enquiries
+select pg_temp.refused('a visitor takes alerts without the key', $$select * from public.take_enquiry_alerts('guess')$$);
+select pg_temp.refused('a visitor takes alerts with no key', 'select * from public.take_enquiry_alerts(null)');
+select pg_temp.refused('a visitor sets the key', $$select public.set_alert_key(repeat('a', 64))$$);
+select pg_temp.refused('a visitor drops a device', $$select public.drop_alert_device('guess', 'x')$$);
+select pg_temp.refused('a visitor saves a device', $$select public.save_alert_device('https://fcm.googleapis.com/fcm/send/v', repeat('A', 87), repeat('B', 22))$$);
+reset role;
+set role service_role;
+select public.set_alert_key(repeat('a', 64));
+select public.set_alert_key(encode(sha256('test key'), 'hex'));
+select pg_temp.refused('a key that is not a hash', $$select public.set_alert_key('test key')$$);
+reset role;
+select pg_temp.ok('there is one alert key', (select count(*) = 1 from private.alert_key));
+select pg_temp.ok('one alert waits for each enquiry', (select count(*) = 6 from private.enquiry_alerts));
+set role authenticated;
+select pg_temp.login('bala');
+select public.save_alert_device('https://fcm.googleapis.com/fcm/send/shared', repeat('A', 87), repeat('B', 22));
+select pg_temp.login('asha');
+select pg_temp.refused('alerts sent to an unknown address', $$select public.save_alert_device('https://fcm.googleapis.com.example.com/x', repeat('A', 87), repeat('B', 22))$$);
+select pg_temp.refused('another agency sees or removes a device', 'delete from public.alert_devices');
+select public.save_alert_device('https://fcm.googleapis.com/fcm/send/shared', repeat('A', 87), repeat('B', 22));
+select public.save_alert_device('https://web.push.apple.com/asha', repeat('A', 87), repeat('B', 22));
+select pg_temp.ok('a shared phone moves to whoever turned alerts on last', (select count(*) = 2 from public.alert_devices));
+select pg_temp.login('bala');
+select pg_temp.ok('and leaves the person before', (select count(*) = 0 from public.alert_devices));
+select public.save_alert_device('https://fcm.googleapis.com/fcm/send/bala', repeat('A', 87), repeat('B', 22));
+select pg_temp.refused('an admin of an agency sets the key', $$select public.set_alert_key(repeat('a', 64))$$);
+select pg_temp.refused('someone signed in takes alerts', $$select * from public.take_enquiry_alerts('test key')$$);
+select pg_temp.login(null);
+set role anon;
+create temp table sent as select * from public.take_enquiry_alerts('test key');
+select pg_temp.ok('each enquiry alerts every device of its own agent and nobody else', (select count(*) = 11 and count(*) filter (where endpoint like '%bala') = 1 and count(*) filter (where home is not null) = 2 from sent));
+select pg_temp.refused('an alert is sent twice', $$select * from public.take_enquiry_alerts('test key')$$);
+select public.drop_alert_device('test key', 'https://web.push.apple.com/asha');
+set role authenticated;
+select pg_temp.login('asha');
+select pg_temp.ok('a device that is gone is forgotten', (select count(*) = 1 from public.alert_devices));
+select pg_temp.login(null);
+set role anon;
 set role authenticated;
 select pg_temp.login('asha');
 select pg_temp.ok('one buyer and one lead for five enquiries', (select count(*) = 1 from public.people where display_name = 'Ravi Kumar')
