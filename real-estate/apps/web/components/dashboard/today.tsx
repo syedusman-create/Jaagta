@@ -69,7 +69,7 @@ export async function Today() {
   const [tasksResult, visitsResult, waitingResult, idleResult] = await Promise.all([
     backend
       .from('tasks')
-      .select('id, lead_id, title, task_type, scheduled_at, assigned_to', { count: 'exact' })
+      .select('id, lead_id, title, task_type, scheduled_at, created_at, assigned_to', { count: 'exact' })
       .in('status', ['pending', 'in_progress'])
       .lte('scheduled_at', endOfDay)
       .order('scheduled_at')
@@ -146,7 +146,9 @@ export async function Today() {
           {tasks.map((task: any) => {
             const buyer = buyers.get(task.lead_id)
             const at = new Date(task.scheduled_at)
-            const late = at.getTime() < now
+            // A new enquiry's call-back is due the moment it arrives: that is waiting, not late
+            const waitingCall = task.task_type === 'callback' && at.getTime() - new Date(task.created_at).getTime() < 60_000
+            const late = at.getTime() < now && !waitingCall
             return (
               <Row
                 key={task.id}
@@ -154,7 +156,11 @@ export async function Today() {
                 name={task.title}
                 late={late}
                 detail={join(
-                  late ? `Late, was due ${date.format(at)}, ${clock.format(at)}` : clock.format(at),
+                  waitingCall
+                    ? `Waiting since ${date.format(at)}, ${clock.format(at)}`
+                    : late
+                      ? `Late, was due ${date.format(at)}, ${clock.format(at)}`
+                      : clock.format(at),
                   buyer && !task.title.includes(buyer.person_name) ? buyer.person_name : null,
                   agent(team.get(task.assigned_to)),
                 )}
