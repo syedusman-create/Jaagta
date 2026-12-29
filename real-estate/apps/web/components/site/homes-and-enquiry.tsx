@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useRef, useState } from 'react'
 
+import { HomeGallery } from '@/components/site/home-gallery'
 import { sendEnquiry, type EnquiryState } from '@/lib/site/actions'
 import { homeFacts, homePlace, homePrice, homeTitle, isRental, type AgencySite, type SiteHome } from '@/lib/site/types'
 
@@ -70,7 +71,9 @@ export function HomesAndEnquiry({ site }: { site: AgencySite }) {
 
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
           {shown.map((home) => (
-            <li key={home.id} className="flex flex-col rounded-xl border border-brand-navy/12 bg-white p-6 sm:p-7">
+            <li key={home.id} className="flex flex-col overflow-hidden rounded-xl border border-brand-navy/12 bg-white">
+              {home.photos.length ? <HomeGallery photos={home.photos} title={[homeTitle(home), home.project].join(', ')} /> : null}
+              <div className="flex flex-1 flex-col p-6 sm:p-7">
               <p className="text-3xl font-bold tracking-[-0.03em]">{homePrice(home)}</p>
               <h3 className="mt-3 text-lg font-semibold">
                 {homeTitle(home)} {isRental(home) ? 'to rent' : 'for sale'}
@@ -89,6 +92,7 @@ export function HomesAndEnquiry({ site }: { site: AgencySite }) {
                 >
                   Ask about this home
                 </button>
+              </div>
               </div>
             </li>
           ))}
