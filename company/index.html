@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jaagta</title>
+<meta name="claude:search" content="Company website for Jaagta, which builds and runs software for real estate agents and clinics. A software-company home page: a headline beside a panel of what is built, a gold band with the real estate product and its screen, a clinics section, how the work runs and a contact form. Cream, navy and gold. Also: landing page, home page.">
+<meta name="description" content="Jaagta builds and runs websites, enquiry systems and booking systems for real estate agents and clinics.">
+<link rel="icon" href="img/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="-60 -128 742 266"><g fill="none" stroke="currentColor" stroke-width="27"><path d="M0-63.5V74q0 36-36 36h-10M414-63.5V74q0 36-36 36h-44M478-104V14q0 36 34 36h12M448-50h72"/><circle cx="90" r="50" fill="#d8bb7c"/><circle cx="226" r="50" fill="#d8bb7c"/><circle cx="364" r="50"/><circle cx="604" r="50"/><path d="M140-63.5V63.5M276-63.5V63.5M654-63.5V63.5"/></g><circle cy="-96" r="18.5" fill="currentColor"/><g fill="#071522"><circle cx="99" cy="-7" r="20.5"/><circle cx="235" cy="-7" r="20.5"/></g></symbol>
+  <g>
+    <symbol id="web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 14h5M7 17h3"/></symbol>
+    <symbol id="inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="match" viewBox="0 0 24 24"><path d="M4 20V9l6-5 6 5v2M4 20h7"/><circle cx="16" cy="16" r="3.5"/><path d="m18.6 18.6 2.4 2.4"/></symbol>
+    <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></symbol>
+    <symbol id="loop" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.500 4l2.500-2.500M21 20v-5.500h-5.500"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="talk" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></symbol>
+    <symbol id="tap" viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v5l4.500 1a2 2 0 0 1 1.500 2.300l-1 5.700a2 2 0 0 1-2 2h-4a3 3 0 0 1-2.500-1.300L5.500 15.500A1.700 1.700 0 0 1 8 13.200l1 .8z"/></symbol>
+    <symbol id="live" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="care" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.300 7.700-8 9-4.700-1.300-8-4.500-8-9V6zM9 12l2 2 4-4"/></symbol>
+  </g>
+</svg>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><svg role="img" aria-label="Jaagta, home"><use href="#logo"/></svg></a>
+    <nav aria-label="Main">
+      <a href="#real-estate">Real estate</a>
+      <a href="#clinics">Clinics</a>
+      <a href="#how">How we work</a>
+    </nav>
+    <a class="btn" href="#contact">Talk to us</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div class="lead">
+      <h1>Software that stays awake for your business</h1>
+      <p>We build the website, the enquiry list and the booking system for real estate agents and clinics. Then we keep it all running.</p>
+      <a class="btn big" href="#contact">Tell us what you need</a>
+    </div>
+    <div class="panel">
+      <h2>What we build</h2>
+      <h3>Real estate</h3>
+      <ul id="re"></ul>
+      <h3>Clinics <small>Next</small></h3>
+      <ul id="cl"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="gold" id="real-estate">
+  <div class="wrap two">
+    <div>
+      <h2>Jaagta Real Estate</h2>
+      <p class="sub">One place for buyers, listings and follow-ups.</p>
+      <p>Made for agents who work alone or with a small team. Every buyer has a stage, a next action and a list of homes that fit, so nobody is forgotten after the first call.</p>
+      <a class="btn dark" href="#contact" data-pick="biz-re">Ask for a walk-through</a>
+    </div>
+    <figure>
+      <picture><source media="(max-width:600px)" srcset="img/leads-p.webp" width="624" height="1120"><img src="img/leads-d.webp" width="1984" height="1216" alt="The leads screen: a list of buyers with owner, stage, status and next action."></picture>
+      <figcaption>The buyer list in our software, with made-up names</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="cream" id="clinics">
+  <div class="wrap two flip">
+    <div>
+      <h2>Jaagta Clinics</h2>
+      <p class="sub">The whole day on one screen, at the clinic or at home.</p>
+      <p>Patients book from a page of your own. Weekly treatment is planned once and every visit goes into the calendar together. We are building this next, so early clinics help decide what goes in first.</p>
+      <a class="btn line" href="#contact" data-pick="biz-cl">Tell us how your clinic runs</a>
+    </div>
+    <figure>
+      <div class="screen">
+        <div class="bar"><b>Wednesday</b><span>4 visits</span></div>
+        <div id="day"></div>
+      </div>
+      <figcaption>Planned screen, with made-up names</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="card">
+      <h2>We build it, then we stay</h2>
+      <ul id="steps"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="navy" id="contact">
+  <svg class="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="none" stroke="#c6a15b" stroke-width="1.6" stroke-linejoin="round"><path d="M0 259h1200M20 259V140h90v119M34 160h16v14H34zM66 160h16v14H66zM34 192h16v14H34zM66 192h16v14H66zM34 224h16v14H34zM66 224h16v14H66zM110 259V90l45-26 45 26v169M155 64V34M128 110h54M128 134h54M128 158h54M128 182h54M128 206h54M128 230h54M200 259v-80h110v80M216 196h78v18h-78zM240 259v-30h30v30M310 259V120h70v139M326 138h12v12h-12zM352 138h12v12h-12zM326 166h12v12h-12zM352 166h12v12h-12zM326 194h12v12h-12zM352 194h12v12h-12zM326 222h12v12h-12zM352 222h12v12h-12z"/><path d="M820 259v-93h130v93M875 186h20M885 176v20M840 214h26v45h-26zM904 214h26v18h-26zM950 259V70h84v189M950 98h84M950 126h84M950 154h84M950 182h84M950 210h84M950 238h84M992 70v189M1034 259V150l50-34 50 34v109M1068 259v-46q0-16 16-16t16 16v46M1052 160h12v12h-12zM1104 160h12v12h-12zM1134 259v-70h60v70"/></g></svg>
+  <div class="wrap two">
+    <div>
+      <h2>Tell us what keeps slipping through</h2>
+      <p>Missed calls, a full diary, a register nobody can read. Start with the one that costs you most.</p>
+    </div>
+    <form id="ask">
+      <label for="who">Your name</label><input id="who" autocomplete="name" required>
+      <fieldset><legend>You run</legend>
+        <input type="radio" name="biz" id="biz-re" value="a real estate business" checked><label for="biz-re">Real estate</label>
+        <input type="radio" name="biz" id="biz-cl" value="a clinic"><label for="biz-cl">A clinic</label>
+        <input type="radio" name="biz" id="biz-ot" value="another kind of business"><label for="biz-ot">Something else</label>
+      </fieldset>
+      <label for="need">What would you like fixed?</label><textarea id="need" rows="3" required></textarea>
+      <button class="btn big" id="send">Send on WhatsApp</button>
+      <p id="note" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <svg role="img" aria-label="Jaagta"><use href="#logo"/></svg>
+    <nav aria-label="Footer"><a href="#real-estate">Real estate</a><a href="#clinics">Clinics</a><a href="#how">How we work</a><a href="#contact">Contact</a></nav>
+    <p>Jaagta means awake.</p>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

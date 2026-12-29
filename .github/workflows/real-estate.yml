@@ -1,0 +1,30 @@
+name: Real estate
+
+on:
+  pull_request:
+    paths: ['real-estate/**', '.github/workflows/real-estate.yml']
+  push:
+    branches: [main]
+    paths: ['real-estate/**', '.github/workflows/real-estate.yml']
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: real-estate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The web app only. The phone app is not checked here yet.
+      - run: pnpm install --frozen-lockfile --filter "@realestate-crm/web..."
+      - run: pnpm --filter "@realestate-crm/web" typecheck
+      - run: pnpm --filter "@realestate-crm/web" build
