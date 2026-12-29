@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { can } from '@/lib/auth/access'
 import { createClient } from '@/lib/backend/server'
 import { InventoryDetail } from '@/components/inventory/inventory-detail'
+import { HomePhotos } from '@/components/inventory/home-photos'
 import { InventoryEditor } from '@/components/inventory/inventory-editor'
 import { ListingEditor } from '@/components/inventory/listing-editor'
 
@@ -43,6 +44,7 @@ export default async function InventoryDetailPage({
     phasesResult,
     configurationsResult,
     developerResult,
+    photosResult,
   ] = await Promise.all([
     backend
       .from('projects')
@@ -106,6 +108,8 @@ export default async function InventoryDetailPage({
       .select('developer_id')
       .eq('id', unit.project_id)
       .maybeSingle(),
+
+    backend.from('home_photos').select('id').eq('unit_id', unit.id).order('position').order('created_at'),
   ])
 
   if (
@@ -128,6 +132,8 @@ export default async function InventoryDetailPage({
         'Unable to load inventory.',
     )
   }
+
+  if (photosResult.error) throw new Error(photosResult.error.message)
 
   const phases =
     phasesResult.data ?? []
@@ -222,6 +228,8 @@ export default async function InventoryDetailPage({
         tower={tower}
         listing={listing}
       />
+
+      <HomePhotos unitId={unit.id} photos={(photosResult.data ?? []).map((photo: { id: string }) => photo.id)} canManage={canManage} />
 
       {canManage ? (<><ListingEditor unitId={unit.id} listing={listing} />
 

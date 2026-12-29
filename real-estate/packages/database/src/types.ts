@@ -338,6 +338,30 @@ export type Database = {
         }
         Relationships: []
       }
+      home_photos: {
+        Row: {
+          created_at: string
+          id: string
+          position: number
+          tenant_id: string
+          unit_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          position?: number
+          tenant_id?: string
+          unit_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          position?: number
+          tenant_id?: string
+          unit_id?: string
+        }
+        Relationships: []
+      }
       lead_assignments: {
         Row: {
           assigned_by: string | null

@@ -26,6 +26,8 @@ export type SiteHome = {
   carpet_area: number | null
   builtup_area: number | null
   super_builtup_area: number | null
+  /** Ids for photoUrl(), cover first. */
+  photos: string[]
 }
 
 export type AgencySite = {
