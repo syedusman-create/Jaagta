@@ -7,7 +7,8 @@
   "deploy": {
     // pnpm finds the workspace (real-estate/) from this folder
     "install": "corepack pnpm install --frozen-lockfile --filter \"@realestate-crm/web...\"",
-    "build": "corepack pnpm exec adapter-nextjs",
+    // No corepack here: it fails when the build image has a newer pnpm
+    "build": "pnpm exec adapter-nextjs",
     "output_directory": ".amplify"
   },
   "backend": {
