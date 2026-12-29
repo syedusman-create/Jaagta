@@ -165,5 +165,26 @@ select pg_temp.ok('the agent gets a task naming the home', (select count(*) = 1 
 select pg_temp.login('bala');
 select pg_temp.ok('an enquiry stays with its own agency', (select count(*) = 1 from public.lead_source_records) and (select count(*) = 0 from public.tasks where description like '%A-101%'));
 
+
+-- Enquiry inbox
+select pg_temp.login('asha');
+insert into ids select 'enquiry', lead_id from public.enquiry_inbox;
+select pg_temp.ok('the inbox has one row for each buyer, and no imported leads', (select count(*) = 1 and min(enquiries) = 5 and min(home) is null and min(waiting_since) is not null from public.enquiry_inbox));
+select pg_temp.login('bala');
+select pg_temp.refused('another agency marks it as answered', format('select public.mark_enquiry_replied(%L)', pg_temp.id('enquiry')));
+select pg_temp.login('asha');
+select public.mark_enquiry_replied(pg_temp.id('enquiry'));
+select pg_temp.ok('replying stops the clock and finishes the call-backs', (select waiting_since is null from public.enquiry_inbox) and (select count(*) = 5 and bool_and(status = 'completed' and completed_at is not null) from public.tasks where lead_id = pg_temp.id('enquiry')));
+
+reset role;
+-- Past the hourly limit for one number
+update public.lead_source_records set received_at = received_at - interval '2 hours' where lead_id = pg_temp.id('enquiry');
+set role anon; select pg_temp.login(null);
+select public.send_enquiry('asha-homes', 'Ravi', '9876543210', 'Still looking');
+set role authenticated; select pg_temp.login('asha');
+select pg_temp.ok('a new enquiry starts the clock again', (select waiting_since = last_enquiry_at and message = 'Still looking' from public.enquiry_inbox));
+update public.tasks set status = 'completed' where lead_id = pg_temp.id('enquiry') and status = 'pending';
+select pg_temp.ok('finishing the call-back task stops it too', (select waiting_since is null from public.enquiry_inbox));
+
 reset role;
 select pg_temp.ok('row security is on for every table', not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity));

@@ -6,6 +6,7 @@ import {
   CheckSquare,
   Globe,
   Handshake,
+  Inbox,
   LayoutDashboard,
   UploadCloud,
   Users,
@@ -29,6 +30,7 @@ const ICONS: Record<
   typeof LayoutDashboard
 > = {
   dashboard: LayoutDashboard,
+  enquiries: Inbox,
   leads: UsersRound,
   deals: Handshake,
   tasks: CheckSquare,
