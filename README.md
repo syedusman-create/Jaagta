@@ -19,4 +19,8 @@ cream `#fbfaf6`, navy `#0b1f33`, gold `#c6a15b` and the Manrope font.
 ## Company page
 
 Plain HTML, CSS and JavaScript, with no build step. Open `company/index.html` in a browser.
-To make the contact form open WhatsApp, put the number in `company/config.js`.
+
+- `catalog.js` lists every product and its parts. The menu, home page, products page, footer and contact form all read it, so a new product is one entry there plus its own page.
+- `config.js` holds the WhatsApp number that enquiries go to.
+- `site.js` draws the header, footer, lists and contact form on every page.
+- The screens in `img/` are from the real estate software, filled with a made-up agency and made-up buyers.
