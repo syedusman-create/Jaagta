@@ -223,6 +223,9 @@ select pg_temp.refused('reopening a lead when the buyer has a newer one', format
 select pg_temp.ok('an import knows a number without +91', (select r->0->>'is_existing_person' = 'false' and r->1->>'is_existing_person' = 'true'
   from public.bulk_ingest_leads('[{"display_name":"Imp Ort","phone":"+91 90000 11111","temperature":"hot","assigned_user_id":"bala","budget_min":"100"},{"first_name":"Again","phone":"9000011111"}]') r));
 select pg_temp.ok('and keeps temperature and owner', (select temperature = 'hot' and assigned_user_id = 'bala' from public.lead_dashboard where person_name = 'Imp Ort'));
+select count(*) from public.bulk_ingest_leads('[{"display_name":"Repeat","phone":"9111100000","source_name":"First"},{"display_name":"Repeat","phone":"9111100000","source_name":"Second"}]');
+select count(*) from public.bulk_ingest_leads('[{"display_name":"Repeat","phone":"+919111100000","source_name":"Third"}]');
+select pg_temp.ok('a repeated buyer counts only under the first source', (select sum(leads) = 1 and sum(leads) filter (where source_name = 'First') = 1 from public.source_sales_performance where source_name in ('First', 'Second', 'Third')));
 select public.update_my_profile('Bala R', '98450');
 select pg_temp.login('asha');
 select pg_temp.refused('another agency logs a call', format('select public.log_call(%L, ''connected'')', pg_temp.id('lead Pipe One')));

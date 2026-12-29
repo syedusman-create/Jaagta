@@ -4,6 +4,9 @@ import { createServerAuth } from '@aws-amplifygen3/auth-js/server'
 import { createClient as createBackendClient } from '@aws-amplifygen3/backend-client-js'
 
 import { backendEnv } from './env'
+import { limitFetch } from './limit'
+
+const limitedFetch = limitFetch(4)
 
 // Once per request while a page renders, however many components ask.
 const getSession = cache(async () => {
@@ -32,7 +35,10 @@ export async function createClient() {
   const session = await getSession()
   const { url, key } = backendEnv()
   const token = session?.access_token
-  const backend = createBackendClient<any>(url, key, token ? { webTokenProvider: () => token } : undefined)
+  const backend = createBackendClient<any>(url, key, {
+    global: { fetch: limitedFetch },
+    ...(token ? { webTokenProvider: () => token } : {}),
+  })
 
   return {
     from: (table: string) => backend.from(table),

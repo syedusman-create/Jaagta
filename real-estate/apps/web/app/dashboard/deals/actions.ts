@@ -20,7 +20,8 @@ export async function saveSale(_previous: DealActionState, form: FormData): Prom
     if (error) return failed(error.message)
     if (!data?.length) return failed(NOT_CHANGED)
   } else {
-    const { data: stage } = await backend.from('pipeline_stages').select('stage_type').eq('id', stageId).maybeSingle()
+    const { data: stage, error: stageError } = await backend.from('pipeline_stages').select('stage_type').eq('id', stageId).maybeSingle()
+    if (stageError) return failed(stageError.message)
     if (!stage) return failed('Choose a stage.')
 
     const lostReason = text('lost_reason')

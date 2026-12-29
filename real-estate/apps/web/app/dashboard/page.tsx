@@ -5,12 +5,13 @@ import { createClient } from '@/lib/backend/server'
 export default async function DashboardPage() {
   const backend = await createClient()
 
-  const { data: metrics } = await backend
+  const { data: metrics, error } = await backend
     .from('tenant_dashboard_metrics')
     .select(
       'total_leads, open_leads, hot_leads, calls_last_24h, overdue_tasks, active_projects, available_units, active_listings',
     )
     .maybeSingle()
+  if (error) throw new Error(error.message)
 
   const workspaceItems = [
     {

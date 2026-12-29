@@ -50,7 +50,12 @@ export default async function LeadDetailPage({
     .eq('id', id)
     .maybeSingle()
 
-  if (leadError || !lead) {
+  // 22P02: the address holds something that is not an id
+  if (leadError && leadError.code !== '22P02') {
+    throw new Error(leadError.message)
+  }
+
+  if (!lead) {
     notFound()
   }
 
@@ -201,10 +206,11 @@ export default async function LeadDetailPage({
     backend.from('visit_list').select('*').eq('lead_id', id).order('starts_at', { ascending: false }).limit(50),
   ])
 
-  if (
-    personResult.error ||
-    !personResult.data
-  ) {
+  if (personResult.error) {
+    throw new Error(personResult.error.message)
+  }
+
+  if (!personResult.data) {
     notFound()
   }
 
@@ -268,8 +274,9 @@ export default async function LeadDetailPage({
     )
   }
 
-  if (dealResult.error || homesResult.error || visitsResult.error) {
-    throw new Error((dealResult.error ?? homesResult.error ?? visitsResult.error)?.message)
+  const otherError = dealResult.error ?? homesResult.error ?? projectsResult.error ?? visitsResult.error ?? emailResult.error
+  if (otherError) {
+    throw new Error(otherError.message)
   }
 
   const person = personResult.data
@@ -282,10 +289,11 @@ export default async function LeadDetailPage({
   // The home of a closed sale is no longer among the available ones
   let homes = homesResult.data ?? []
   if (deal?.unit_id && !homes.some((home: { id: string }) => home.id === deal.unit_id)) {
-    const { data } = await backend
+    const { data, error } = await backend
       .from('units')
       .select('id, unit_number, bedrooms, asking_price, status, project_id')
       .eq('id', deal.unit_id)
+    if (error) throw new Error(error.message)
     homes = [...(data ?? []), ...homes]
   }
 
