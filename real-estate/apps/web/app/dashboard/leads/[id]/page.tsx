@@ -6,6 +6,7 @@ import { formatRupees } from '@/lib/utils'
 import LeadCallHistory from '@/components/leads/lead-call-history'
 import LeadEditor from '@/components/leads/lead-editor'
 import { LeadSale } from '@/components/leads/lead-sale'
+import { SiteVisits } from '@/components/visits/site-visits'
 import { LogCall } from '@/components/leads/log-call'
 import LeadHeader from '@/components/leads/lead-header'
 import LeadMetrics from '@/components/leads/lead-metrics'
@@ -69,6 +70,7 @@ export default async function LeadDetailPage({
     dealResult,
     homesResult,
     projectsResult,
+    visitsResult,
   ] = await Promise.all([
     backend
       .from('people')
@@ -195,6 +197,8 @@ export default async function LeadDetailPage({
       .limit(500),
 
     backend.from('projects').select('id, name').limit(1000),
+
+    backend.from('visit_list').select('*').eq('lead_id', id).order('starts_at', { ascending: false }).limit(50),
   ])
 
   if (
@@ -264,8 +268,8 @@ export default async function LeadDetailPage({
     )
   }
 
-  if (dealResult.error || homesResult.error) {
-    throw new Error((dealResult.error ?? homesResult.error)?.message)
+  if (dealResult.error || homesResult.error || visitsResult.error) {
+    throw new Error((dealResult.error ?? homesResult.error ?? visitsResult.error)?.message)
   }
 
   const person = personResult.data
@@ -284,6 +288,19 @@ export default async function LeadDetailPage({
       .eq('id', deal.unit_id)
     homes = [...(data ?? []), ...homes]
   }
+
+  const homeOptions = homes.map((home: any) => ({
+    id: home.id as string,
+    label: [
+      projectNames.get(home.project_id),
+      home.unit_number,
+      home.bedrooms ? `${home.bedrooms} BHK` : null,
+      home.asking_price ? formatRupees(home.asking_price) : null,
+      home.status === 'available' ? null : home.status,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  }))
 
   const primaryPhone =
     phoneResult.data ?? null
@@ -363,19 +380,10 @@ export default async function LeadDetailPage({
             stageId={lead.status_id}
             deal={deal}
             stages={stages}
-            homes={homes.map((home: any) => ({
-              id: home.id,
-              label: [
-                projectNames.get(home.project_id),
-                home.unit_number,
-                home.bedrooms ? `${home.bedrooms} BHK` : null,
-                home.asking_price ? formatRupees(home.asking_price) : null,
-                home.status === 'available' ? null : home.status,
-              ]
-                .filter(Boolean)
-                .join(' · '),
-            }))}
+            homes={homeOptions}
           />
+
+          <SiteVisits leadId={id} visits={visitsResult.data ?? []} homes={homeOptions} closed={Boolean(lead.closed_at)} />
 
           <LeadEditor
             lead={lead}

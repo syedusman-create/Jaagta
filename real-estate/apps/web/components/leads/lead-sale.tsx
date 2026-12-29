@@ -27,6 +27,12 @@ export function LeadSale({
 }) {
   const [state, action, pending] = useActionState(saveSale, { ok: true, message: '' })
   const [stage, setStage] = useState(stageId ?? '')
+  // Booking a site visit can move the stage while this card is open
+  const [saved, setSaved] = useState(stageId)
+  if (saved !== stageId) {
+    setSaved(stageId)
+    setStage(stageId ?? '')
+  }
   const type = stages.find((item) => item.id === stage)?.stage_type
 
   return (

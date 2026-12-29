@@ -3,6 +3,7 @@
 import {
   BarChart3,
   Building2,
+  CalendarDays,
   CheckSquare,
   Globe,
   Handshake,
@@ -33,6 +34,7 @@ const ICONS: Record<
   enquiries: Inbox,
   leads: UsersRound,
   deals: Handshake,
+  visits: CalendarDays,
   tasks: CheckSquare,
   inventory: Building2,
   website: Globe,

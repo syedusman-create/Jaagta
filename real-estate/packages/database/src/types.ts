@@ -1364,6 +1364,69 @@ export type Database = {
         }
         Relationships: []
       }
+      site_visit_homes: {
+        Row: {
+          tenant_id: string
+          unit_id: string
+          visit_id: string
+        }
+        Insert: {
+          tenant_id?: string
+          unit_id: string
+          visit_id: string
+        }
+        Update: {
+          tenant_id?: string
+          unit_id?: string
+          visit_id?: string
+        }
+        Relationships: []
+      }
+      site_visits: {
+        Row: {
+          agent_id: string | null
+          created_at: string
+          feedback: string | null
+          id: string
+          lead_id: string
+          meeting_point: string | null
+          minutes: number
+          notes: string | null
+          starts_at: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          agent_id?: string | null
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          lead_id: string
+          meeting_point?: string | null
+          minutes?: number
+          notes?: string | null
+          starts_at: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string | null
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          lead_id?: string
+          meeting_point?: string | null
+          minutes?: number
+          notes?: string | null
+          starts_at?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           assigned_to: string | null
@@ -1383,6 +1446,7 @@ export type Database = {
           tenant_id: string
           title: string
           updated_at: string
+          visit_id: string | null
           workspace_id: string | null
         }
         Insert: {
@@ -1403,6 +1467,7 @@ export type Database = {
           tenant_id?: string
           title: string
           updated_at?: string
+          visit_id?: string | null
           workspace_id?: string | null
         }
         Update: {
@@ -1423,6 +1488,7 @@ export type Database = {
           tenant_id?: string
           title?: string
           updated_at?: string
+          visit_id?: string | null
           workspace_id?: string | null
         }
         Relationships: []
@@ -1798,6 +1864,28 @@ export type Database = {
         }
         Relationships: []
       }
+      visit_list: {
+        Row: {
+          agent_id: string | null
+          agent_name: string | null
+          agent_phone: string | null
+          buyer_name: string | null
+          feedback: string | null
+          homes: string | null
+          homes_for_buyer: string | null
+          id: string | null
+          lead_id: string | null
+          meeting_point: string | null
+          minutes: number | null
+          notes: string | null
+          phone: string | null
+          starts_at: string | null
+          status: string | null
+          tenant_id: string | null
+          unit_ids: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       accept_invite: {
@@ -1836,6 +1924,10 @@ export type Database = {
         Args: { p_lead_id: string; p_deal_name?: string | null }
         Returns: string
       }
+      finish_visit: {
+        Args: { p_visit_id: string; p_status: string; p_feedback?: string | null }
+        Returns: undefined
+      }
       get_property_recommendations: {
         Args: { p_lead_id: string; p_limit?: number | null }
         Returns: { recommendation_run_id: string | null; rank: number | null; total_score: number | null; project_id: string | null; project_name: string | null; developer_name: string | null; location_name: string | null; unit_id: string | null; unit_number: string | null; listing_id: string | null; price: number | null; bedrooms: number | null; bathrooms: number | null; area_sqft: number | null; facing: string | null; floor_number: number | null; reasons: Json | null }[]
@@ -1858,6 +1950,10 @@ export type Database = {
       }
       run_property_recommendations: {
         Args: { p_lead_id: string; p_limit?: number | null }
+        Returns: string
+      }
+      save_visit: {
+        Args: { p_lead_id: string; p_starts_at: string; p_minutes?: number | null; p_unit_ids?: string | null; p_meeting_point?: string | null; p_notes?: string | null; p_visit_id?: string | null }
         Returns: string
       }
       send_enquiry: {
