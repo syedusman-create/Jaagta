@@ -104,6 +104,9 @@ export function LoginForm() {
             >
               Password
             </label>
+            <Link href="/login/forgot" className="text-sm font-semibold text-brand-gold-dark hover:text-brand-navy">
+              Forgot password?
+            </Link>
           </div>
 
           <div className="relative">

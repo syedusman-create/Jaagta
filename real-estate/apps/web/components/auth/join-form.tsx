@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
-import { Input } from '@/components/ui/input'
+import { Field, FormError, SubmitButton } from '@/components/auth/fields'
 import { authErrorMessage, createClient } from '@/lib/backend/client'
 
 type JoinFormProps = {
@@ -14,9 +14,6 @@ type JoinFormProps = {
   /** Joining someone's team */
   invite?: { code: string; agencyName: string; fullName: string; email: string }
 }
-
-const inputClass =
-  'h-11 border-brand-navy/15 bg-white text-brand-navy placeholder:text-brand-navy/35 focus-visible:border-brand-gold focus-visible:ring-brand-gold/20'
 
 export function JoinForm({ signedIn: initiallySignedIn, start, invite }: JoinFormProps) {
   const [signedIn, setSignedIn] = useState(initiallySignedIn)
@@ -97,19 +94,8 @@ export function JoinForm({ signedIn: initiallySignedIn, start, invite }: JoinFor
           </>
         )}
 
-        {error && (
-          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700">
-            {error}
-          </div>
-        )}
-
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex h-11 w-full items-center justify-center rounded-md bg-action px-5 text-sm font-semibold text-brand-ivory shadow-sm transition-all hover:bg-action-hover hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {pending ? 'One moment…' : invite ? 'Join the team' : 'Create agency'}
-        </button>
+        <FormError>{error}</FormError>
+        <SubmitButton pending={pending}>{invite ? 'Join the team' : 'Create agency'}</SubmitButton>
       </form>
 
       {!signedIn && (
@@ -120,18 +106,6 @@ export function JoinForm({ signedIn: initiallySignedIn, start, invite }: JoinFor
           </Link>
         </p>
       )}
-    </div>
-  )
-}
-
-function Field({ label, hint, ...input }: { label: string; hint?: string } & React.ComponentProps<'input'>) {
-  return (
-    <div className="space-y-2">
-      <label htmlFor={input.name} className="text-sm font-semibold text-brand-navy">
-        {label}
-      </label>
-      <Input id={input.name} required className={inputClass} {...input} />
-      {hint && <p className="text-xs text-brand-navy/50">{hint}</p>}
     </div>
   )
 }

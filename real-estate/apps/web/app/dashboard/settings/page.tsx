@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 
 import { saveAgency, saveProfile } from '@/app/dashboard/settings/actions'
 import { AlertsSwitch } from '@/components/alerts/alerts-switch'
+import { PasswordForm } from '@/components/password-form'
 import { SettingsForm } from '@/components/settings-form'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -42,6 +43,15 @@ export default async function SettingsPage() {
               <Input name="phone" type="tel" maxLength={20} defaultValue={profile.phone ?? ''} />
             </label>
           </SettingsForm>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Password</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <PasswordForm />
         </CardContent>
       </Card>
 
