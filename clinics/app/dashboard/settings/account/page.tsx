@@ -1,3 +1,5 @@
+import { AlertsSwitch } from '@/components/alerts/alerts-switch'
+import { alertPublicKey } from '@/lib/alerts/send'
 import { PasswordForm } from '@/components/password-form'
 import { SignOut } from '@/components/sign-out'
 import { ProfessionalForm } from '@/components/professional-form'
@@ -9,6 +11,7 @@ export default async function AccountPage() {
   const { me, mine, isOwner } = await session()
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
+      {alertPublicKey ? <div className="lg:col-span-2"><AlertsSwitch publicKey={alertPublicKey} /></div> : null}
       <Section title={me.full_name} about={ROLE[me.role]}>
         <div className="space-y-4 p-4 sm:p-5">
           <p className="text-sm break-all text-muted-foreground">You sign in with {me.email}.</p>

@@ -5,12 +5,15 @@ import { buttonVariants } from '@/components/ui/button'
 import { Empty, PageTitle, Section } from '@/components/ui/fields'
 import { SeenButton } from '@/components/visits/seen-button'
 import { VisitRow } from '@/components/visits/visit-row'
+import { AlertsSwitch } from '@/components/alerts/alerts-switch'
+import { RemindList } from '@/components/visits/remind-list'
+import { alertPublicKey } from '@/lib/alerts/send'
 import { rows, session } from '@/lib/session'
 import { addDays, clock, isDay, longDay, noon, shortDay, startOf, today } from '@/lib/time'
 import { VISIT, count, rupees, type Patient, type Plan, type Visit } from '@/lib/types'
 
 const KIND: Record<string, string> = {
-  booked: 'booked a first visit', accepted: 'accepted the plan', changes: 'asked to change the plan', moved: 'moved a visit', cancelled: 'cancelled a visit', late: 'cancelled late',
+  booked: 'booked a first visit', accepted: 'accepted the plan', changes: 'asked to change the plan', moved: 'moved a visit', cancelled: 'cancelled a visit', late: 'cancelled late', health: 'filled in the health form',
 }
 
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
@@ -19,23 +22,25 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const isToday = day === today()
   const { backend, practice, professionals, mine, isOwner } = await session()
 
-  const [dayResult, updatesResult, waitingResult, unpaidResult, servicesResult, hoursResult] = await Promise.all([
+  const [dayResult, updatesResult, waitingResult, unpaidResult, servicesResult, hoursResult, tomorrowResult] = await Promise.all([
     backend.from('visits').select(VISIT).gte('starts_at', startOf(day)).lt('starts_at', startOf(addDays(day, 1))).neq('status', 'cancelled').order('starts_at'),
     backend.from('updates').select('id, patient_id, kind, detail, created_at').is('seen_at', null).order('created_at', { ascending: false }).limit(20),
     backend.from('visits').select(VISIT).eq('status', 'unplaced').order('created_at').limit(50),
     backend.from('visits').select(VISIT).in('status', ['done', 'missed', 'late']).is('paid_at', null).gt('fee', 0).order('starts_at', { ascending: false }).limit(200),
     backend.from('services').select('id').eq('is_active', true).eq('is_first_visit', true).limit(1),
     backend.from('hours').select('id').limit(1),
+    backend.from('visits').select(VISIT).gte('starts_at', startOf(addDays(today(), 1))).lt('starts_at', startOf(addDays(today(), 2))).eq('status', 'booked').order('starts_at'),
   ])
   const visits = rows<Visit>(dayResult)
   const updates = rows<{ id: string; patient_id: string; kind: string; detail: string; created_at: string }>(updatesResult)
   const waiting = rows<Visit>(waitingResult)
   const unpaid = rows<Visit>(unpaidResult)
+  const tomorrow = isToday ? rows<Visit>(tomorrowResult) : []
 
-  const patientIds = [...new Set([...visits, ...updates, ...waiting, ...unpaid].map((one) => one.patient_id))]
+  const patientIds = [...new Set([...visits, ...updates, ...waiting, ...unpaid, ...tomorrow].map((one) => one.patient_id))]
   const planIds = [...new Set(visits.flatMap((visit) => visit.plan_id ?? []))]
   const [patients, plans] = await Promise.all([
-    patientIds.length ? backend.from('patients').select('id, name, area').in('id', patientIds).then(rows<Patient>) : [],
+    patientIds.length ? backend.from('patients').select('id, name, area, phone, link').in('id', patientIds).then(rows<Patient>) : [],
     planIds.length ? backend.from('plans').select('id, visits').in('id', planIds).then(rows<Plan>) : [],
   ])
   const patient = new Map(patients.map((one) => [one.id, one]))
@@ -86,7 +91,10 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </Section>
       ) : null}
 
+      {isToday && alertPublicKey ? <AlertsSwitch publicKey={alertPublicKey} onlyWhenOff /> : null}
+
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+       <div className="space-y-6">
         <Section title={isToday ? 'Visits today' : 'Visits'} aside={<Link href="/dashboard/patients" className="text-sm font-semibold text-brand-gold-dark hover:underline">Book a visit</Link>}>
           {visits.length ? (
             <ul className="divide-y">
@@ -105,6 +113,19 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
             <Empty>No visits {isToday ? 'today' : 'on this day'}. To book one, open the patient and choose a time.</Empty>
           )}
         </Section>
+        {tomorrow.length ? (
+          <Section title="Remind tomorrow’s patients" about="Opens WhatsApp with the message ready. You press send.">
+            <RemindList reminders={tomorrow.flatMap((visit) => {
+              const one = patient.get(visit.patient_id)
+              return one ? [{
+                id: visit.id, name: one.name, phone: one.phone, link: `/visits/${one.link}`, reminded: Boolean(visit.reminded_at),
+                time: `${clock(visit.starts_at!)}, ${visit.place === 'home' ? 'at home' : 'at the clinic'}`,
+                message: `Hello ${one.name.split(' ')[0]}, a reminder of your visit with ${who.get(visit.professional_id) ?? practice.name} tomorrow, ${shortDay(visit.starts_at!)}, at ${clock(visit.starts_at!).replace(/\u00a0/g, ' ')}${visit.place === 'home' ? ' at your home' : practice.clinic_address ? `, ${practice.clinic_address.replace(/\s*\n\s*/g, ', ')}` : ''}. To see or change it:`,
+              }] : []
+            })} />
+          </Section>
+        ) : null}
+       </div>
 
         {isToday ? (
           <div className="space-y-6">

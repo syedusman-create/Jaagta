@@ -194,6 +194,96 @@ set role anon; select pg_temp.login(null);
 select pg_temp.ok('the other record''s link is gone', public.patient_page(pg_temp.txt('link impostor')) is null);
 select pg_temp.ok('the old link is gone', public.patient_page(pg_temp.txt('link meera')) is null);
 
+-- The full website
+set role authenticated; select pg_temp.login('asha');
+insert into public.topics (practice_id, slug, name, about, is_shown) values (public.my_practice(), 'knee-pain', 'Knee pain', 'About knees', true), (public.my_practice(), 'draft', 'Draft', 'Not checked yet', false);
+insert into public.questions (practice_id, question, answer) values (public.my_practice(), 'Is there parking?', 'Yes, two spaces.');
+insert into ids values ('picture', public.add_picture(null, 'The room', 800, 600, 'image/webp', 'QUJD')::text), ('portrait', public.add_picture(pg_temp.id('asha pro'), '', 400, 400, 'image/webp', 'QUJD')::text);
+select pg_temp.ok('a new portrait takes the place of the old one', public.add_picture(pg_temp.id('asha pro'), '', 400, 400, 'image/webp', 'REVG') is not null and (select count(*) = 1 from public.pictures where professional_id = pg_temp.id('asha pro')));
+select pg_temp.refused('the team reading picture data in lists', 'select data from public.pictures');
+select pg_temp.ok('the page shows checked topics only', (select jsonb_array_length(x->'topics') = 1 and jsonb_array_length(x->'questions') = 1 and jsonb_array_length(x->'pictures') = 1 from public.practice_page((select slug from public.practices)) x));
+insert into ids values ('asha practice', public.my_practice()::text);
+select pg_temp.login('chetan');
+select pg_temp.refused('a professional changing the website', 'update public.topics set name = ''x''');
+select pg_temp.refused('a professional adding a picture', 'select public.add_picture(null, '''', 1, 1, ''image/webp'', ''QUJD'')');
+select pg_temp.login('bala');
+select pg_temp.refused('another practice sees topics', 'select 1 from public.topics');
+select pg_temp.refused('another practice removes a picture', 'delete from public.pictures');
+select pg_temp.refused('another practice adds to this one', format('insert into public.topics (practice_id, slug, name) values (%L, ''x'', ''x'')', pg_temp.id('asha practice')));
+set role anon; select pg_temp.login(null);
+select pg_temp.ok('visitors see a picture of an online page', public.picture(pg_temp.id('picture'))->>'data' = 'QUJD');
+select pg_temp.refused('visitors read the tables', 'select 1 from public.topics');
+set role authenticated; select pg_temp.login('asha');
+select public.publish_practice(false);
+set role anon; select pg_temp.login(null);
+select pg_temp.ok('and none once it is offline', public.picture(pg_temp.id('picture')) is null);
+set role authenticated; select pg_temp.login('asha');
+select pg_temp.ok('but the team still does', public.picture(pg_temp.id('picture')) is not null);
+select public.publish_practice(true);
+
+-- Moving the rest of a plan
+insert into ids values ('plan 3', public.send_plan(pg_temp.id('ravi'), pg_temp.id('asha pro'), 'Back', '', 'clinic', 45, 600, 4, '1', 1, 600, pg_temp.day(28), 'each', true)::text);
+insert into ids values ('plan 4', public.send_plan(pg_temp.id('meera'), pg_temp.id('asha pro'), 'Neck', '', 'clinic', 45, 600, 1, '3', 1, 660, pg_temp.day(37), 'each', true)::text);
+select pg_temp.ok('one time is taken, so one visit waits', public.move_plan(pg_temp.id('plan 3'), '3', 1, 660, pg_temp.day(30)) = 1);
+select pg_temp.ok('the others moved', (select array_agg(starts_at order by number) filter (where starts_at is not null) = array[pg_temp.monday(30,660), pg_temp.monday(44,660), pg_temp.monday(51,660)] from public.visits where plan_id = pg_temp.id('plan 3')));
+select pg_temp.ok('a plan can move by half an hour, onto its own old times', public.move_plan(pg_temp.id('plan 3'), '3', 1, 690, pg_temp.day(44)) = 0);
+select pg_temp.login('chetan');
+select pg_temp.refused('a colleague moves the plan', format('select public.move_plan(%L, ''3'', 1, 600, %L)', pg_temp.id('plan 3'), pg_temp.day(44)));
+
+-- Reminders and receipts
+select pg_temp.login('asha');
+insert into ids select 'v1', id::text from public.visits where plan_id = pg_temp.id('plan 3') and number = 1;
+insert into ids select 'v2', id::text from public.visits where plan_id = pg_temp.id('plan 3') and number = 2;
+select public.mark_reminded(pg_temp.id('v1'));
+select pg_temp.ok('a reminder is remembered', (select reminded_at is not null from public.visits where id = pg_temp.id('v1')));
+select public.move_visit(pg_temp.id('v1'), pg_temp.monday(45, 700));
+select pg_temp.ok('and forgotten when the visit moves', (select reminded_at is null from public.visits where id = pg_temp.id('v1')));
+select public.set_paid(pg_temp.id('v1'), 'upi'), public.set_paid(pg_temp.id('v2'), 'cash');
+select pg_temp.ok('receipts are numbered in order', (select b.receipt = a.receipt + 1 from public.visits a, public.visits b where a.id = pg_temp.id('v1') and b.id = pg_temp.id('v2')));
+insert into ids select 'receipt', receipt::text from public.visits where id = pg_temp.id('v1');
+select public.set_paid(pg_temp.id('v1'), null); select public.set_paid(pg_temp.id('v1'), 'cash');
+select pg_temp.ok('a corrected payment keeps its number', (select receipt::text = pg_temp.txt('receipt') from public.visits where id = pg_temp.id('v1')));
+
+-- Health background and exercises
+insert into ids select 'ravi link', link from public.patients where id = pg_temp.id('ravi');
+insert into public.exercises (practice_id, patient_id, name, often) values (public.my_practice(), pg_temp.id('ravi'), 'Heel slides', 'Twice a day');
+insert into ids select 'exercise', id::text from public.exercises where name = 'Heel slides';
+set role anon; select pg_temp.login(null);
+select public.patient_save_health(pg_temp.txt('ravi link'), 'Diabetes', 'Metformin', 'Penicillin', '', 'Brother');
+select pg_temp.refused('sending health details twice', format('select public.patient_save_health(%L, ''x'', '''', '''', '''', '''')', pg_temp.txt('ravi link')));
+select pg_temp.ok('the link does not open the answers', public.patient_page(pg_temp.txt('ravi link'))::text !~ 'Diabetes|Penicillin' and (public.patient_page(pg_temp.txt('ravi link'))->>'has_health')::boolean);
+select public.patient_did_exercise(pg_temp.txt('ravi link'), pg_temp.id('exercise'), true);
+select pg_temp.ok('today is ticked', jsonb_array_length(public.patient_page(pg_temp.txt('ravi link'))->'exercises'->0->'days') = 1);
+select pg_temp.refused('someone else''s exercise', format('select public.patient_did_exercise((select v from ids where k = ''link impostor''), %L, true)', pg_temp.id('exercise')));
+set role authenticated; select pg_temp.login('asha');
+select pg_temp.ok('the professional reads the answers', (select conditions = 'Diabetes' and from_patient from public.health where patient_id = pg_temp.id('ravi')));
+select pg_temp.refused('changing health details directly', 'update public.health set conditions = ''x''');
+select pg_temp.login('divya');
+select pg_temp.refused('reception reads health details', 'select 1 from public.health');
+select pg_temp.refused('reception changes them', format('select public.save_health(%L, '''', '''', '''', '''', '''')', pg_temp.id('ravi')));
+select pg_temp.refused('reception sees exercises', 'select 1 from public.exercises');
+select pg_temp.login('chetan');
+select pg_temp.refused('a colleague reads health details', 'select 1 from public.health');
+select pg_temp.login('bala');
+select pg_temp.refused('another practice reads health details', 'select 1 from public.health');
+select pg_temp.refused('another practice sees exercises', 'select 1 from public.exercises');
+
+-- Alerts
+select pg_temp.login('asha');
+select public.save_alert_device('https://fcm.googleapis.com/fcm/send/a', repeat('a', 87), repeat('b', 22));
+select pg_temp.login('chetan');
+select public.save_alert_device('https://fcm.googleapis.com/fcm/send/c', repeat('a', 87), repeat('b', 22));
+select pg_temp.refused('seeing a colleague''s devices', 'select 1 from public.alert_devices where member_id <> ''chetan''');
+select pg_temp.refused('sending alerts to any address', 'select public.save_alert_device(''https://example.com/x'', repeat(''a'', 87), repeat(''b'', 22))');
+select pg_temp.refused('setting the key without admin access', 'select public.set_alert_key(repeat(''a'', 64))');
+reset role; select public.set_alert_key(encode(sha256('secret'), 'hex'));
+insert into ids select 'v3', id::text from public.visits where plan_id = pg_temp.id('plan 3') and number = 3;
+set role anon; select pg_temp.login(null);
+select public.patient_cancel_visit(pg_temp.txt('ravi link'), pg_temp.id('v3'));
+select pg_temp.refused('taking alerts without the key', 'select 1 from public.take_alerts(''wrong'')');
+select pg_temp.ok('the owner is alerted, a colleague is not', (select array_agg(endpoint) = array['https://fcm.googleapis.com/fcm/send/a'] and min(patient) = 'Ravi' and min(kind) = 'cancelled' from public.take_alerts('secret')));
+select pg_temp.refused('taking an alert twice', 'select 1 from public.take_alerts(''secret'')');
+
 -- Someone who left sees nothing
 set role authenticated; select pg_temp.login('asha');
 update public.members set is_active = false where id = 'divya';

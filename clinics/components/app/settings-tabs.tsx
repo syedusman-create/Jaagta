@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 
 const TABS = [
   { href: '/dashboard/settings', label: 'Your page', owner: true },
+  { href: '/dashboard/settings/website', label: 'Website', owner: true },
   { href: '/dashboard/settings/services', label: 'Services', owner: true },
   { href: '/dashboard/settings/hours', label: 'Hours' },
   { href: '/dashboard/settings/team', label: 'Team', owner: true },

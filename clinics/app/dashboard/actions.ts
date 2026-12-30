@@ -115,3 +115,40 @@ export async function sendPlan(plan: PlanInput, agreed: boolean, replaces: strin
   if (result.ok) redirect(`/dashboard/patients/${plan.patient}`)
   return result
 }
+
+export const markReminded = async (id: string) => { await run('mark_reminded', { p_visit: id }) }
+
+export async function movePlan(id: string, _: Result, form: FormData): Promise<Result> {
+  const days = form.getAll('weekday').map(String)
+  const starts = toMinutes(text(form, 'time'))
+  const first = text(form, 'first')
+  if (!days.length) return { ok: false, message: 'Choose at least one day of the week.' }
+  if (!isDay(first) || Number.isNaN(starts)) return NO_TIME
+  const { data, error } = await (await createClient()).rpc('move_plan', { p_plan: id, p_weekdays: days.join(','), p_every: Number(text(form, 'every')) || 1, p_starts: starts, p_first: first })
+  if (error) return { ok: false, message: explain(error) }
+  revalidatePath('/dashboard', 'layout')
+  const waiting = Number(data)
+  return { ok: true, message: `Moved. ${waiting ? `${waiting === 1 ? 'One visit needs' : `${waiting} visits need`} another time, because the new one is taken. The patient can choose it on their page. ` : ''}Tell the patient, because no message is sent.` }
+}
+
+export const saveHealth = async (id: string, _: Result, form: FormData) =>
+  run('save_health', { p_patient: id, p_conditions: text(form, 'conditions'), p_medicines: text(form, 'medicines'), p_allergies: text(form, 'allergies'), p_other: text(form, 'other'), p_contact: text(form, 'contact') })
+
+export async function saveExercise(patient: string, id: string | null, _: Result, form: FormData): Promise<Result> {
+  const video = text(form, 'video')
+  if (video && !/^https:\/\/\S+$/.test(video)) return { ok: false, message: 'The video link has to start with https://' }
+  const fields = { name: text(form, 'name'), how: text(form, 'how'), often: text(form, 'often'), video: video || null }
+  if (!fields.name) return { ok: false, message: 'Give the exercise a name.' }
+  const backend = await createClient()
+  const { data, error } = id
+    ? await backend.from('exercises').update(fields).eq('id', id).select('id')
+    : await backend.from('exercises').insert({ ...fields, patient_id: patient, practice_id: (await backend.rpc('my_practice')).data }).select('id')
+  if (error || !data?.length) return { ok: false, message: error ? explain(error) : 'Nothing was changed.' }
+  revalidatePath('/dashboard', 'layout')
+  return { ok: true, message: id ? 'Saved.' : 'Added. The patient sees it on their page.' }
+}
+export async function stopExercise(id: string) {
+  const { error } = await (await createClient()).from('exercises').update({ is_active: false }).eq('id', id).select('id')
+  if (error) throw new Error(error.message)
+  revalidatePath('/dashboard', 'layout')
+}

@@ -1,9 +1,13 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Nav } from '@/components/app/nav'
 import { JaagtaLogo } from '@/components/brand/logo'
 import { session } from '@/lib/session'
 import { ROLE } from '@/lib/types'
+
+// Added to a home screen, it opens the dashboard. Patients' pages don't offer that.
+export const metadata: Metadata = { manifest: '/app.webmanifest', appleWebApp: { capable: true, title: 'Jaagta' }, icons: { apple: '/icon-192.png' } }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { backend, me, practice } = await session()

@@ -11,7 +11,8 @@ import type { PracticePage } from '@/lib/public'
 import { when } from '@/lib/time'
 import { count, PLACE, rupees, type Place } from '@/lib/types'
 
-export function Booking({ practice, today }: { practice: PracticePage; today: string }) {
+/** first: a professional, place or time chosen on another page */
+export function Booking({ practice, today, first = {} }: { practice: PracticePage; today: string; first?: { professional?: string; place?: string; time?: string } }) {
   const options = practice.services.filter((one) => one.is_first_visit).flatMap((service) =>
     (['clinic', 'home'] as const).flatMap((place) => {
       const fee = place === 'clinic' ? service.clinic_fee : service.home_fee
@@ -19,11 +20,11 @@ export function Booking({ practice, today }: { practice: PracticePage; today: st
     }),
   )
   const offers = (professional: string, place: Place) => practice.professionals.find((one) => one.id === professional)?.hours.some((one) => one.place === place)
-  const [professional, setProfessional] = useState(practice.professionals[0]?.id ?? '')
+  const [professional, setProfessional] = useState((practice.professionals.find((one) => one.id === first.professional) ?? practice.professionals[0])?.id ?? '')
   const possible = options.filter((one) => offers(professional, one.place))
-  const [key, setKey] = useState('')
+  const [key, setKey] = useState(options.find((one) => one.place === first.place && offers(professional, one.place))?.key ?? '')
   const option = possible.find((one) => one.key === key) ?? possible[0]
-  const [time, setTime] = useState<string | null>(null)
+  const [time, setTime] = useState<string | null>(first.time ?? null)
   const details = useRef<HTMLDivElement>(null)
 
   const service = option?.service.id

@@ -31,7 +31,7 @@ export async function savePractice(id: string, _: Result, form: FormData): Promi
   if (upi && !/^[\w.-]{2,64}@[A-Za-z0-9.-]{2,64}$/.test(upi)) return no('That does not look like a UPI ID, such as name@bank.')
   const backend = await createClient()
   const result = await backend.from('practices').update({
-    slug, name: text(form, 'name'), about: text(form, 'about') || null, phone: phone.replace(/[\s-]/g, '') || null, clinic_address: text(form, 'clinic_address') || null,
+    slug, name: text(form, 'name'), tagline: text(form, 'tagline') || null, about: text(form, 'about') || null, arrival: text(form, 'arrival') || null, phone: phone.replace(/[\s-]/g, '') || null, clinic_address: text(form, 'clinic_address') || null,
     home_areas: list(lines(form, 'home_areas')), upi_id: upi || null,
     travel_minutes: Number(text(form, 'travel_minutes')), notice_hours: Number(text(form, 'notice_hours')), late_hours: Number(text(form, 'late_hours')),
   }).eq('id', id).select('id')
@@ -50,6 +50,7 @@ export async function saveProfessional(id: string | null, _: Result, form: FormD
   const fields = {
     name: text(form, 'name'), title: text(form, 'title'), qualifications: text(form, 'qualifications'), registration: text(form, 'registration'),
     practising_since: since ? Number(since) : null, languages: text(form, 'languages'), treats: list(lines(form, 'treats')),
+    story: text(form, 'story'), experience: text(form, 'experience').split('\n').map((one) => one.trim().slice(0, 160)).filter(Boolean).slice(0, 12),
   }
   if (!fields.name) return no('Enter a name.')
   const backend = await createClient()

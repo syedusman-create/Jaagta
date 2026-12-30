@@ -1,3 +1,4 @@
+import { CopyLink } from '@/components/copy-link'
 import { MessageCircle, Navigation, Phone } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -9,9 +10,8 @@ import { Input } from '@/components/ui/input'
 import { SaveForm } from '@/components/ui/save-form'
 import { rows, session } from '@/lib/session'
 import { clock, dayOf, fromMinutes, shortDay, today, when } from '@/lib/time'
-import { VISIT, count, map, PLACE, rupees, STATUS, whatsapp, type Note, type Patient, type Plan, type Visit } from '@/lib/types'
+import { PAID, VISIT, count, map, PLACE, rupees, STATUS, whatsapp, type Note, type Patient, type Plan, type Visit } from '@/lib/types'
 
-const PAID: Record<string, string> = { upi: 'UPI', cash: 'cash', card: 'card', other: 'another way' }
 const big = buttonVariants({ variant: 'outline', className: 'h-11 px-4' })
 
 export default async function VisitPage({ params }: { params: Promise<{ id: string }> }) {
@@ -143,6 +143,7 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
                 {visit.paid_at ? (
                   <div className="space-y-3">
                     <p className="text-sm">Paid on {shortDay(visit.paid_at)}{visit.paid_by ? ` by ${PAID[visit.paid_by]}` : ''}.</p>
+                    {visit.receipt ? <CopyLink path={`/visits/${patient.link}/receipt/${id}`} phone={patient.phone} message={`Hello ${patient.name.split(' ')[0]}, here is your receipt from ${practice.name}:`} /> : null}
                     <SaveForm action={setPaid.bind(null, id)} submit="Mark as not paid" variant="outline" />
                   </div>
                 ) : (

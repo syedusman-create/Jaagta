@@ -18,6 +18,12 @@ export function ProfessionalForm({ professional }: { professional?: Professional
       <Labelled label="What you treat" hint="One on each line. Facts only: the medical councils don’t allow claims such as “best”, patient reviews, or before and after pictures.">
         <textarea name="treats" rows={5} defaultValue={professional?.treats.join('\n')} placeholder={'Knee and back pain\nRecovery after surgery\nSports injuries'} />
       </Labelled>
+      <Labelled label="In your own words" hint="Why you do this work, and how you treat people. Patients read this before they choose.">
+        <textarea name="story" rows={5} maxLength={1500} defaultValue={professional?.story} />
+      </Labelled>
+      <Labelled label="Training and work" hint="One on each line: the years, a colon, then what and where.">
+        <textarea name="experience" rows={4} defaultValue={professional?.experience.join('\n')} placeholder={'2018 to 2022: Physiotherapist, City Hospital\n2016: BPT, Rajiv Gandhi University'} />
+      </Labelled>
     </SaveForm>
   )
 }

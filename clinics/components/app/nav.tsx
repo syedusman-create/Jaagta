@@ -1,6 +1,6 @@
 'use client'
 
-import { Building, CalendarDays, CalendarRange, Settings, UsersRound } from 'lucide-react'
+import { Building, CalendarDays, CalendarRange, IndianRupee, Settings, UsersRound } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -10,6 +10,7 @@ const MAIN = [
   { href: '/dashboard', label: 'Today', icon: CalendarDays },
   { href: '/dashboard/week', label: 'Week', icon: CalendarRange },
   { href: '/dashboard/patients', label: 'Patients', icon: UsersRound },
+  { href: '/dashboard/money', label: 'Money', icon: IndianRupee },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ]
 const PLATFORM = { href: '/dashboard/practices', label: 'Clinics', icon: Building }

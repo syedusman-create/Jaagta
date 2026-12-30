@@ -2,16 +2,19 @@ import { Phone } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { bookVisit, closePlan, joinPatients, newPatientLink, savePatient, setPlanPaid } from '@/app/dashboard/actions'
+import { movePlan, saveExercise, saveHealth, stopExercise, bookVisit, closePlan, joinPatients, newPatientLink, savePatient, setPlanPaid } from '@/app/dashboard/actions'
 import { CopyLink } from '@/components/copy-link'
+import { HealthFields } from '@/components/patient/health-fields'
+import { PainChart } from '@/components/patient/pain-chart'
+import { RemoveButton } from '@/components/remove-button'
 import { PatientFields } from '@/components/patient-fields'
 import { buttonVariants } from '@/components/ui/button'
 import { Empty, Labelled, PageTitle, Section } from '@/components/ui/fields'
 import { Input } from '@/components/ui/input'
 import { SaveForm } from '@/components/ui/save-form'
 import { rows, session } from '@/lib/session'
-import { shortDay, today, when } from '@/lib/time'
-import { VISIT, count, counts, PLACE, rupees, STATUS, type Note, type Patient, type Plan, type Service, type Visit } from '@/lib/types'
+import { addDays, fromMinutes, shortDay, today, WEEKDAYS, when } from '@/lib/time'
+import { VISIT, count, counts, PLACE, rupees, STATUS, type Exercise, type Health, type Note, type Patient, type Plan, type Service, type Visit } from '@/lib/types'
 
 const PLAN: Record<Plan['status'], string> = { sent: 'Waiting for the patient', changes: 'The patient asked for a change', accepted: 'Under way', closed: 'Ended', withdrawn: 'Replaced or taken back' }
 
@@ -34,6 +37,13 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
   const same = rows<Patient>(sameResult)
   const done = visits.filter((visit) => visit.status === 'done').map((visit) => visit.id)
   const notes = new Map((readsNotes && done.length ? await backend.from('visit_notes').select('*').in('visit_id', done).then(rows<Note>) : []).map((note) => [note.visit_id, note]))
+  const [healthResult, exercisesResult] = readsNotes ? await Promise.all([
+    backend.from('health').select('*').eq('patient_id', id),
+    backend.from('exercises').select('id, name, how, often, video, is_active').eq('patient_id', id).eq('is_active', true).order('created_at'),
+  ]) : []
+  const health = healthResult ? rows<Health>(healthResult)[0] : undefined
+  const exercises = exercisesResult ? rows<Exercise>(exercisesResult) : []
+  const ticked = Map.groupBy(exercises.length ? rows<{ exercise_id: string; day: string }>(await backend.from('exercise_days').select('exercise_id, day').in('exercise_id', exercises.map((one) => one.id)).gt('day', addDays(today(), -7))) : [], (one) => one.exercise_id)
   const now = new Date().toISOString()
   const coming = visits.filter((visit) => visit.status === 'unplaced' || (visit.status === 'booked' && visit.starts_at! >= now)).reverse()
   const past = visits.filter((visit) => !coming.includes(visit))
@@ -70,7 +80,8 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           {plans.map((plan) => {
             const own = visits.filter((visit) => visit.plan_id === plan.id)
             const finished = own.filter((visit) => visit.status === 'done').length
-            const scores = own.flatMap((visit) => notes.get(visit.id)?.score ?? []).reverse()
+            const points = own.flatMap((visit) => { const score = notes.get(visit.id)?.score; return score != null && visit.starts_at ? [{ at: visit.starts_at, score }] : [] }).reverse()
+            const left = own.filter((visit) => !visit.started_at && (visit.status === 'unplaced' || (visit.status === 'booked' && visit.starts_at! > now))).length
             const unpaid = own.filter((visit) => visit.status !== 'cancelled' && !visit.paid_at).reduce((sum, visit) => sum + visit.fee, 0)
             const may = readsNotes && arranges.some((one) => one.id === plan.professional_id)
             return (
@@ -89,12 +100,28 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
                       <div className="flex gap-1" aria-hidden="true">
                         {Array.from({ length: plan.visits }, (_, i) => <span key={i} className={`h-2 flex-1 rounded-full ${i < finished ? 'bg-brand-navy' : 'bg-border'}`} />)}
                       </div>
-                      <p className="mt-2">{finished} of {count(plan.visits, 'visit')} done{scores.length > 1 ? `. Pain went from ${scores[0]} to ${scores.at(-1)} of 10` : ''}.</p>
+                      <p className="mt-2">{finished} of {count(plan.visits, 'visit')} done.</p>
+                      {points.length > 1 ? <div className="mt-4"><PainChart points={points} /></div> : null}
                     </div>
                   ) : null}
                   {plan.status === 'sent' ? <p>Send them their page, so they can accept it. Nothing is in your diary until they do.</p> : null}
                   {plan.status === 'accepted' && plan.pay === 'advance' && unpaid > 0 ? (
                     <SaveForm action={setPlanPaid.bind(null, plan.id)} submit={`Mark ${rupees(unpaid)} as paid`}><input type="hidden" name="by" value="upi" /></SaveForm>
+                  ) : null}
+                  {plan.status === 'accepted' && left > 0 && arranges.some((one) => one.id === plan.professional_id) ? (
+                    <details>
+                      <summary className="cursor-pointer font-semibold">Move the {left === 1 ? 'last visit' : `${left} visits left`} to other days</summary>
+                      <div className="mt-3">
+                        <SaveForm action={movePlan.bind(null, plan.id)} submit="Move them" variant="outline">
+                          <fieldset><legend className="mb-1.5 font-semibold">Days</legend><div className="flex flex-wrap gap-x-5 gap-y-1">{WEEKDAYS.map((name, index) => <label key={name} className="flex items-center gap-2 leading-8"><input type="checkbox" name="weekday" value={index + 1} defaultChecked={plan.weekdays.includes(index + 1)} />{name.slice(0, 3)}</label>)}</div></fieldset>
+                          <div className="grid gap-3 sm:grid-cols-3">
+                            <Labelled label="Time"><Input name="time" type="time" step={300} required defaultValue={fromMinutes(plan.starts)} /></Labelled>
+                            <Labelled label="Repeat"><select name="every" defaultValue={plan.every_weeks}><option value={1}>Every week</option><option value={2}>Every 2 weeks</option><option value={3}>Every 3 weeks</option><option value={4}>Every 4 weeks</option></select></Labelled>
+                            <Labelled label="Starting from"><Input name="first" type="date" required min={today()} defaultValue={addDays(today(), 1)} /></Labelled>
+                          </div>
+                        </SaveForm>
+                      </div>
+                    </details>
                   ) : null}
                   {may && plan.status !== 'closed' ? (
                     <details>
@@ -115,6 +142,32 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               </Section>
             )
           })}
+
+          {readsNotes ? (
+            <Section title="Health background" about={health ? `${health.from_patient ? 'Filled in by the patient' : 'Last changed'} on ${shortDay(health.updated_at)}. Reception can’t read this.` : 'The patient can fill this in on their page. Reception can’t read it.'}>
+              {health ? <dl className="grid gap-x-8 gap-y-4 p-4 text-sm leading-6 sm:grid-cols-2 sm:p-5">{[['Illnesses and operations', health.conditions], ['Medicines', health.medicines], ['Allergies', health.allergies], ['Anything else', health.other], ['In an emergency', health.contact]].map(([label, value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className={`break-words whitespace-pre-line ${label === 'Allergies' && value ? 'font-semibold text-destructive' : 'font-medium'}`}>{value || 'Nothing entered'}</dd></div>)}</dl> : null}
+              <details className={health ? 'border-t' : ''}><summary className="cursor-pointer px-4 py-3.5 text-sm font-semibold sm:px-5">{health ? 'Change it' : 'Fill it in with the patient'}</summary><div className="border-t p-4 sm:p-5"><SaveForm action={saveHealth.bind(null, id)} submit="Save"><HealthFields health={health} /></SaveForm></div></details>
+            </Section>
+          ) : null}
+
+          {readsNotes ? (
+            <Section title="Exercises at home" about="The patient sees these on their page and ticks them off each day.">
+              {exercises.length ? (
+                <ul className="divide-y">
+                  {exercises.map((one) => (
+                    <li key={one.id} className="flex items-start gap-2 pr-2">
+                      <details className="min-w-0 flex-1">
+                        <summary className="cursor-pointer px-4 py-3 text-sm leading-6 sm:px-5"><span className="font-semibold">{one.name}</span><span className="block text-muted-foreground">{[one.often, `done on ${count(ticked.get(one.id)?.length ?? 0, 'day')} of the last 7`].filter(Boolean).join(', ')}</span></summary>
+                        <div className="px-4 pb-5 sm:px-5"><ExerciseForm patient={id} exercise={one} /></div>
+                      </details>
+                      <span className="pt-2"><RemoveButton action={stopExercise.bind(null, one.id)} label={`Stop ${one.name}`} /></span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <details className={exercises.length ? 'border-t' : ''}><summary className="cursor-pointer px-4 py-3.5 text-sm font-semibold sm:px-5">Add an exercise</summary><div className="border-t p-4 sm:p-5"><ExerciseForm patient={id} /></div></details>
+            </Section>
+          ) : null}
 
           <Section title="Coming up">
             {coming.length ? (
@@ -209,5 +262,18 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         </div>
       </div>
     </div>
+  )
+}
+
+function ExerciseForm({ patient, exercise }: { patient: string; exercise?: Exercise }) {
+  return (
+    <SaveForm action={saveExercise.bind(null, patient, exercise?.id ?? null)} submit={exercise ? 'Save' : 'Add'} variant="outline">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Labelled label="Name"><Input name="name" required maxLength={100} defaultValue={exercise?.name} placeholder="Heel slides" /></Labelled>
+        <Labelled label="How often"><Input name="often" maxLength={80} defaultValue={exercise?.often} placeholder="10 times, twice a day" /></Labelled>
+      </div>
+      <Labelled label="How to do it"><textarea name="how" rows={3} maxLength={800} defaultValue={exercise?.how} /></Labelled>
+      <Labelled label="Video link (optional)"><Input name="video" type="url" maxLength={300} defaultValue={exercise?.video ?? ''} placeholder="https://" /></Labelled>
+    </SaveForm>
   )
 }

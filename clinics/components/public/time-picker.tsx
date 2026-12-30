@@ -18,7 +18,7 @@ export function TimePicker({ load, from, chosen, onChoose, phone }: {
 }) {
   const [start, setStart] = useState(from)
   const [answer, setAnswer] = useState<{ start: string; load: unknown; times: string[] | null } | null>(null)
-  const [picked, setPicked] = useState<string | null>(null)
+  const [picked, setPicked] = useState<string | null>(chosen ? dayOf(chosen) : null)
 
   useEffect(() => {
     let current = true

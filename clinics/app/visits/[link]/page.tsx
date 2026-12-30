@@ -1,13 +1,16 @@
 import { notFound } from 'next/navigation'
 
+import { HealthFields } from '@/components/patient/health-fields'
+import { PainChart } from '@/components/patient/pain-chart'
+import { Exercises } from '@/components/public/exercises'
 import { MoveVisit } from '@/components/public/move-visit'
 import { buttonVariants } from '@/components/ui/button'
 import { Labelled } from '@/components/ui/fields'
 import { SaveForm } from '@/components/ui/save-form'
 import { createPublicClient } from '@/lib/backend/public'
 import type { PatientPage, PatientVisit } from '@/lib/public'
-import { acceptPlan, askChange, cancelMyVisit } from '@/lib/public-actions'
-import { clock, longDay, shortDay, today, when } from '@/lib/time'
+import { acceptPlan, askChange, cancelMyVisit, sendHealth } from '@/lib/public-actions'
+import { addDays, clock, longDay, noon, shortDay, today, when } from '@/lib/time'
 import { count, counts, map, PLACE, rupees, STATUS } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -20,7 +23,7 @@ export default async function VisitsPage({ params, searchParams }: { params: Pro
   const { data, error } = await createPublicClient().rpc('patient_page', { p_link: link })
   if (error) throw new Error(error.message)
   if (!data) notFound()
-  const { name, practice, visits, plans } = data as PatientPage
+  const { name, practice, visits, plans, exercises, has_health: hasHealth } = data as PatientPage
 
   const now = new Date()
   const late = new Date(now.getTime() + practice.late_hours * 3_600_000).toISOString()
@@ -107,13 +110,29 @@ export default async function VisitsPage({ params, searchParams }: { params: Pro
             <p className="text-sm font-semibold text-brand-gold-light">Next visit</p>
             <h2 className="mt-1 text-2xl sm:text-3xl">{longDay(next.starts_at!)}, {clock(next.starts_at!)}</h2>
             <p className="mt-2 leading-7 text-white/80">{next.title}{next.number ? `, visit ${next.number} of ${ofPlan(next)?.visits}` : ''}. {next.minutes} minutes with {next.professional}, {PLACE[next.place].toLowerCase()}.{next.fee ? ` ${rupees(next.fee)}${next.paid ? ', paid' : ''}.` : ''}</p>
-            {next.place === 'clinic' && practice.clinic_address ? <p className="mt-2 leading-7 text-white/80">{practice.clinic_address}. <a className="font-semibold text-white underline" href={map(practice.clinic_address)} target="_blank" rel="noreferrer">Directions</a></p> : null}
+            {next.place === 'clinic' && practice.clinic_address ? <p className="mt-2 leading-7 text-white/80">{practice.clinic_address}. <a className="font-semibold text-white underline" href={map(practice.clinic_address)} target="_blank" rel="noreferrer">Directions</a>{practice.arrival ? <span className="mt-1 block text-sm leading-6 whitespace-pre-line">{practice.arrival}</span> : null}</p> : null}
             {next.code ? <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1"><span className="rounded-lg bg-white/10 px-3 py-1.5 text-2xl font-semibold tracking-[0.2em] tabular-nums">{next.code}</span><span className="text-sm leading-6 text-white/80">Say this code when {next.professional.split(' ')[0]} arrives.</span></p> : null}
             <div className="[&_details>div]:rounded-xl [&_details>div]:bg-card [&_details>div]:p-4 [&_details>div]:text-foreground">{change(next)}</div>
           </section>
         ) : null}
 
         {!next && !open.length && !waiting.length ? <p className="leading-7">You have no visits coming up.{practice.slug ? <> <a href={`/${practice.slug}`} className="font-semibold underline">Book one with {practice.name}</a>.</> : null}</p> : null}
+
+        {!hasHealth && (coming.length || open.length) ? (
+          <section className="rounded-2xl border bg-card p-5 sm:p-7">
+            <h2 className="text-xl">Before your visit</h2>
+            <p className="mt-1 leading-7 text-muted-foreground">Tell {practice.name} about your health, so that the visit starts sooner. Only the people who treat you can read it.</p>
+            <details className="mt-3"><summary className="w-fit cursor-pointer font-semibold underline">Fill in the health form</summary><div className="mt-5"><SaveForm action={sendHealth.bind(null, link)} submit="Send"><HealthFields /></SaveForm></div></details>
+          </section>
+        ) : null}
+
+        {exercises.length ? (
+          <section>
+            <h2 className="text-xl">Your exercises at home</h2>
+            <Exercises link={link} exercises={exercises} days={Array.from({ length: 7 }, (_, index) => { const day = addDays(today(), index - 6); return { day, letter: shortDay(noon(day)).slice(0, 1) } })} />
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Stop and call {practice.name} if an exercise makes the pain clearly worse.</p>
+          </section>
+        ) : null}
 
         {owed > 0 ? (
           <section className="rounded-2xl border bg-card p-5 sm:p-7">
@@ -128,12 +147,13 @@ export default async function VisitsPage({ params, searchParams }: { params: Pro
         {underway.map((plan) => {
           const own = visits.filter((visit) => visit.plan_id === plan.id)
           const done = own.filter((visit) => visit.status === 'done')
-          const scores = done.flatMap((visit) => visit.score ?? [])
+          const points = done.flatMap((visit) => (visit.score != null && visit.starts_at ? [{ at: visit.starts_at, score: visit.score }] : []))
           return (
             <section key={plan.id}>
               <h2 className="text-xl break-words">{plan.title}</h2>
               <div className="mt-3 flex gap-1" aria-hidden="true">{Array.from({ length: plan.visits }, (_, i) => <span key={i} className={`h-2 flex-1 rounded-full ${i < done.length ? 'bg-brand-gold' : 'bg-border'}`} />)}</div>
-              <p className="mt-2 leading-7">{done.length} of {count(plan.visits, 'visit')} done{plan.status === 'closed' ? '. This plan has ended' : ''}{scores.length > 1 ? `. Your pain went from ${scores[0]} to ${scores.at(-1)} of 10` : ''}.</p>
+              <p className="mt-2 leading-7">{done.length} of {count(plan.visits, 'visit')} done{plan.status === 'closed' ? '. This plan has ended' : ''}.</p>
+              {points.length > 1 ? <div className="mt-4 rounded-2xl border bg-card p-4"><PainChart points={points} /></div> : null}
               {plan.closing_advice ? <p className="mt-2 rounded-lg bg-accent px-4 py-3 leading-7 break-words whitespace-pre-line">{plan.closing_advice}</p> : null}
             </section>
           )
@@ -158,6 +178,7 @@ export default async function VisitsPage({ params, searchParams }: { params: Pro
                 <li key={visit.id} className="px-5 py-4">
                   <p className="flex justify-between gap-3"><span className="font-semibold">{visit.starts_at ? shortDay(visit.starts_at) : visit.title}</span><span className="text-sm text-muted-foreground">{visit.status === 'booked' ? 'Waiting for the clinic’s notes' : visit.status === 'missed' ? 'Missed' : STATUS[visit.status]}{visit.paid ? ', paid' : ''}</span></p>
                   <p className="text-sm text-muted-foreground">{visit.title}</p>
+                  {visit.receipt ? <a href={`/visits/${link}/receipt/${visit.id}`} className="mt-1 inline-block text-sm font-semibold underline">Receipt</a> : null}
                   {visit.advice ? <p className="mt-1 text-sm leading-6 break-words whitespace-pre-line">{visit.advice}</p> : null}
                 </li>
               ))}
