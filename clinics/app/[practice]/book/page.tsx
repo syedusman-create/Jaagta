@@ -20,7 +20,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   const time = typeof asked.at === 'string' && !Number.isNaN(Date.parse(asked.at)) && Date.parse(asked.at) > Date.now() ? asked.at : undefined
 
   return (
-    <main className="mx-auto grid max-w-6xl items-start gap-x-16 gap-y-10 px-4 py-8 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+    <main data-booking className="mx-auto grid max-w-6xl items-start gap-x-16 gap-y-10 px-4 py-8 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <section>
         <h1 className="mb-6 text-3xl tracking-tight sm:text-4xl">Book a first visit</h1>
         <div className="rounded-2xl border bg-card p-5 sm:p-8"><Booking practice={practice} today={today()} first={{ professional: asked.with, place: asked.place, time }} /></div>

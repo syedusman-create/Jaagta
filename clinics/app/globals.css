@@ -365,3 +365,8 @@ textarea:focus {
         scroll-behavior: auto !important;
     }
 }
+
+/* The booking page is where the bar at the bottom leads */
+body:has([data-booking]) [data-book-bar] {
+  display: none;
+}

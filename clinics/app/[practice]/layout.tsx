@@ -51,7 +51,7 @@ export default async function PracticeLayout({ params, children }: { params: Pro
         </div>
       </footer>
 
-      <nav aria-label="Contact" className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+      <nav data-book-bar aria-label="Contact" className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t bg-card p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
         {practice.phone ? <a href={`tel:${practice.phone}`} aria-label="Call" className={buttonVariants({ variant: 'outline', className: 'size-12 shrink-0 p-0' })}><Phone className="size-5" /></a> : null}
         {chat ? <a href={chat} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={buttonVariants({ variant: 'outline', className: 'size-12 shrink-0 p-0' })}><MessageCircle className="size-5" /></a> : null}
         <Link href={`${home}/book`} className={buttonVariants({ className: 'h-12 flex-1 text-base' })}>Book a visit</Link>

@@ -135,7 +135,7 @@ export default async function PracticeSite({ params }: Props) {
         <div className={`${wrap} py-16 sm:py-24`}>
           <h2 className={heading}>{alone ? `About ${alone.name}` : 'Who will treat you'}</h2>
           {alone ? (
-            <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16">
+            <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16">
               <div className="space-y-8">
                 {alone.story ? <p className="max-w-2xl text-lg leading-8 whitespace-pre-line text-foreground/85">{alone.story}</p> : null}
                 <Credentials person={alone} />

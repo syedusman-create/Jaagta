@@ -57,7 +57,7 @@ export function PictureUpload({ professional, label, longest = 1400, captions = 
   return (
     <div className="space-y-3">
       {captions ? <label className="block space-y-1.5"><span className="block text-sm font-semibold">What it shows (optional)</span><input ref={caption} type="text" maxLength={120} placeholder="The exercise room" /></label> : null}
-      <input ref={input} type="file" accept="image/*" className="sr-only" aria-label={label} tabIndex={-1} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) upload(file) }} />
+      <input ref={input} type="file" accept="image/*" className="hidden" aria-label={label} tabIndex={-1} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) upload(file) }} />
       <Button type="button" variant="outline" className="h-10 px-4" disabled={pending} onClick={() => input.current?.click()}>{pending ? 'Adding…' : label}</Button>
       <p role="status" className="text-sm font-medium empty:hidden">{message}</p>
     </div>

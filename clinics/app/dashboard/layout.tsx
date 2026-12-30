@@ -7,7 +7,7 @@ import { session } from '@/lib/session'
 import { ROLE } from '@/lib/types'
 
 // Added to a home screen, it opens the dashboard. Patients' pages don't offer that.
-export const metadata: Metadata = { manifest: '/app.webmanifest', appleWebApp: { capable: true, title: 'Jaagta' }, icons: { apple: '/icon-192.png' } }
+export const metadata: Metadata = { manifest: '/app.webmanifest', appleWebApp: { capable: true, title: 'Jaagta' }, icons: { icon: '/icon.svg', apple: '/icon-192.png' } }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { backend, me, practice } = await session()
