@@ -1,3 +1,4 @@
+// After changing this file, site.js, config.js or style.css, raise the ?v= number in every page, so visitors do not get an old copy.
 // Everything we offer. The menu, the home page, the products page, the footer and the contact form all read this file.
 // Prices are here too. When the first 5 customers of a product have signed, set its `freeSetup` to false and the offer comes off every page.
 // To add a product: add it to `products`, give it a page, and list its parts in `parts`.
