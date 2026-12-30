@@ -39,3 +39,6 @@ export const counts = (status: VisitStatus) => status === 'done' || status === '
 export const phoneDigits = (phone: string) => (phone.startsWith('+') ? phone.slice(1) : phone.length === 10 ? `91${phone}` : phone)
 export const whatsapp = (phone: string, text: string) => `https://wa.me/${phoneDigits(phone.replace(/[^\d+]/g, ''))}?text=${encodeURIComponent(text)}`
 export const map = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+
+// The team can't read a visit's code, so select these and never '*'
+export const VISIT = 'id, practice_id, patient_id, professional_id, plan_id, number, title, reason, place, minutes, fee, starts_at, status, booked_online, started_at, code_matched, paid_at, paid_by, created_at'

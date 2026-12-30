@@ -5,7 +5,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { PageTitle } from '@/components/ui/fields'
 import { rows, session } from '@/lib/session'
 import { addDays, clock, dayOf, isDay, longDay, noon, shortDay, startOf, today, weekdayOf } from '@/lib/time'
-import { count, type Patient, type Visit } from '@/lib/types'
+import { VISIT, count, type Patient, type Visit } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 export default async function WeekPage({ searchParams }: { searchParams: Promise<{ from?: string; who?: string }> }) {
@@ -16,7 +16,7 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
   const active = professionals.filter((one) => one.is_active)
   const who = active.find((one) => one.id === query.who)?.id
 
-  let request = backend.from('visits').select('*').gte('starts_at', startOf(monday)).lt('starts_at', startOf(addDays(monday, 7))).neq('status', 'cancelled').order('starts_at')
+  let request = backend.from('visits').select(VISIT).gte('starts_at', startOf(monday)).lt('starts_at', startOf(addDays(monday, 7))).neq('status', 'cancelled').order('starts_at')
   if (who) request = request.eq('professional_id', who)
   const [visitsResult, offResult] = await Promise.all([
     request,

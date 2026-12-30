@@ -96,6 +96,7 @@ insert into ids select 'meera', id::text from public.patients where name = 'Meer
 insert into ids select 'someone', id::text from public.patients where name = 'Someone';
 insert into ids select 'meera visit', id::text from public.visits where patient_id = pg_temp.id('meera');
 select pg_temp.ok('the owner sees two bookings waiting', (select count(*) = 2 from public.updates where seen_at is null));
+select pg_temp.refused('the team reading a visit''s code', 'select code from public.visits');
 select pg_temp.refused('changing a visit directly', 'update public.visits set fee = 0');
 select pg_temp.refused('adding a visit directly', format('insert into public.visits (practice_id, patient_id, professional_id, title, place, minutes, fee, starts_at) values (public.my_practice(), %L, %L, %L, %L, 30, 0, now())', pg_temp.id('meera'), pg_temp.id('asha pro'), 'x', 'home'));
 select pg_temp.login('chetan');

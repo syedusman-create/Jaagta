@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { SaveForm } from '@/components/ui/save-form'
 import { rows, session } from '@/lib/session'
 import { clock, dayOf, fromMinutes, shortDay, today, when } from '@/lib/time'
-import { count, map, PLACE, rupees, STATUS, whatsapp, type Note, type Patient, type Plan, type Visit } from '@/lib/types'
+import { VISIT, count, map, PLACE, rupees, STATUS, whatsapp, type Note, type Patient, type Plan, type Visit } from '@/lib/types'
 
 const PAID: Record<string, string> = { upi: 'UPI', cash: 'cash', card: 'card', other: 'another way' }
 const big = buttonVariants({ variant: 'outline', className: 'h-11 px-4' })
@@ -18,7 +18,7 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
   const { backend, practice, professionals, readsNotes } = await session()
-  const visit = rows<Visit>(await backend.from('visits').select('*').eq('id', id))[0]
+  const visit = rows<Visit>(await backend.from('visits').select(VISIT).eq('id', id))[0]
   if (!visit) notFound()
 
   const [patientResult, planResult, visitsResult] = await Promise.all([

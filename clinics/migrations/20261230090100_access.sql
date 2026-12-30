@@ -94,7 +94,9 @@ create policy plans_select on public.plans for select to authenticated
   using (practice_id = (select public.my_practice()) and public.can_see_patient(patient_id));
 create policy visits_select on public.visits for select to authenticated
   using (practice_id = (select public.my_practice()) and public.can_see_patient(patient_id));
-grant select on public.plans, public.visits to authenticated;
+grant select on public.plans to authenticated;
+-- Everything but the code, which only the patient's page shows
+grant select (id, practice_id, patient_id, professional_id, plan_id, number, title, reason, place, minutes, fee, starts_at, status, booked_online, started_at, code_matched, paid_at, paid_by, created_at) on public.visits to authenticated;
 
 create policy visit_notes_select on public.visit_notes for select to authenticated
   using (practice_id = (select public.my_practice()) and (select public.my_role()) in ('owner','professional')

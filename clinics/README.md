@@ -19,6 +19,7 @@ Tests and sample screens use made-up patient names only.
 - **Visits and plans change only through functions**, never directly. They hold the professional's diary while they check it, so two people can't take the same time.
 - **Who sees what:** owners see everything in their clinic, professionals see their own patients, and reception sees every visit but no visit notes. Patients see the advice, never the notes.
 - **A patient's link is their key.** Keep it out of logs and other sites. A booking from the website always makes a new patient with a new link, even for a known phone number, because the person has not proved who they are. The team joins the two records.
+- **Home visit codes:** the team can't read a visit's code from the database, so select `VISIT` from `lib/types.ts`, never `*`. The code is a courtesy check, not proof: anyone holding the patient's link, including the clinic that sent it, can see it there.
 - **Times:** servers run in UTC. Show and read times through `lib/time.ts`, which uses India's.
 - **Few connections:** the free database refuses requests when too many arrive together, so `lib/backend/limit.ts` sends at most four at a time per server.
 - **Medical rules:** no patient reviews, ratings, before and after pictures or "best" claims on a clinic's page. Have a lawyer check the wording and the handling of patient data before the first real clinic uses it.

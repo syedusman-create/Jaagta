@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input'
 import { SaveForm } from '@/components/ui/save-form'
 import { rows, session } from '@/lib/session'
 import { shortDay, today, when } from '@/lib/time'
-import { count, counts, PLACE, rupees, STATUS, type Note, type Patient, type Plan, type Service, type Visit } from '@/lib/types'
+import { VISIT, count, counts, PLACE, rupees, STATUS, type Note, type Patient, type Plan, type Service, type Visit } from '@/lib/types'
 
 const PLAN: Record<Plan['status'], string> = { sent: 'Waiting for the patient', changes: 'The patient asked for a change', accepted: 'Under way', closed: 'Ended', withdrawn: 'Replaced or taken back' }
 
@@ -23,7 +23,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
   if (!patient) notFound()
 
   const [visitsResult, plansResult, servicesResult, sameResult] = await Promise.all([
-    backend.from('visits').select('*').eq('patient_id', id).order('starts_at', { ascending: false, nullsFirst: false }).limit(300),
+    backend.from('visits').select(VISIT).eq('patient_id', id).order('starts_at', { ascending: false, nullsFirst: false }).limit(300),
     backend.from('plans').select('*').eq('patient_id', id).neq('status', 'withdrawn').order('created_at', { ascending: false }),
     backend.from('services').select('*').eq('is_active', true).order('created_at'),
     backend.from('patients').select('id, name, created_at').ilike('phone', `%${patient.phone.slice(-10)}`).neq('id', id),

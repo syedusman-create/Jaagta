@@ -7,7 +7,7 @@ import { SeenButton } from '@/components/visits/seen-button'
 import { VisitRow } from '@/components/visits/visit-row'
 import { rows, session } from '@/lib/session'
 import { addDays, clock, isDay, longDay, noon, shortDay, startOf, today } from '@/lib/time'
-import { count, rupees, type Patient, type Plan, type Visit } from '@/lib/types'
+import { VISIT, count, rupees, type Patient, type Plan, type Visit } from '@/lib/types'
 
 const KIND: Record<string, string> = {
   booked: 'booked a first visit', accepted: 'accepted the plan', changes: 'asked to change the plan', moved: 'moved a visit', cancelled: 'cancelled a visit', late: 'cancelled late',
@@ -20,10 +20,10 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const { backend, practice, professionals, mine, isOwner } = await session()
 
   const [dayResult, updatesResult, waitingResult, unpaidResult, servicesResult, hoursResult] = await Promise.all([
-    backend.from('visits').select('*').gte('starts_at', startOf(day)).lt('starts_at', startOf(addDays(day, 1))).neq('status', 'cancelled').order('starts_at'),
+    backend.from('visits').select(VISIT).gte('starts_at', startOf(day)).lt('starts_at', startOf(addDays(day, 1))).neq('status', 'cancelled').order('starts_at'),
     backend.from('updates').select('id, patient_id, kind, detail, created_at').is('seen_at', null).order('created_at', { ascending: false }).limit(20),
-    backend.from('visits').select('*').eq('status', 'unplaced').order('created_at').limit(50),
-    backend.from('visits').select('*').in('status', ['done', 'missed', 'late']).is('paid_at', null).gt('fee', 0).order('starts_at', { ascending: false }).limit(200),
+    backend.from('visits').select(VISIT).eq('status', 'unplaced').order('created_at').limit(50),
+    backend.from('visits').select(VISIT).in('status', ['done', 'missed', 'late']).is('paid_at', null).gt('fee', 0).order('starts_at', { ascending: false }).limit(200),
     backend.from('services').select('id').eq('is_active', true).eq('is_first_visit', true).limit(1),
     backend.from('hours').select('id').limit(1),
   ])
