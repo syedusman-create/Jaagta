@@ -24,6 +24,13 @@
   const icon = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg>`;
   const soon = (p) => (p.soon ? ' <small class="tag">Coming next</small>' : '');
   const logo = '<svg role="img" aria-label="Jaagta, home"><use href="#logo"/></svg>';
+  // Prices, drawn from catalog.js so every page shows the same figures
+  const setup = (p, x) => (p.price.freeSetup ? `Setup <s><span class="sr">normally </span>₹${x.setup}</s> <b>Free for the first 5</b>` : `Setup ₹${x.setup}, once`);
+  const plans = (p) => `<div class="plans">${p.price.plans.map((x) => `<article><h3>${x.name}</h3><p>${x.line}</p>
+    <p class="amount"><b>₹${x.month}</b> a month</p><p class="setup">${setup(p, x)}</p>
+    <a class="btn" href="#contact" data-pick="${p.id}" data-plan="${p.name}, ${x.name.toLowerCase()}" aria-label="Ask about ${p.name}, ${x.name.toLowerCase()}">Ask about this</a></article>`).join('')}</div>`;
+  const terms = (p) => `${p.price.more} ${p.price.freeSetup ? 'Free setup comes with any monthly plan. After the first 5, the normal setup price applies. ' : ''}Prices do not include GST, if it applies.`;
+  const refer = (p) => `<div class="refer"><h3>${p.price.refer.title}</h3><p>${p.price.refer.text}</p></div>`;
   const link = (part) => `${products.find((p) => p.id === part.product).page}#${part.at}`;
 
   document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="-60 -128 742 266"><g fill="none" stroke="currentColor" stroke-width="27"><path d="M0-63.5V74q0 36-36 36h-10M414-63.5V74q0 36-36 36h-44M478-104V14q0 36 34 36h12M448-50h72"/><circle cx="90" r="50" fill="#d8bb7c"/><circle cx="226" r="50" fill="#d8bb7c"/><circle cx="364" r="50"/><circle cx="604" r="50"/><path d="M140-63.5V63.5M276-63.5V63.5M654-63.5V63.5"/></g><circle cy="-96" r="18.5" fill="currentColor"/><g fill="#071522"><circle cx="99" cy="-7" r="20.5"/><circle cx="235" cy="-7" r="20.5"/></g></symbol></svg>`);
@@ -35,11 +42,12 @@
       <div class="drop">
         ${products.map((p) => `<div><a class="drop-title" href="${p.page}">${p.name}${soon(p)}</a>
           <ul>${parts.filter((x) => x.product === p.id).map((x) => `<li><a href="${link(x)}">${x.name}</a></li>`).join('')}</ul></div>`).join('')}
-        <p><a href="products.html">See all products</a><a class="narrow" href="index.html#how">How we work</a></p>
+        <p><a href="products.html">See all products</a><a class="narrow" href="pricing.html">Pricing</a><a class="narrow" href="index.html#how">How we work</a></p>
       </div>
     </details>
     <nav aria-label="Main">
       ${products.map((p) => `<a href="${p.page}"${p.id === page ? ' aria-current="page"' : ''}>${p.short}</a>`).join('')}
+      <a href="pricing.html"${page === 'pricing' ? ' aria-current="page"' : ''}>Pricing</a>
       <a href="index.html#how">How we work</a>
     </nav>
     <a class="btn" href="#contact">Talk to us</a>
@@ -58,6 +66,38 @@
         <a class="btn line" href="${p.page}" aria-label="Look inside ${p.name}">Look inside</a></div>
     </article>`).join('');
   }
+
+  // Home page: the free setup offer and where prices start
+  if ($('#offer')) {
+    const free = products.filter((p) => p.price.freeSetup);
+    if (free.length) $('#offer').innerHTML = `<a href="pricing.html"><b>Launch offer</b> Free setup for our first 5 customers of each product</a>`;
+    if (free.length !== products.length) $('#offer').innerHTML = free.map((p) => `<a href="pricing.html#${p.id}"><b>Launch offer</b> ${p.price.offer}</a>`).join('');
+  }
+  if ($('#prices')) {
+    $('#prices').innerHTML = products.map((p) => `<div><h3>${p.name}</h3>
+      ${p.price.freeSetup ? `<p class="deal">${p.price.offer}</p>` : ''}
+      <ul>${p.price.plans.map((x) => `<li><span>${x.name}</span><span><b>₹${x.month}</b> a month</span><small>${setup(p, x)}</small></li>`).join('')}</ul>
+      <p><b>${p.price.refer.title}.</b></p>
+      <a class="btn line" href="pricing.html#${p.id}">See all ${p.short.toLowerCase().replace("clinics", "clinic")} prices</a></div>`).join('');
+  }
+
+  // Pricing page: everything about each product's price
+  if ($('#pricing')) {
+    $('#pricing').innerHTML = products.map((p, i) => `<section class="${i % 2 ? 'white' : 'cream'}" id="${p.id}"><div class="wrap">
+      <div class="head"><h2>${p.name}</h2><a href="${p.page}">See what it does</a></div>
+      ${p.price.freeSetup ? `<p class="deal">${p.price.offer}</p>` : ''}
+      <div class="priced">${plans(p)}<div class="inside"><h3>In every plan</h3><ul class="ticks">${p.price.includes.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+      <p class="terms">${terms(p)}</p>
+      <div class="pair">${refer(p)}${p.price.extra ? `<div class="refer"><h3>${p.price.extra.title}</h3><p>${p.price.extra.text}</p></div>` : ''}</div>
+    </div></section>`).join('');
+  }
+
+  // Product pages: that product's prices
+  all('[data-prices]').forEach((box) => {
+    const p = products.find((x) => x.id === box.dataset.prices);
+    box.innerHTML = `<div class="wrap"><div class="head"><h2>What it costs</h2><a href="pricing.html#${p.id}">Full prices and terms</a></div>
+      ${p.price.freeSetup ? `<p class="deal">${p.price.offer}</p>` : ''}${plans(p)}<p class="terms">${terms(p)}</p>${refer(p)}</div>`;
+  });
 
   // Products page: every part, grouped by what it helps with, with a filter by business
   if ($('#list')) {
@@ -97,9 +137,10 @@
       <label for="who">Your name</label><input id="who" autocomplete="name" required>
       <fieldset><legend>You run</legend>
         ${[...products.map((p) => [p.id, p.business, p.id === 'clinics' ? 'A clinic' : p.short]), ['other', 'another kind of business', 'Something else']]
-          .map(([id, v, t], i) => `<input type="radio" name="biz" id="biz-${id}" value="${v}"${(page ? id === page : !i) ? ' checked' : ''}><label for="biz-${id}">${t}</label>`).join('')}
+          .map(([id, v, t], i) => `<input type="radio" name="biz" id="biz-${id}" value="${v}"${(products.some((p) => p.id === page) ? id === page : !i) ? ' checked' : ''}><label for="biz-${id}">${t}</label>`).join('')}
       </fieldset>
-      <label for="need">What would you like fixed?</label><textarea id="need" rows="3" required></textarea>
+      <label for="need">What would you like help with?</label><textarea id="need" rows="3" required></textarea>
+      <label for="from">Who told you about us? (optional)</label><input id="from">
       <button class="btn big">Send on WhatsApp</button>
       <p id="note">WhatsApp opens with your message ready. You press send there.</p>
     </form>
@@ -107,14 +148,23 @@
   const wa = `https://wa.me/${window.JAAGTA.whatsapp}`;
   $('#ask').addEventListener('submit', (e) => {
     e.preventDefault();
-    const text = `Hi Jaagta, I’m ${$('#who').value.trim()} and I run ${$('[name=biz]:checked').value}. ${$('#need').value.trim()}`;
+    const text = `Hi Jaagta, I’m ${$('#who').value.trim()} and I run ${$('[name=biz]:checked').value}. ${$('#need').value.trim()}${$('#from').value.trim() ? ` I heard about you from ${$('#from').value.trim()}.` : ''}`;
     location.href = `${wa}?text=${encodeURIComponent(text)}`;
+  });
+
+  // "Ask about this" on a price fills in the form
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-pick]');
+    if (!a) return;
+    $(`#biz-${a.dataset.pick}`).checked = true;
+    const need = $('#need');
+    if (!need.value.trim() || need.value.startsWith('I’d like to know more about ')) need.value = `I’d like to know more about ${a.dataset.plan}.`;
   });
 
   $('#footer').innerHTML = `<div class="wrap">
     <div><a class="logo" href="index.html">${logo}</a><p>Jaagta means awake.</p></div>
     ${products.map((p) => `<nav aria-label="${p.name}"><b>${p.name}</b>${parts.filter((x) => x.product === p.id).map((x) => `<a href="${link(x)}">${x.name}</a>`).join('')}</nav>`).join('')}
-    <nav aria-label="Company"><b>Company</b><a href="products.html">All products</a><a href="index.html#how">How we work</a><a href="${wa}">WhatsApp us</a></nav>
+    <nav aria-label="Company"><b>Company</b><a href="products.html">All products</a><a href="pricing.html">Pricing</a><a href="index.html#how">How we work</a><a href="${wa}">WhatsApp us</a></nav>
   </div>`;
 
   // The page was drawn after the browser looked for the #part in the address, so go there now

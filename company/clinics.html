@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jaagta Clinics</title>
-<meta name="description" content="Booking, repeat visits and patient records for clinics and for professionals who visit patients at home. Coming next from Jaagta.">
+<meta name="description" content="A page where patients book, treatment plans, a diary and patient records, for clinics and for professionals who visit patients at home.">
 <meta property="og:title" content="Jaagta Clinics">
-<meta property="og:description" content="Booking, repeat visits and patient records for clinics and for professionals who visit patients at home. Coming next from Jaagta.">
+<meta property="og:description" content="A page where patients book, treatment plans, a diary and patient records, for clinics and for professionals who visit patients at home.">
 <link rel="icon" href="img/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -17,39 +17,49 @@
 <section class="hero">
   <div class="wrap">
     <div class="lead">
-      <p class="tag">Coming next</p>
-      <h1>The whole day, at the clinic or at home</h1>
-      <p>Jaagta Clinics is the product we build next. It is for clinics and for professionals who visit patients, and early clinics help decide what goes in first.</p>
-      <div class="acts"><a class="btn big" href="#contact">Tell us how your clinic runs</a></div>
+      <h1>The whole treatment booked, not just the first visit</h1>
+      <p>Jaagta Clinics gives you a page where patients book, and keeps every visit, plan and note in one place. It works at the clinic and for home visits.</p>
+      <div class="acts"><a class="btn big" href="#contact">Ask for a walk-through</a></div>
     </div>
-    <figure id="day"><div class="screen"><div class="bar"><b>Wednesday</b><span>4 visits</span></div><div data-day="5"></div></div><figcaption>Planned screen, with made-up names</figcaption></figure>
+    <figure><img src="img/clinic-d.webp" width="1600" height="1075" alt="A sample physiotherapist’s page with the next free times and a button to book a visit."></figure>
   </div>
 </section>
+<nav class="tabs" aria-label="On this page"><div class="wrap"><a href="#website">Page and booking</a><a href="#repeat">Plans</a><a href="#day">Diary</a><a href="#records">Records</a><a href="#money">Money</a><a href="#team">Team</a><a href="#price">Price</a></div></nav>
+
+<section class="cream" id="website"><div class="wrap two">
+  <div><h2>Patients book from your own page</h2>
+    <p>Your page shows what you treat, your fees and when you are free. The patient picks a time and it goes into your diary.</p>
+    <ul class="ticks"><li>Visits at the clinic or at the patient’s home</li><li>Only the times and areas you allow</li><li>Call and WhatsApp buttons</li></ul></div>
+  <figure><img src="img/clinic-p.webp" width="644" height="1393" class="phone" alt="The same page on a phone, with Book a visit always at the bottom." loading="lazy"></figure>
+</div></section>
 
 <section class="gold" id="repeat"><div class="wrap">
   <h2>Plan the treatment once</h2>
-  <p>Most treatment takes more than one visit, so the plan comes first and the calendar follows it.</p>
+  <p>Most treatment takes more than one visit, so the plan comes first and the diary follows it.</p>
   <ol class="three">
-    <li><b>First visit</b>The patient books a check-up from your page.</li>
+    <li><b>First visit</b>The patient books it from your page.</li>
     <li><b>You set the plan</b>For example, eight visits, every Wednesday at 4:00.</li>
-    <li><b>The patient agrees once</b>Every visit goes into the calendar together.</li>
+    <li><b>The patient accepts once</b>Every visit goes into the diary together.</li>
   </ol>
 </div></section>
 
-<section class="white"><div class="wrap">
-  <h2>What we plan to put in it</h2>
-  <ul class="three plain">
-    <li id="booking"><i data-icon="web"></i><b>Booking page</b>What you treat, where you see patients, and the times you are free.</li>
-    <li><i data-icon="loop"></i><b>Repeat visits</b>A whole course of treatment booked in one go, at the clinic or at home.</li>
-    <li id="records"><i data-icon="file"></i><b>Records</b>Visit notes and bills under one patient name.</li>
-  </ul>
+<section class="white" id="day"><div class="wrap two">
+  <div><h2>Clinic and home visits in one diary</h2>
+    <p>See the day or the week, with the address for each home visit. If a day changes, you can move the visits left in a plan together.</p></div>
+  <figure><div class="screen"><div class="bar"><b>Wednesday</b><span>4 visits</span></div><div data-day="5"></div></div><figcaption>An example day, with made-up names</figcaption></figure>
 </div></section>
 
-<section class="cream"><div class="wrap pair">
-  <div><h2>For clinics</h2><p>Dentists and other specialists whose patients come back for the next step of the same treatment.</p></div>
-  <div><h2>For home visits</h2><p>Physiotherapists and others who travel, and need the day in the order they will drive it.</p></div>
+<section class="cream"><div class="wrap">
+  <h2>Everything about a patient, together</h2>
+  <ul class="three plain">
+    <li id="records"><i data-icon="file"></i><b>Records</b>Visit notes, health background and exercises to do at home, under one name.</li>
+    <li id="money"><i data-icon="chart"></i><b>Money</b>Mark a visit as paid, send a receipt, and see what is still unpaid this month.</li>
+    <li id="team"><i data-icon="care"></i><b>Team</b>Professionals see their own patients. Reception sees every visit but cannot read visit notes.</li>
+  </ul>
+  <p class="small">Each patient also gets a private page by link, with their next visit, plan and exercises. The clinic and patients shown here are made up.</p>
 </div></section>
-<section class="navy" id="contact" data-title="Help decide what goes in first" data-text="Tell us what your day looks like and what goes wrong most often."></section>
+<section class="white" id="price" data-prices="clinics"></section>
+<section class="navy" id="contact" data-title="See it with your clinic’s name on it" data-text="Tell us what you treat and whether you see patients at a clinic, at home or both."></section>
 </main>
 <footer id="footer"></footer>
 <script src="config.js"></script>
