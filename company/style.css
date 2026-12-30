@@ -127,6 +127,7 @@ h3{font-size:26px;line-height:1.25;letter-spacing:-.02em;color:var(--navy)}h3 a{
 .white .plans article{background:var(--cream)}
 .amount{margin-top:20px}.amount b{font-size:clamp(36px,3.6vw,46px);line-height:1.1;letter-spacing:-.03em;color:var(--navy)}
 .setup{margin:10px 0 24px}s{color:var(--soft)}.plans .btn{margin-top:auto}
+.trial b{font-size:29px}.then{margin:14px 0;border-bottom:1px solid var(--line)}.then li{padding:12px 0;border-top:1px solid var(--line)}.then li b{font-size:22px;color:var(--navy)}.then small{display:block;font-size:15px;color:var(--soft)}.terms+.terms{margin-top:10px}.free-days b{color:var(--navy);font-size:21px}
 .inside .ticks{margin-top:14px}.inside h3,.refer h3{font-size:21px}
 .terms{max-width:62em;margin-top:22px;font-size:16px;color:var(--soft)}
 #pricing .pair{margin-top:32px}.refer{border-top:2px solid var(--gold);padding-top:18px}.refer p{margin-top:8px;max-width:38em}[data-prices] .refer{margin-top:32px}

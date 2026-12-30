@@ -27,9 +27,12 @@
   // Prices, drawn from catalog.js so every page shows the same figures
   const setup = (p, x) => (p.price.freeSetup ? `Setup <s><span class="sr">normally </span>₹${x.setup}</s> <b>Free for the first 5</b>` : `Setup ₹${x.setup}, once`);
   const plans = (p) => `<div class="plans">${p.price.plans.map((x) => `<article><h3>${x.name}</h3><p>${x.line}</p>
-    <p class="amount"><b>₹${x.month}</b> a month</p><p class="setup">${setup(p, x)}</p>
+    ${p.price.trial ? `<p class="amount trial"><b>${p.price.trial}</b></p><p>No card needed. Then choose:</p>
+      <ul class="then"><li><b>₹${x.first}</b> for your first 3 months<small>₹${x.firstFull} at the monthly price</small></li>
+      <li><b>₹${x.year}</b> for a year<small>12 months for the price of 9. ₹${x.yearFull} at the monthly price</small></li></ul>
+      <p>After the first 3 months, ₹${x.month} a month or the yearly price.</p>` : `<p class="amount"><b>₹${x.month}</b> a month</p>`}<p class="setup">${setup(p, x)}</p>
     <a class="btn" href="#contact" data-pick="${p.id}" data-plan="${p.name}, ${x.name.toLowerCase()}" aria-label="Ask about ${p.name}, ${x.name.toLowerCase()}">Ask about this</a></article>`).join('')}</div>`;
-  const terms = (p) => `${p.price.more} ${p.price.freeSetup ? 'Free setup comes with any monthly plan. After the first 5, the normal setup price applies. ' : ''}Prices do not include GST, if it applies.`;
+  const terms = (p) => `${p.price.trialTerms ? `${p.price.trialTerms}</p><p class="terms">` : ''}${p.price.more} ${p.price.freeSetup ? `Free setup comes with ${p.price.setupWith}. After the first 5, the normal setup price applies. ` : ''}Prices do not include GST, if it applies.`;
   const refer = (p) => `<div class="refer"><h3>${p.price.refer.title}</h3><p>${p.price.refer.text}</p></div>`;
   const link = (part) => `${products.find((p) => p.id === part.product).page}#${part.at}`;
 
@@ -70,13 +73,14 @@
   // Home page: the free setup offer and where prices start
   if ($('#offer')) {
     const free = products.filter((p) => p.price.freeSetup);
-    if (free.length) $('#offer').innerHTML = `<a href="pricing.html"><b>Launch offer</b> Free setup for our first 5 customers of each product</a>`;
+    if (free.length) $('#offer').innerHTML = `<a href="pricing.html"><b>Launch offer</b> Clinics try it free for 14 days. Setup is free for our first 5 customers of each product</a>`;
     if (free.length !== products.length) $('#offer').innerHTML = free.map((p) => `<a href="pricing.html#${p.id}"><b>Launch offer</b> ${p.price.offer}</a>`).join('');
   }
   if ($('#prices')) {
     $('#prices').innerHTML = products.map((p) => `<div><h3>${p.name}</h3>
       ${p.price.freeSetup ? `<p class="deal">${p.price.offer}</p>` : ''}
-      <ul>${p.price.plans.map((x) => `<li><span>${x.name}</span><span><b>₹${x.month}</b> a month</span><small>${setup(p, x)}</small></li>`).join('')}</ul>
+      ${p.price.trial ? `<p class="free-days"><b>${p.price.trial}</b> with sample patients, no card needed. Then:</p>` : ''}
+      <ul>${p.price.plans.map((x) => `<li><span>${x.name}</span>${p.price.trial ? `<span><b>₹${x.first}</b> for 3 months</span><small>Or ₹${x.year} for a year. Then ₹${x.month} a month or the yearly price.</small>` : `<span><b>₹${x.month}</b> a month</span>`}<small>${setup(p, x)}</small></li>`).join('')}</ul>
       <p><b>${p.price.refer.title}.</b></p>
       <a class="btn line" href="pricing.html#${p.id}">See all ${p.short.toLowerCase().replace("clinics", "clinic")} prices</a></div>`).join('');
   }
