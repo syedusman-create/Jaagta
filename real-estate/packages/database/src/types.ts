@@ -41,42 +41,60 @@ export type Database = {
       agency_sites: {
         Row: {
           about: string | null
+          agent_name: string | null
+          agent_since: number | null
           areas: string | null
           created_at: string
           email: string | null
           headline: string | null
           is_published: boolean
+          languages: string | null
+          office_address: string | null
           phone: string | null
+          portrait: string | null
           rera_number: string | null
           slug: string
+          takes_owners: boolean
           tenant_id: string
           updated_at: string
           whatsapp: string | null
         }
         Insert: {
           about?: string | null
+          agent_name?: string | null
+          agent_since?: number | null
           areas?: string | null
           created_at?: string
           email?: string | null
           headline?: string | null
           is_published?: boolean
+          languages?: string | null
+          office_address?: string | null
           phone?: string | null
+          portrait?: string | null
           rera_number?: string | null
           slug: string
+          takes_owners?: boolean
           tenant_id?: string
           updated_at?: string
           whatsapp?: string | null
         }
         Update: {
           about?: string | null
+          agent_name?: string | null
+          agent_since?: number | null
           areas?: string | null
           created_at?: string
           email?: string | null
           headline?: string | null
           is_published?: boolean
+          languages?: string | null
+          office_address?: string | null
           phone?: string | null
+          portrait?: string | null
           rera_number?: string | null
           slug?: string
+          takes_owners?: boolean
           tenant_id?: string
           updated_at?: string
           whatsapp?: string | null
@@ -405,6 +423,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          kind: string
           position: number
           tenant_id: string
           unit_id: string
@@ -412,6 +431,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          kind?: string
           position?: number
           tenant_id?: string
           unit_id: string
@@ -419,6 +439,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          kind?: string
           position?: number
           tenant_id?: string
           unit_id?: string
@@ -649,6 +670,7 @@ export type Database = {
           expires_at: string | null
           furnishing: Database['public']['Enums']['crm_furnishing'] | null
           id: string
+          is_featured: boolean
           listing_type: Database['public']['Enums']['crm_listing_type']
           maintenance_amount: number | null
           published_at: string | null
@@ -669,6 +691,7 @@ export type Database = {
           expires_at?: string | null
           furnishing?: Database['public']['Enums']['crm_furnishing'] | null
           id?: string
+          is_featured?: boolean
           listing_type: Database['public']['Enums']['crm_listing_type']
           maintenance_amount?: number | null
           published_at?: string | null
@@ -689,6 +712,7 @@ export type Database = {
           expires_at?: string | null
           furnishing?: Database['public']['Enums']['crm_furnishing'] | null
           id?: string
+          is_featured?: boolean
           listing_type?: Database['public']['Enums']['crm_listing_type']
           maintenance_amount?: number | null
           published_at?: string | null
@@ -752,6 +776,54 @@ export type Database = {
           state?: string | null
           tenant_id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      owner_enquiries: {
+        Row: {
+          area: string
+          assigned_to: string | null
+          created_at: string
+          id: string
+          message: string | null
+          name: string
+          notes: string | null
+          phone: string
+          property: string
+          status: string
+          tenant_id: string
+          updated_at: string
+          wants: string
+        }
+        Insert: {
+          area?: string
+          assigned_to?: string | null
+          created_at?: string
+          id?: string
+          message?: string | null
+          name: string
+          notes?: string | null
+          phone: string
+          property?: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          wants: string
+        }
+        Update: {
+          area?: string
+          assigned_to?: string | null
+          created_at?: string
+          id?: string
+          message?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string
+          property?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          wants?: string
         }
         Relationships: []
       }
@@ -1128,6 +1200,7 @@ export type Database = {
         Row: {
           address_line_1: string | null
           address_line_2: string | null
+          amenities: string[]
           city: string | null
           created_at: string
           description: string | null
@@ -1141,6 +1214,7 @@ export type Database = {
           longitude: number | null
           metadata: Json
           name: string
+          nearby: string[]
           possession_date: string | null
           postal_code: string | null
           price_max: number | null
@@ -1160,6 +1234,7 @@ export type Database = {
         Insert: {
           address_line_1?: string | null
           address_line_2?: string | null
+          amenities?: string[]
           city?: string | null
           created_at?: string
           description?: string | null
@@ -1173,6 +1248,7 @@ export type Database = {
           longitude?: number | null
           metadata?: Json
           name: string
+          nearby?: string[]
           possession_date?: string | null
           postal_code?: string | null
           price_max?: number | null
@@ -1192,6 +1268,7 @@ export type Database = {
         Update: {
           address_line_1?: string | null
           address_line_2?: string | null
+          amenities?: string[]
           city?: string | null
           created_at?: string
           description?: string | null
@@ -1205,6 +1282,7 @@ export type Database = {
           longitude?: number | null
           metadata?: Json
           name?: string
+          nearby?: string[]
           possession_date?: string | null
           postal_code?: string | null
           price_max?: number | null
@@ -1463,6 +1541,54 @@ export type Database = {
           requirement_type?: Database['public']['Enums']['crm_requirement_type']
           tenant_id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      site_areas: {
+        Row: {
+          about: string
+          created_at: string
+          id: string
+          name: string
+          tenant_id: string
+        }
+        Insert: {
+          about?: string
+          created_at?: string
+          id?: string
+          name: string
+          tenant_id?: string
+        }
+        Update: {
+          about?: string
+          created_at?: string
+          id?: string
+          name?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
+      site_questions: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          question: string
+          tenant_id: string
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          question: string
+          tenant_id?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          question?: string
+          tenant_id?: string
         }
         Relationships: []
       }
@@ -2043,6 +2169,10 @@ export type Database = {
         Args: { p_key: string; p_endpoint: string }
         Returns: undefined
       }
+      empty_photo_trash: {
+        Args: { p_ids: string }
+        Returns: undefined
+      }
       ensure_lead_deal: {
         Args: { p_lead_id: string; p_deal_name?: string | null }
         Returns: string
@@ -2071,9 +2201,17 @@ export type Database = {
         Args: { p_lead_id: string }
         Returns: undefined
       }
+      photo_trash: {
+        Args: Record<never, never>
+        Returns: string
+      }
       reassign_lead: {
         Args: { p_lead_id: string; p_new_assigned_user_id: string; p_reason?: string | null }
         Returns: string
+      }
+      request_visit: {
+        Args: { p_slug: string; p_name: string; p_phone: string; p_listing_id: string; p_day: string; p_part: string; p_message?: string | null }
+        Returns: undefined
       }
       run_property_recommendations: {
         Args: { p_lead_id: string; p_limit?: number | null }
@@ -2091,13 +2229,21 @@ export type Database = {
         Args: { p_slug: string; p_name: string; p_phone: string; p_message?: string | null; p_listing_id?: string | null }
         Returns: undefined
       }
+      send_owner_enquiry: {
+        Args: { p_slug: string; p_name: string; p_phone: string; p_wants: string; p_property: string; p_area: string; p_message?: string | null }
+        Returns: undefined
+      }
       set_alert_key: {
         Args: { p_sha256: string }
         Returns: undefined
       }
+      set_project_names: {
+        Args: { p_project: string; p_area: string; p_developer: string }
+        Returns: undefined
+      }
       take_enquiry_alerts: {
         Args: { p_key: string }
-        Returns: { lead_id: string | null; buyer: string | null; home: string | null; endpoint: string | null; p256dh: string | null; auth: string | null }[]
+        Returns: { lead_id: string | null; owner_wants: string | null; buyer: string | null; home: string | null; endpoint: string | null; p256dh: string | null; auth: string | null }[]
       }
       update_my_profile: {
         Args: { p_full_name: string; p_phone?: string | null }

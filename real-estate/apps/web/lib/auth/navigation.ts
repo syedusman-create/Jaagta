@@ -8,6 +8,7 @@ export type NavigationIcon =
   | 'leads'
   | 'deals'
   | 'visits'
+  | 'owners'
   | 'tasks'
   | 'inventory'
   | 'website'
@@ -41,6 +42,12 @@ const NAVIGATION: { label: string; items: (NavigationItem & { permission: CrmPer
         label: 'Enquiries',
         href: '/dashboard/enquiries',
         icon: 'enquiries',
+        permission: 'leads.view',
+      },
+      {
+        label: 'Owners',
+        href: '/dashboard/owners',
+        icon: 'owners',
         permission: 'leads.view',
       },
       {

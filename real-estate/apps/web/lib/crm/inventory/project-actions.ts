@@ -30,20 +30,15 @@ function nullableText(
   return value || null
 }
 
-function nullableUuid(
-  formData: FormData,
-  field: string,
-) {
-  const value = text(formData, field)
+/** One thing on each line */
+function lines(formData: FormData, field: string, most: number) {
+  return text(formData, field).split('\n').map((one) => one.trim().slice(0, 100)).filter(Boolean).slice(0, most)
+}
 
-  if (!value) {
-    return null
-  }
-
-  const uuidPattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-
-  return uuidPattern.test(value) ? value : null
+/** The area and builder are typed by name; the database finds them or adds them. */
+async function saveNames(backend: Awaited<ReturnType<typeof createClient>>, project: string, formData: FormData) {
+  const { error } = await backend.rpc('set_project_names', { p_project: project, p_area: text(formData, 'area'), p_developer: text(formData, 'developer') })
+  return error?.message ?? null
 }
 
 function nullableNumber(
@@ -213,20 +208,12 @@ export async function createProject(
     const { data, error } = await backend
       .from('projects')
       .insert({
-        developer_id: nullableUuid(
-          formData,
-          'developer_id',
-        ),
         name,
         slug,
         property_category:
           enumValues.propertyCategory,
         property_type:
           enumValues.propertyType,
-        location_id: nullableUuid(
-          formData,
-          'location_id',
-        ),
         address_line_1: nullableText(
           formData,
           'address_line_1',
@@ -286,6 +273,8 @@ export async function createProject(
           formData,
           'highlights',
         ),
+        amenities: lines(formData, 'amenities', 40),
+        nearby: lines(formData, 'nearby', 20),
         price_min: nullableNumber(
           formData,
           'price_min',
@@ -305,6 +294,8 @@ export async function createProject(
       }
     }
 
+    const namesFailed = await saveNames(backend, data.id, formData)
+
     revalidatePath('/dashboard/inventory')
     revalidatePath(
       '/dashboard/inventory/projects',
@@ -312,7 +303,7 @@ export async function createProject(
 
     return {
       ok: true,
-      message: 'Project created successfully.',
+      message: namesFailed ? `The project was added, but not its area and builder: ${namesFailed}` : 'Project created successfully.',
       projectId: data.id,
     }
   } catch (error) {
@@ -386,20 +377,12 @@ export async function updateProject(
     const { data: changed, error } = await backend
       .from('projects')
       .update({
-        developer_id: nullableUuid(
-          formData,
-          'developer_id',
-        ),
         name,
         slug,
         property_category:
           enumValues.propertyCategory,
         property_type:
           enumValues.propertyType,
-        location_id: nullableUuid(
-          formData,
-          'location_id',
-        ),
         address_line_1: nullableText(
           formData,
           'address_line_1',
@@ -459,6 +442,8 @@ export async function updateProject(
           formData,
           'highlights',
         ),
+        amenities: lines(formData, 'amenities', 40),
+        nearby: lines(formData, 'nearby', 20),
         price_min: nullableNumber(
           formData,
           'price_min',
@@ -485,6 +470,9 @@ export async function updateProject(
         message: NOT_CHANGED,
       }
     }
+
+    const namesFailed = await saveNames(backend, projectId, formData)
+    if (namesFailed) return { ok: false, message: namesFailed }
 
     revalidatePath('/dashboard/inventory')
     revalidatePath(

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { can } from '@/lib/auth/access'
 import { createClient } from '@/lib/backend/server'
 import { InventoryDetail } from '@/components/inventory/inventory-detail'
+import { DeleteHome } from '@/components/inventory/delete-home'
 import { HomePhotos } from '@/components/inventory/home-photos'
 import { InventoryEditor } from '@/components/inventory/inventory-editor'
 import { ListingEditor } from '@/components/inventory/listing-editor'
@@ -109,7 +110,7 @@ export default async function InventoryDetailPage({
       .eq('id', unit.project_id)
       .maybeSingle(),
 
-    backend.from('home_photos').select('id').eq('unit_id', unit.id).order('position').order('created_at'),
+    backend.from('home_photos').select('id, kind').eq('unit_id', unit.id).order('position').order('created_at'),
   ])
 
   if (
@@ -229,7 +230,7 @@ export default async function InventoryDetailPage({
         listing={listing}
       />
 
-      <HomePhotos unitId={unit.id} photos={(photosResult.data ?? []).map((photo: { id: string }) => photo.id)} canManage={canManage} />
+      <HomePhotos unitId={unit.id} photos={photosResult.data ?? []} canManage={canManage} />
 
       {canManage ? (<><ListingEditor unitId={unit.id} listing={listing} />
 
@@ -243,7 +244,9 @@ export default async function InventoryDetailPage({
         configurations={
           configurationsResult.data ?? []
         }
-      /></>) : null}
+      />
+
+      <DeleteHome unitId={unit.id} /></>) : null}
     </div>
   )
 }

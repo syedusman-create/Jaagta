@@ -101,6 +101,10 @@ export function ListingEditor({ unitId, listing }: { unitId: string; listing: Li
         <input type="checkbox" name="show_on_website" defaultChecked={listing?.show_on_website ?? true} className="size-5 accent-[var(--action)]" />
         Show on my website
       </label>
+      <label className="flex items-center gap-3 text-sm font-medium">
+        <input type="checkbox" name="is_featured" defaultChecked={listing?.is_featured ?? false} className="size-5 accent-[var(--action)]" />
+        Put it first on my website
+      </label>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>

@@ -135,9 +135,7 @@ export function InventoryMatrix({
                           </div>
 
                           <div className="mt-2 text-xs opacity-80">
-                            {formatCurrency(
-                              unit.asking_price,
-                            )}
+                            {formatCurrency(unit.listing?.asking_price ?? unit.listing?.rent_amount ?? unit.asking_price)}
                           </div>
                         </Link>
                       ),

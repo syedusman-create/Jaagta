@@ -239,9 +239,7 @@ export function InventoryDetail({
             </div>
 
             <div className="mt-1 text-lg font-semibold">
-              {formatCurrency(
-                unit.asking_price,
-              )}
+              {formatCurrency(unit.asking_price ?? listing?.asking_price)}
             </div>
           </div>
 

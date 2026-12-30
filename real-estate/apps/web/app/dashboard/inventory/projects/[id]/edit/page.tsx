@@ -17,6 +17,7 @@ export default async function EditProjectPage({
   const [
     projectResult,
     developersResult,
+    areasResult,
   ] = await Promise.all([
     backend
       .from('projects')
@@ -28,6 +29,8 @@ export default async function EditProjectPage({
       .from('developers')
       .select('*')
       .order('name'),
+
+    backend.from('locations').select('id, name').order('name'),
   ])
 
   if (projectResult.error) {
@@ -37,6 +40,8 @@ export default async function EditProjectPage({
   if (developersResult.error) {
     throw new Error(developersResult.error.message)
   }
+
+  if (areasResult.error) throw new Error(areasResult.error.message)
 
   if (!projectResult.data) {
     notFound()
@@ -53,6 +58,7 @@ export default async function EditProjectPage({
       <ProjectEditor
         project={projectResult.data}
         developers={developersResult.data ?? []}
+        areas={areasResult.data ?? []}
       />
     </div>
   )

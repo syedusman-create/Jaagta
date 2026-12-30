@@ -7,6 +7,7 @@ import { can } from '@/lib/auth/access'
 import { NOT_CHANGED } from '@/lib/backend/messages'
 import { createClient } from '@/lib/backend/server'
 import { deletePhoto, hasPhotoStorage, savePhoto } from '@/lib/photos/storage'
+import { emptyPhotoTrash } from '@/lib/photos/trash'
 
 type Result = { ok: boolean; message: string }
 
@@ -55,8 +56,17 @@ export async function removePhoto(unitId: string, id: string): Promise<Result> {
   const { data, error } = await backend.from('home_photos').delete().eq('id', id).select('id')
   if (error) return failed(error.message)
   if (!data?.length) return failed(NOT_CHANGED)
-  await deletePhoto(id).catch((reason) => console.error('Left a photo without a home', id, reason))
+  await emptyPhotoTrash()
 
+  revalidatePath(`/dashboard/inventory/${unitId}`)
+  return { ok: true, message: '' }
+}
+
+/** A floor plan is shown apart from the photos, and never as the cover. */
+export async function setPlan(unitId: string, id: string, plan: boolean): Promise<Result> {
+  const { data, error } = await (await createClient()).from('home_photos').update({ kind: plan ? 'plan' : 'photo' }).eq('id', id).select('id')
+  if (error) return failed(error.message)
+  if (!data?.length) return failed(NOT_CHANGED)
   revalidatePath(`/dashboard/inventory/${unitId}`)
   return { ok: true, message: '' }
 }
@@ -75,4 +85,27 @@ export async function makeCover(unitId: string, id: string): Promise<Result> {
 
   revalidatePath(`/dashboard/inventory/${unitId}`)
   return { ok: true, message: '' }
+}
+
+/** The agent's portrait, or none. Kept with the photos of homes. */
+export async function setPortrait(form: FormData | null): Promise<Result> {
+  const backend = await createClient()
+  const id = form ? randomUUID() : null
+  if (form && id) {
+    if (!hasPhotoStorage) return failed('Photo storage is not connected.')
+    if (!(await can('inventory.manage'))) return failed(NOT_CHANGED)
+    const [large, small] = await Promise.all([jpeg(form.get('large')), jpeg(form.get('small'))])
+    if (!large || !small) return failed('This file is not a photo we can use.')
+    const saved = await savePhoto(id, { large, small }).then(() => true, (error) => { console.error('Saving a portrait failed', error); return false })
+    if (!saved) return failed('The photo could not be saved. Please try again.')
+  }
+  const { data: site } = await backend.from('agency_sites').select('tenant_id').maybeSingle()
+  const { data, error } = site ? await backend.from('agency_sites').update({ portrait: id }).eq('tenant_id', site.tenant_id).select('tenant_id') : { data: null, error: null }
+  if (error || !data?.length) {
+    if (id) await deletePhoto(id).catch((reason) => console.error('Left a portrait without a website', id, reason))
+    return failed(error?.message ?? (site ? NOT_CHANGED : 'Save your website first, then add the photo.'))
+  }
+  await emptyPhotoTrash()
+  revalidatePath('/dashboard/website')
+  return { ok: true, message: id ? 'Added.' : 'Removed.' }
 }
