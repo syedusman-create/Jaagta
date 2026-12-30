@@ -72,6 +72,29 @@ export function SiteEditor({ site, suggestedSlug }: Props) {
         </label>
       </div>
 
+      <div className="grid gap-5 border-t pt-5 sm:grid-cols-2">
+        <label className="block text-sm font-medium">
+          Name of the agent
+          <input name="agent_name" maxLength={80} defaultValue={site?.agent_name ?? ''} className={`${field} h-10`} />
+        </label>
+        <label className="block text-sm font-medium">
+          Working here since
+          <input name="agent_since" inputMode="numeric" maxLength={4} defaultValue={site?.agent_since ?? ''} placeholder="2015" className={`${field} h-10`} />
+        </label>
+        <label className="block text-sm font-medium">
+          Languages
+          <input name="languages" maxLength={120} defaultValue={site?.languages ?? ''} placeholder="English, Hindi, Kannada" className={`${field} h-10`} />
+        </label>
+        <label className="block text-sm font-medium">
+          Office address
+          <input name="office_address" maxLength={300} defaultValue={site?.office_address ?? ''} className={`${field} h-10`} />
+        </label>
+      </div>
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" name="takes_owners" defaultChecked={site?.takes_owners ?? true} className="mt-0.5 size-5 accent-[var(--action)]" />
+        <span><span className="block font-medium">Let owners ask me to sell or let their home</span><span className="block text-muted-foreground">Adds a page with a form. Their requests appear under Owners.</span></span>
+      </label>
+
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? 'Saving…' : 'Save website'}

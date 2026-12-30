@@ -1,0 +1,79 @@
+import type { Metadata } from 'next'
+import { headers } from 'next/headers'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { MessageCircle, Phone } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+import { SavedLink } from '@/components/site/saved'
+import { readSite } from '@/lib/site/read'
+import { whatsappNumber } from '@/lib/site/types'
+
+export const dynamic = 'force-dynamic'
+
+type Props = { children: ReactNode; params: Promise<{ agency: string }> }
+
+export async function generateMetadata(): Promise<Metadata> {
+  // The picture beside a shared link needs a full address
+  const from = await headers()
+  const host = from.get('x-forwarded-host') ?? from.get('host')
+  return host ? { metadataBase: new URL(`${/^(localhost|127\.)/.test(host) ? 'http' : 'https'}://${host}`) } : {}
+}
+
+export default async function AgencyLayout({ children, params }: Props) {
+  const site = await readSite((await params).agency)
+  if (!site) notFound()
+  const base = `/${site.slug}`
+  const call = site.phone ? `tel:${site.phone.replace(/[^\d+]/g, '')}` : null
+  const chat = site.whatsapp ? `https://wa.me/${whatsappNumber(site.whatsapp)}` : null
+  const links = [
+    ['Homes', `${base}/homes`],
+    ...(site.projects.length ? [['Projects', `${base}#projects`]] : []),
+    ...(site.takes_owners ? [['Sell or let', `${base}/sell`]] : []),
+    ['About', `${base}#about`],
+  ] as [string, string][]
+
+  return (
+    <div className="min-h-screen bg-brand-cream pb-20 text-brand-navy md:pb-0">
+      <header className="sticky top-0 z-30 border-b border-brand-navy/10 bg-brand-cream/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
+          <Link href={base} className="min-w-0 truncate text-lg font-bold tracking-tight">{site.name}</Link>
+          <nav aria-label="Website" className="flex items-center gap-6 text-sm font-semibold">
+            {links.map(([label, href]) => <Link key={href} href={href} className="hidden hover:underline md:block">{label}</Link>)}
+            <SavedLink base={base} />
+            {call ? <a href={call} className="hidden h-10 items-center gap-2 rounded-lg bg-action px-4 text-white! hover:bg-action-hover md:inline-flex"><Phone className="size-4" aria-hidden="true" />{site.phone}</a> : null}
+          </nav>
+        </div>
+        <nav aria-label="Pages" className="flex justify-between border-t border-brand-navy/10 px-5 text-sm font-semibold sm:justify-start sm:gap-8 sm:px-8 md:hidden">
+          {links.map(([label, href]) => <Link key={href} href={href} className="flex h-11 items-center">{label}</Link>)}
+        </nav>
+      </header>
+
+      {children}
+
+      <footer className="bg-brand-navy-deep text-white/75">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 text-sm leading-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <p className="text-lg font-bold text-white">{site.name}</p>
+            {site.office_address ? <p className="mt-2 max-w-xs whitespace-pre-line">{site.office_address}</p> : null}
+            {site.rera_number ? <p className="mt-2 break-words">RERA agent registration {site.rera_number}</p> : null}
+          </div>
+          <ul>{links.map(([label, href]) => <li key={href}><Link href={href} className="hover:text-white hover:underline">{label}</Link></li>)}</ul>
+          <ul>
+            {call ? <li><a href={call} className="hover:text-white hover:underline">{site.phone}</a></li> : null}
+            {chat ? <li><a href={chat} target="_blank" rel="noreferrer" className="hover:text-white hover:underline">WhatsApp</a></li> : null}
+            {site.email ? <li><a href={`mailto:${site.email}`} className="break-all hover:text-white hover:underline">{site.email}</a></li> : null}
+          </ul>
+          <p className="border-t border-white/10 pt-6 sm:col-span-2 lg:col-span-3">Prices and availability can change. Please confirm with us before you decide. Website by <Link href="/" className="font-semibold text-white hover:underline">Jaagta</Link></p>
+        </div>
+      </footer>
+
+      {call || chat ? (
+        <nav aria-label="Contact" className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-brand-navy/10 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+          {chat ? <a href={chat} target="_blank" rel="noreferrer" className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-brand-gold font-semibold text-brand-navy-deep!"><MessageCircle className="size-5" aria-hidden="true" />WhatsApp</a> : null}
+          {call ? <a href={call} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-brand-navy/20 font-semibold"><Phone className="size-5" aria-hidden="true" />Call</a> : null}
+        </nav>
+      ) : null}
+    </div>
+  )
+}

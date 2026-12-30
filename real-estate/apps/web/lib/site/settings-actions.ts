@@ -22,6 +22,9 @@ export async function saveSite(_previous: SiteSettingsState, form: FormData): Pr
     if (text(name) && (digits < 10 || digits > 15)) return failed(`Check the ${name === 'phone' ? 'phone' : 'WhatsApp'} number.`)
   }
 
+  const since = Number(text('agent_since'))
+  if (text('agent_since') && !(since >= 1950 && since <= new Date().getFullYear())) return failed('Check the year you started.')
+
   const values = {
     slug,
     is_published: form.get('is_published') === 'on',
@@ -32,6 +35,11 @@ export async function saveSite(_previous: SiteSettingsState, form: FormData): Pr
     whatsapp: text('whatsapp') || null,
     email: text('email') || null,
     rera_number: text('rera_number') || null,
+    agent_name: text('agent_name') || null,
+    agent_since: since || null,
+    languages: text('languages') || null,
+    office_address: text('office_address') || null,
+    takes_owners: form.get('takes_owners') === 'on',
   }
 
   const { data: existing, error: readError } = await backend.from('agency_sites').select('tenant_id').maybeSingle()
@@ -48,4 +56,27 @@ export async function saveSite(_previous: SiteSettingsState, form: FormData): Pr
 
   revalidatePath('/dashboard/website')
   return { ok: true, message: values.is_published ? 'Saved. Your website is online.' : 'Saved. Your website is still hidden.' }
+}
+
+type Kind = 'site_areas' | 'site_questions'
+const FIELDS = { site_areas: ['name', 'about'], site_questions: ['question', 'answer'] } as const
+
+async function saveEntry(kind: Kind, id: string | null, form: FormData): Promise<SiteSettingsState> {
+  const values = Object.fromEntries(FIELDS[kind].map((name) => [name, String(form.get(name) ?? '').trim()]))
+  const table = (await createClient()).from(kind) as any
+  const { data, error } = await (id ? table.update(values).eq('id', id) : table.insert(values)).select('id')
+  if (error) return failed(error.code === '23505' ? 'You already have this area.' : error.code === '42501' ? NOT_CHANGED : error.code === '23514' ? 'Fill in both, and keep them shorter.' : error.message)
+  if (!data?.length) return failed(NOT_CHANGED)
+  revalidatePath('/dashboard/website')
+  return { ok: true, message: 'Saved.' }
+}
+export const saveArea = async (id: string | null, _: SiteSettingsState, form: FormData) => saveEntry('site_areas', id, form)
+export const saveQuestion = async (id: string | null, _: SiteSettingsState, form: FormData) => saveEntry('site_questions', id, form)
+
+export async function removeEntry(kind: Kind, id: string): Promise<SiteSettingsState> {
+  if (!(kind in FIELDS)) return failed(NOT_CHANGED)
+  const { data, error } = await (await createClient()).from(kind).delete().eq('id', id).select('id')
+  if (error || !data?.length) return failed(error?.message ?? NOT_CHANGED)
+  revalidatePath('/dashboard/website')
+  return { ok: true, message: '' }
 }

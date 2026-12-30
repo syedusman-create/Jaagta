@@ -177,9 +177,7 @@ export function InventoryList({
                   </td>
 
                   <td className="px-4 py-3 font-medium">
-                    {formatCurrency(
-                      item.asking_price,
-                    )}
+                    {formatCurrency(item.listing?.asking_price ?? item.listing?.rent_amount ?? item.asking_price)}{item.listing?.rent_amount && !item.listing.asking_price ? ' a month' : ''}
                   </td>
 
                   <td className="px-4 py-3">

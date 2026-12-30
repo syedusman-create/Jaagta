@@ -430,11 +430,11 @@ export default async function LeadDetailPage({
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="font-semibold">
-                  Recommendations
+                  Homes that match
                 </h2>
 
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Refresh property matches using the current requirement.
+                  Compares what the buyer wants with your available homes.
                 </p>
               </div>
 
@@ -451,7 +451,7 @@ export default async function LeadDetailPage({
                   type="submit"
                   className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-accent"
                 >
-                  Refresh
+                  Find homes
                 </button>
               </form>
             </div>
@@ -459,7 +459,7 @@ export default async function LeadDetailPage({
 
           <div className="rounded-xl border bg-card p-5">
             <h2 className="mb-4 font-semibold">
-              Share properties
+              Send homes on WhatsApp
             </h2>
 
             <ShareMatches

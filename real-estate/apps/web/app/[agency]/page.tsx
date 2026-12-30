@@ -1,133 +1,171 @@
-import { cache } from 'react'
 import type { Metadata } from 'next'
+import { ArrowRight, MessageCircle } from 'lucide-react'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { MessageCircle, Phone } from 'lucide-react'
 
-import { createPublicClient } from '@/lib/backend/public'
-import { whatsappNumber, type AgencySite } from '@/lib/site/types'
-import { HomesAndEnquiry } from '@/components/site/homes-and-enquiry'
-
-export const dynamic = 'force-dynamic'
+import { EnquiryForm } from '@/components/site/forms'
+import { HomeCard } from '@/components/site/home-card'
+import { SearchForm } from '@/components/site/search-form'
+import { photoUrl } from '@/lib/photos/url'
+import { readSite } from '@/lib/site/read'
+import { homePlace, homePrice, homeTitle, isRental, PROJECT_STATUS, siteAreas, whatsappNumber } from '@/lib/site/types'
+import { cn } from '@/lib/utils'
 
 type Props = { params: Promise<{ agency: string }> }
 
-const getSite = cache(async (slug: string) => {
-  if (!/^[a-z0-9-]{3,40}$/i.test(slug)) return null
-  const { data, error } = await createPublicClient().rpc('agency_site', { p_slug: slug })
-  if (error) throw new Error('This website could not be loaded. Please try again.')
-  return data as AgencySite | null
-})
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const site = await getSite((await params).agency)
+  const site = await readSite((await params).agency)
   if (!site) return {}
   const description = site.headline ?? `Homes for sale and rent from ${site.name}`
-  return {
-    title: { absolute: site.name },
-    description,
-    openGraph: { title: site.name, description, type: 'website' },
-  }
+  const photo = site.homes.find((home) => home.photos.length)?.photos[0]
+  return { title: { absolute: site.name }, description, openGraph: { title: site.name, description, type: 'website', ...(photo ? { images: [photoUrl(photo, 'small')] } : {}) } }
 }
 
-export default async function AgencySitePage({ params }: Props) {
-  const site = await getSite((await params).agency)
-  if (!site) notFound()
+const wrap = 'mx-auto max-w-7xl px-5 sm:px-8'
+const heading = 'text-3xl font-bold tracking-[-0.03em] text-balance sm:text-[2.6rem] sm:leading-[1.1]'
+const more = 'inline-flex items-center gap-2 font-semibold text-brand-gold-dark hover:underline'
 
-  const call = site.phone ? `tel:${site.phone.replace(/[^\d+]/g, '')}` : null
-  const chat = site.whatsapp ? `https://wa.me/${whatsappNumber(site.whatsapp)}` : null
+export default async function AgencySitePage({ params }: Props) {
+  const site = await readSite((await params).agency)
+  if (!site) notFound()
+  const base = `/${site.slug}`
+  const areas = siteAreas(site)
+  const both = site.homes.some(isRental) && site.homes.some((home) => !isRental(home))
+  const cover = site.homes.find((home) => home.photos.length)
+  const shown = site.homes.slice(0, 5)
+  const agent = site.agent_name ?? site.name
+  const years = site.agent_since ? new Date().getFullYear() - site.agent_since : 0
+  const facts = [['Working here since', site.agent_since ? `${site.agent_since}${years > 1 ? `, ${years} years` : ''}` : ''], ['Speaks', site.languages], ['RERA registration', site.rera_number], ['Office', site.office_address]].filter((one): one is [string, string] => Boolean(one[1]))
+  const questions = [
+    ...site.questions,
+    ...(site.homes.length ? [{ question: 'How do I visit a home?', answer: `Open the home, choose a day and a time of day, and leave your number. ${site.name} calls you to confirm the exact time.` }] : []),
+    { question: 'Can you look for a home that isn’t on this website?', answer: 'Yes. Leave your number below and say what you need: the area, the number of bedrooms and your budget.' },
+    ...(site.projects.some((one) => one.rera_number) ? [{ question: 'How do I check a project?', answer: 'Look up its RERA number, shown on the project’s page, on the RERA website of your state. It lists the approvals, the plans and the date the builder promised.' }] : []),
+  ]
 
   return (
-    <div className="min-h-screen bg-brand-cream pb-20 text-brand-navy sm:pb-0">
-      <header className="bg-brand-navy text-brand-ivory">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="flex min-h-16 items-center justify-between gap-4 border-b border-white/10 py-4">
-            <span className="text-base font-bold tracking-tight">{site.name}</span>
-            {call ? (
-              <a href={call} className="hidden text-sm font-semibold text-brand-gold-light! hover:underline sm:block">
-                {site.phone}
-              </a>
-            ) : null}
-          </div>
-
-          <div className="py-14 sm:py-24">
-            <h1 className="max-w-4xl text-balance text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-brand-ivory sm:text-6xl">
-              {site.headline ?? `Find your next home with ${site.name}`}
-            </h1>
-            {site.areas ? <p className="mt-5 max-w-2xl text-lg leading-8 text-white/75">{site.areas}</p> : null}
-
-            {call || chat ? (
-              <div className="mt-9 hidden gap-3 sm:flex">
-                {chat ? (
-                  <a
-                    href={chat}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex h-12 items-center gap-2 rounded-lg bg-brand-gold px-6 font-semibold text-brand-navy-deep! hover:bg-brand-gold-light"
-                  >
-                    <MessageCircle className="size-5" aria-hidden="true" /> WhatsApp
-                  </a>
-                ) : null}
-                {call ? (
-                  <a
-                    href={call}
-                    className="inline-flex h-12 items-center gap-2 rounded-lg border border-white/30 px-6 font-semibold hover:bg-white/10"
-                  >
-                    <Phone className="size-5" aria-hidden="true" /> Call
-                  </a>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
+    <main>
+      <section className="relative isolate flex min-h-[min(46rem,86svh)] flex-col justify-end overflow-hidden bg-brand-navy text-white">
+        {cover ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photoUrl(cover.photos[0]!)} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-brand-navy-deep via-brand-navy-deep/55 to-brand-navy-deep/10" />
+          </>
+        ) : null}
+        <div className={`${wrap} w-full pt-32 pb-6 sm:pb-10`}>
+          <h1 className="max-w-4xl text-[2.6rem] leading-[1.04] font-bold tracking-[-0.04em] text-balance break-words text-white sm:text-7xl">{site.headline ?? `Find your next home with ${site.name}`}</h1>
+          {site.areas ? <p className="mt-4 max-w-2xl text-lg leading-8 text-white/85">{site.areas}</p> : null}
+          {site.homes.length ? <div className="mt-8 rounded-2xl bg-white p-4 shadow-2xl sm:p-5"><SearchForm base={base} areas={areas.filter((one) => one.homes).map((one) => one.name)} both={both} /></div> : null}
+          {cover ? <p className="mt-4 text-sm text-white/80">In the picture: <Link href={`${base}/homes/${cover.id}`} className="font-semibold text-white underline underline-offset-4">{homeTitle(cover)}, {cover.project}, {homePrice(cover)}</Link></p> : null}
         </div>
-      </header>
+      </section>
 
-      <HomesAndEnquiry site={site} />
+      {shown.length ? (
+        <section className={`${wrap} py-16 sm:py-24`}>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className={heading}>Homes on offer now</h2>
+            <Link href={`${base}/homes`} className={more}>{site.homes.length > 1 ? `See all ${site.homes.length}` : 'See the home'} <ArrowRight className="size-4" aria-hidden="true" /></Link>
+          </div>
+          <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-6">
+            {shown.map((home, index) => {
+              // Two large ones, then a row of three. With fewer homes, a row that fills up.
+              const wide = shown.length === 5 ? index < 2 : shown.length !== 3
+              return <li key={home.id} className={wide ? 'lg:col-span-3' : 'lg:col-span-2'}><HomeCard base={base} home={home} large={wide} /></li>
+            })}
+          </ul>
+        </section>
+      ) : (
+        <section className={`${wrap} pt-16 sm:pt-24`}><h2 className={heading}>No homes are listed here right now</h2><p className="mt-4 max-w-xl text-lg leading-8 text-brand-navy/75">Leave your number below and say what you are looking for. We call you when one fits.</p></section>
+      )}
 
-      {site.about ? (
-        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">About {site.name}</h2>
-          <p className="mt-4 max-w-2xl whitespace-pre-line text-base leading-8 text-brand-navy/75">{site.about}</p>
+      {site.projects.length ? (
+        <section id="projects" className="scroll-mt-28 md:scroll-mt-16 border-t border-brand-navy/10">
+          <div className={`${wrap} grid gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
+            <div><h2 className={heading}>By project</h2><p className="mt-4 max-w-sm leading-7 text-brand-navy/75">See which floors have a home on offer, what is nearby, and the RERA number to check.</p></div>
+            <ul className="border-t border-brand-navy/15">
+              {site.projects.map((project) => {
+                const homes = site.homes.filter((home) => home.project_id === project.id)
+                const photo = homes.find((home) => home.photos.length)?.photos[0]
+                return (
+                  <li key={project.id} className="border-b border-brand-navy/15">
+                    <Link href={`${base}/projects/${project.slug}`} className="group flex items-center gap-5 py-5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {photo ? <img src={photoUrl(photo, 'small')} alt="" loading="lazy" className="size-20 shrink-0 rounded-lg object-cover sm:h-24 sm:w-32" /> : null}
+                      <span className="min-w-0 flex-1"><span className="block text-xl font-bold tracking-tight group-hover:underline sm:text-2xl">{project.name}</span><span className="block leading-7 text-brand-navy/75">{[homePlace(project), PROJECT_STATUS[project.status]].filter(Boolean).join('. ')}</span></span>
+                      <span className="hidden shrink-0 font-semibold sm:block">{homes.length} home{homes.length === 1 ? '' : 's'}</span>
+                      <ArrowRight className="size-5 shrink-0 text-brand-gold-dark transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
         </section>
       ) : null}
 
-      <footer className="border-t border-brand-navy/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-brand-navy/70 sm:px-8">
-          <p className="font-semibold text-brand-navy">{site.name}</p>
-          {site.rera_number ? <p>RERA agent registration: {site.rera_number}</p> : null}
-          {site.email ? (
-            <a href={`mailto:${site.email}`} className="w-fit hover:underline">
-              {site.email}
-            </a>
-          ) : null}
-          <p>Prices and availability can change. Please confirm with us before you decide.</p>
-        </div>
-      </footer>
-
-      {call || chat ? (
-        <nav
-          aria-label="Contact"
-          className="fixed inset-x-0 bottom-0 z-10 flex gap-2 border-t border-brand-navy/10 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden"
-        >
-          {chat ? (
-            <a
-              href={chat}
-              target="_blank"
-              rel="noreferrer"
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-brand-gold font-semibold text-brand-navy-deep"
-            >
-              <MessageCircle className="size-5" aria-hidden="true" /> WhatsApp
-            </a>
-          ) : null}
-          {call ? (
-            <a
-              href={call}
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-brand-navy/20 font-semibold"
-            >
-              <Phone className="size-5" aria-hidden="true" /> Call
-            </a>
-          ) : null}
-        </nav>
+      {areas.some((one) => one.about) ? (
+        <section id="areas" className="scroll-mt-28 md:scroll-mt-16 bg-brand-ivory">
+          <div className={`${wrap} py-16 sm:py-24`}>
+            <h2 className={heading}>What the areas are like</h2>
+            <ul className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
+              {areas.filter((one) => one.about).map((area) => (
+                <li key={area.name} className="border-t-2 border-brand-navy pt-5">
+                  <h3 className="text-xl font-bold tracking-tight">{area.name}</h3>
+                  <p className="mt-2 leading-7 whitespace-pre-line text-brand-navy/80">{area.about}</p>
+                  {area.homes ? <Link href={`${base}/homes?area=${encodeURIComponent(area.name)}`} className={`${more} mt-4`}>{area.homes} home{area.homes === 1 ? '' : 's'} in {area.name} <ArrowRight className="size-4" aria-hidden="true" /></Link> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       ) : null}
-    </div>
+
+      {site.about || facts.length ? (
+        <section id="about" className="scroll-mt-28 md:scroll-mt-16">
+          <div className={cn(wrap, 'grid items-start gap-10 py-16 sm:py-24 lg:gap-20', site.portrait && 'md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]')}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {site.portrait ? <img src={photoUrl(site.portrait)} alt={agent} loading="lazy" className="aspect-[4/5] w-full rounded-2xl object-cover object-top" /> : null}
+            <div>
+              <h2 className={heading}>{site.agent_name ? `You deal with ${site.agent_name}` : `About ${site.name}`}</h2>
+              {site.about ? <p className="mt-6 max-w-2xl text-lg leading-8 whitespace-pre-line text-brand-navy/85">{site.about}</p> : null}
+              {facts.length ? <dl className="mt-8 grid max-w-2xl gap-x-10 gap-y-5 border-t border-brand-navy/15 pt-6 sm:grid-cols-2">{facts.map(([label, value]) => <div key={label}><dt className="text-sm text-brand-navy/70">{label}</dt><dd className="font-semibold break-words whitespace-pre-line">{value}</dd></div>)}</dl> : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {site.takes_owners ? (
+        <section className="bg-brand-gold">
+          <div className={`${wrap} flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-12 sm:py-16`}>
+            <div><h2 className="text-3xl font-bold tracking-[-0.03em] text-brand-navy-deep sm:text-4xl">Selling or letting a home?</h2><p className="mt-2 max-w-xl text-lg leading-8 text-brand-navy-deep/85">Tell us about it, and {agent} calls you.</p></div>
+            <Link href={`${base}/sell`} className="inline-flex h-13 items-center rounded-lg bg-brand-navy px-7 text-base font-semibold text-white! hover:bg-brand-navy-soft">Tell us about your home</Link>
+          </div>
+        </section>
+      ) : null}
+
+      <section className={`${wrap} grid gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
+        <h2 className={heading}>Questions people ask</h2>
+        <div className="divide-y divide-brand-navy/15 border-y border-brand-navy/15">
+          {questions.map((one) => (
+            <details key={one.question} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">{one.question}<span aria-hidden="true" className="text-2xl leading-none font-normal text-brand-gold-dark transition-transform group-open:rotate-45">+</span></summary>
+              <p className="max-w-2xl pb-6 leading-7 whitespace-pre-line text-brand-navy/80">{one.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section id="enquiry" className="scroll-mt-28 md:scroll-mt-16 bg-brand-ivory">
+        <div className={`${wrap} grid gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20`}>
+          <div>
+            <h2 className={heading}>Tell us what you need</h2>
+            <p className="mt-4 max-w-md text-lg leading-8 text-brand-navy/80">The area, the number of bedrooms and your budget are enough to start. Your name and number go to {site.name} only.</p>
+            {site.whatsapp ? <a href={`https://wa.me/${whatsappNumber(site.whatsapp)}`} target="_blank" rel="noreferrer" className="mt-6 inline-flex h-12 items-center gap-2 rounded-lg border border-brand-navy/25 bg-white px-5 font-semibold hover:border-brand-navy/60"><MessageCircle className="size-5" aria-hidden="true" />Write on WhatsApp</a> : null}
+          </div>
+          <EnquiryForm slug={site.slug} name={site.name} />
+        </div>
+      </section>
+    </main>
   )
 }

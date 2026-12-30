@@ -1,10 +1,12 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { headers } from 'next/headers'
 
 import type { Tables } from '@realestate-crm/database'
 
 import { createClient } from '@/lib/backend/server'
+import { whatsappNumber } from '@/lib/site/types'
 import type {
   Recommendation,
   ShareMatchesState,
@@ -16,6 +18,7 @@ type MatchRow = {
   unit_id: string
   unit_number: string
   listing_id: string | null
+  on_website: boolean
   price: number | null
   bedrooms: number | null
   bathrooms: number | null
@@ -191,7 +194,7 @@ export async function shareMatchedProperties(
       ? backend
           .from('listings')
           .select(
-            'id, unit_id, asking_price, rent_amount, status',
+            'id, unit_id, asking_price, rent_amount, status, show_on_website',
           )
           .in('id', listingIds)
       : Promise.resolve({
@@ -202,6 +205,7 @@ export async function shareMatchedProperties(
             | 'asking_price'
             | 'rent_amount'
             | 'status'
+            | 'show_on_website'
           >[],
           error: null,
         }),
@@ -316,6 +320,7 @@ export async function shareMatchedProperties(
       unit_id: unit.id,
       unit_number: unit.unit_number,
       listing_id: listing?.id ?? null,
+      on_website: Boolean(listing?.show_on_website && listing.status === 'active' && unit.status === 'available'),
       price:
         listing?.rent_amount ??
         listing?.asking_price ??
@@ -347,32 +352,19 @@ export async function shareMatchedProperties(
     }
   }
 
+  // A link to the home's own page when it is on the website. The unit number stays out.
+  const { data: site } = await backend.from('agency_sites').select('slug, is_published').maybeSingle()
+  const from = await headers()
+  const host = from.get('x-forwarded-host') ?? from.get('host')
   const messageBody = [
-    'Hi! Based on your requirement, here are a few property options I shortlisted for you:',
+    `Hello, here ${verified.length === 1 ? 'is a home' : `are ${verified.length} homes`} that may suit you:`,
     '',
-    ...verified.map(
-      (match, index) => {
-        const details = [
-          `Unit ${match.unit_number}`,
-          match.bedrooms != null
-            ? `${match.bedrooms} BHK`
-            : null,
-          match.area_sqft != null
-            ? `${Number(match.area_sqft).toLocaleString('en-IN')} sq ft`
-            : null,
-          match.facing
-            ? `${match.facing} facing`
-            : null,
-          formatMoney(match.price),
-        ]
-          .filter(Boolean)
-          .join(' · ')
-
-        return `${index + 1}. ${match.project_name} — ${details}`
-      },
-    ),
+    ...verified.flatMap((match, index) => [
+      `${index + 1}. ${[match.bedrooms ? `${match.bedrooms} BHK` : null, match.project_name].filter(Boolean).join(', ')}, ${formatMoney(match.price)}`,
+      ...(site?.is_published && match.on_website && host ? [`https://${host}/${site.slug}/homes/${match.listing_id}`] : []),
+    ]),
     '',
-    'Let me know which ones you would like to explore. I can arrange a site visit and share more details.',
+    'Which of these would you like to visit?',
   ].join('\n')
 
   const { data: share, error: shareError } =
@@ -453,7 +445,7 @@ export async function shareMatchedProperties(
   )
 
   const whatsappUrl =
-    `https://wa.me/${phone.replace(/^\+/, '')}` +
+    `https://wa.me/${whatsappNumber(phone)}` +
     `?text=${encodeURIComponent(messageBody)}`
 
   return {

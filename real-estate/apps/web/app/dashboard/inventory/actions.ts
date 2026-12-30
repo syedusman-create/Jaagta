@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/backend/server'
+import { emptyPhotoTrash } from '@/lib/photos/trash'
 import { NOT_CHANGED } from '@/lib/backend/messages'
 import { hasPermission } from '@/lib/auth/permissions'
 import { normalizeCrmRole } from '@/lib/auth/roles'
@@ -752,6 +753,7 @@ export async function updateListing(
         available_from: availableFrom,
         show_on_website:
           formData.get('show_on_website') === 'on',
+        is_featured: formData.get('is_featured') === 'on',
         furnishing:
           String(
             formData.get(
@@ -896,6 +898,7 @@ export async function createListing(
             ).trim() || null,
           show_on_website:
             formData.get('show_on_website') === 'on',
+          is_featured: formData.get('is_featured') === 'on',
           furnishing:
             String(
               formData.get(
@@ -942,4 +945,21 @@ export async function createListing(
           : 'Unable to create listing.',
     }
   }
+}
+/** Only for a home added by mistake. One with a history is taken off the market instead. */
+export async function deleteUnit(unitId: string): Promise<InventoryActionState> {
+  const backend = await createClient()
+  const used = await Promise.all(
+    (['deals', 'site_visit_homes', 'property_interactions'] as const).map((table) => backend.from(table).select('unit_id', { count: 'exact', head: true }).eq('unit_id', unitId)),
+  )
+  const failed = used.find((one) => one.error)?.error
+  if (failed) return { ok: false, message: failed.message }
+  if (used.some((one) => one.count)) return { ok: false, message: 'Buyers have seen or been offered this home, so it stays. Set its status to Off market instead.' }
+
+  const { data, error } = await backend.from('units').delete().eq('id', unitId).select('id')
+  if (error) return { ok: false, message: error.code === '23503' ? 'This home is used elsewhere. Set its status to Off market instead.' : error.message }
+  if (!data?.length) return { ok: false, message: NOT_CHANGED }
+  await emptyPhotoTrash()
+  revalidatePath('/dashboard/inventory')
+  return { ok: true, message: 'Deleted.' }
 }

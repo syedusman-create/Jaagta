@@ -6,6 +6,7 @@ import { useActionState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 
+import { whatsappNumber } from '@/lib/site/types'
 import type {
   Recommendation,
   ShareMatchesState,
@@ -58,7 +59,7 @@ export default function ShareMatches({
   }
 
   const directWhatsApp = phone
-    ? `https://wa.me/${phone.replace(/^\+/, '')}`
+    ? `https://wa.me/${whatsappNumber(phone)}`
     : null
 
   return (
@@ -100,15 +101,7 @@ export default function ShareMatches({
                     </div>
 
                     <div className="mt-1 text-sm text-muted-foreground">
-                      {match.unit_number ?? 'Matched property'}
-                      {' · '}
-                      {match.bedrooms ?? '—'} BHK
-                      {' · '}
-                      {match.area_sqft
-                        ? `${Number(match.area_sqft).toLocaleString('en-IN')} sq ft`
-                        : 'Area —'}
-                      {' · '}
-                      {formatMoney(match.price)}
+                      {[match.unit_number, match.bedrooms ? `${match.bedrooms} BHK` : null, match.area_sqft ? `${Number(match.area_sqft).toLocaleString('en-IN')} sq ft` : null, formatMoney(match.price)].filter(Boolean).join(', ')}
                     </div>
 
                     {match.location_name && (
@@ -131,7 +124,7 @@ export default function ShareMatches({
         >
           {pending
             ? 'Preparing…'
-            : 'Create WhatsApp share'}
+            : 'Write the WhatsApp message'}
         </Button>
 
         {directWhatsApp && (
@@ -165,7 +158,7 @@ export default function ShareMatches({
           rel="noreferrer"
           className="inline-flex text-sm font-medium text-primary hover:underline"
         >
-          Open WhatsApp with selected properties →
+          Open WhatsApp with these homes
         </a>
       )}
     </ActionForm>

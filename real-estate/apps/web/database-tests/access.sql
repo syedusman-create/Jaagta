@@ -369,5 +369,61 @@ select pg_temp.login('chetan');
 select pg_temp.ok('the visit and its reminder go with the buyer', (select agent_id = 'chetan' from public.visit_list where id = pg_temp.id('visit3'))
   and (select count(*) = 1 from public.tasks where visit_id = pg_temp.id('visit3') and status = 'pending' and assigned_to = 'chetan'));
 
+-- The full website: areas, questions, featured homes, floor plans, visit requests and owners
+select pg_temp.login('asha');
+update public.agency_sites set agent_name = 'Asha Demo', portrait = '00000000-0000-4000-8000-000000000001';
+insert into public.site_areas (name, about) values ('Whitefield', 'Close to the offices.');
+insert into public.site_questions (question, answer) values ('Do buyers pay a fee?', 'Ask us.');
+select pg_temp.refused('the same area twice', $$insert into public.site_areas (name) values ('whitefield')$$);
+insert into ids select 'site project', u.project_id from public.units u where u.id = pg_temp.id('unit-A-101');
+update public.projects set amenities = '{Pool,Lift}', nearby = '{"Metro: 1.2 km"}' where id = pg_temp.id('site project');
+select public.set_project_names(pg_temp.id('site project'), ' Hoodi  Circle ', 'Demo Builders');
+select public.set_project_names(pg_temp.id('site project'), 'hoodi circle', 'demo builders');
+select pg_temp.ok('an area or builder typed twice is added once', (select count(*) = 1 from public.locations where lower(name) = 'hoodi circle') and (select count(*) = 1 from public.developers where lower(name) = 'demo builders'));
+update public.home_photos set kind = 'plan' where id = pg_temp.id('photo1');
+update public.listings set is_featured = true where id = pg_temp.id('listing');
+select pg_temp.login('bala');
+select pg_temp.refused('another agency edits an area', $$update public.site_areas set about = 'x'$$);
+select pg_temp.refused('another agency removes a question', 'delete from public.site_questions');
+select pg_temp.refused('another agency moves a project', format('select public.set_project_names(%L, ''X'', '''')', pg_temp.id('site project')));
+select pg_temp.login('chetan');
+select pg_temp.refused('an agent edits the questions', $$update public.site_questions set answer = 'x'$$);
+select pg_temp.login(null); set role anon;
+select pg_temp.ok('a visitor sees the agent, areas, questions and project', (select s->>'agent_name' = 'Asha Demo' and s->'area_guides'->0->>'name' = 'Whitefield'
+  and jsonb_array_length(s->'questions') = 1 and jsonb_array_length(s->'projects') = 1 and s->'projects'->0->'amenities' = '["Pool","Lift"]' and s->'projects'->0->>'locality' ilike 'hoodi circle' from public.agency_site('asha-homes') s));
+select pg_temp.ok('a floor plan is apart from the photos', (select s->'homes'->0->'photos' = jsonb_build_array(pg_temp.id('photo2')) and s->'homes'->0->'plans' = jsonb_build_array(pg_temp.id('photo1')) from public.agency_site('asha-homes') s));
+select pg_temp.ok('the full website still has no unit number, buyer or own price', (select s::text !~ 'A-101|A-102|Asha buyer|Draft home|9000000|tenant' from public.agency_site('asha-homes') s));
+select pg_temp.refused('a visit request in the past', format('select public.request_visit(''asha-homes'', ''Nila'', ''9811100000'', %L, current_date - 2, ''morning'')', pg_temp.id('listing')));
+select pg_temp.refused('a visit request at an unknown time', format('select public.request_visit(''asha-homes'', ''Nila'', ''9811100000'', %L, current_date + 2, ''night'')', pg_temp.id('listing')));
+select public.request_visit('asha-homes', 'Nila', '9811100000', pg_temp.id('listing'), current_date + 2, 'morning', 'With my parents');
+select public.send_owner_enquiry('asha-homes', 'Omkar', '98222 00000', 'let', '2 BHK flat', 'Hoodi');
+select pg_temp.refused('an owner who wants something else', $$select public.send_owner_enquiry('asha-homes', 'Omkar', '9822200000', 'swap', '', '')$$);
+select pg_temp.refused('a visitor reads the owners', 'select * from public.owner_enquiries');
+select pg_temp.refused('a visitor reads the deleted photos', 'select * from public.photo_trash()');
+reset role; set role authenticated;
+select pg_temp.login('asha');
+select pg_temp.ok('the visit request reaches the inbox', (select message like 'Would like to visit on %, in the morning.%With my parents' from public.enquiry_inbox where buyer_name = 'Nila'));
+select pg_temp.ok('the owner is listed, with a task and no buyer', (select count(*) = 1 and min(assigned_to) = 'asha' from public.owner_enquiries)
+  and exists (select 1 from public.tasks where title = 'Call Omkar, who wants to let a home') and not exists (select 1 from public.people where display_name = 'Omkar'));
+update public.owner_enquiries set status = 'talking', notes = 'Called';
+select pg_temp.refused('changing who the owner is', $$update public.owner_enquiries set phone = '1'$$);
+select pg_temp.login('chetan');
+select pg_temp.ok('an agent does not see the owners of others', (select count(*) = 0 from public.owner_enquiries));
+select pg_temp.login('bala');
+select pg_temp.ok('nor does another agency', (select count(*) = 0 from public.owner_enquiries));
+select pg_temp.login('asha');
+delete from public.home_photos where id = pg_temp.id('photo1');
+update public.agency_sites set portrait = null;
+select pg_temp.ok('a deleted photo and an old portrait wait for the clean-up', (select count(*) = 2 from public.photo_trash()));
+select pg_temp.login('bala');
+select pg_temp.ok('another agency does not see them', (select count(*) = 0 from public.photo_trash()));
+select public.empty_photo_trash(pg_temp.id('photo1')::text);
+select pg_temp.login('asha');
+select pg_temp.ok('or empty them', (select count(*) = 2 from public.photo_trash()));
+select public.empty_photo_trash((select string_agg(x::text, ',') from public.photo_trash() x));
+select pg_temp.ok('the owner of the photos can', (select count(*) = 0 from public.photo_trash()));
+reset role;
+select pg_temp.ok('an owner''s enquiry alerts too', (select count(*) = 1 from private.enquiry_alerts where owner_id is not null));
+
 reset role;
 select pg_temp.ok('row security is on for every table', not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity));

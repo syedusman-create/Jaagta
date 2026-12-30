@@ -39,13 +39,13 @@ export async function sendEnquiryAlerts() {
     if (error) throw new Error(error.message)
 
     await Promise.all(
-      ((data ?? []) as (AlertDevice & { lead_id: string; buyer: string; home: string | null })[]).map(async (row) => {
+      ((data ?? []) as (AlertDevice & { lead_id: string | null; owner_wants: 'sell' | 'let' | null; buyer: string; home: string | null })[]).map(async (row) => {
         try {
           await sendAlert(row, {
-            title: `New enquiry from ${row.buyer}`,
-            body: row.home ? `About ${row.home}` : 'From your website',
-            path: `/dashboard/leads/${row.lead_id}`,
-            tag: row.lead_id,
+            title: row.owner_wants ? `${row.buyer} wants to ${row.owner_wants} a home` : `New enquiry from ${row.buyer}`,
+            body: row.home ? (row.owner_wants ? row.home : `About ${row.home}`) : 'From your website',
+            path: row.lead_id ? `/dashboard/leads/${row.lead_id}` : '/dashboard/owners',
+            tag: row.lead_id ?? row.buyer,
           })
         } catch (reason) {
           const status = (reason as { statusCode?: number }).statusCode

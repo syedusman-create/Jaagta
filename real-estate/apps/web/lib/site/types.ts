@@ -26,8 +26,37 @@ export type SiteHome = {
   carpet_area: number | null
   builtup_area: number | null
   super_builtup_area: number | null
+  balcony_area: number | null
+  featured: boolean
+  listed_at: string
+  project_id: string
   /** Ids for photoUrl(), cover first. */
   photos: string[]
+  /** Floor plans, also for photoUrl(). */
+  plans: string[]
+}
+
+export type SiteProject = {
+  id: string
+  slug: string
+  name: string
+  developer: string | null
+  property_type: Enums<'crm_property_type'>
+  status: Enums<'crm_project_status'>
+  locality: string | null
+  city: string | null
+  latitude: number | null
+  longitude: number | null
+  towers: number | null
+  floors: number | null
+  units: number | null
+  land_area: number | null
+  possession_date: string | null
+  rera_number: string | null
+  description: string | null
+  highlights: string | null
+  amenities: string[]
+  nearby: string[]
 }
 
 export type AgencySite = {
@@ -40,6 +69,15 @@ export type AgencySite = {
   whatsapp: string | null
   email: string | null
   rera_number: string | null
+  agent_name: string | null
+  agent_since: number | null
+  languages: string | null
+  office_address: string | null
+  takes_owners: boolean
+  portrait: string | null
+  area_guides: { name: string; about: string }[]
+  questions: { question: string; answer: string }[]
+  projects: SiteProject[]
   homes: SiteHome[]
 }
 
@@ -77,7 +115,7 @@ export function homeTitle(home: SiteHome) {
   return home.bedrooms ? `${home.bedrooms} BHK ${type.toLowerCase()}` : type
 }
 
-export function homePlace(home: SiteHome) {
+export function homePlace(home: { locality: string | null; city: string | null }) {
   return [home.locality, home.city].filter(Boolean).join(', ')
 }
 
@@ -121,4 +159,87 @@ export function siteAddress(value: string) {
     .replace(/[^a-z0-9]+/g, '-')
     .slice(0, 40)
     .replace(/^-+|-+$/g, '')
+}
+
+export const PROJECT_STATUS: Record<SiteProject['status'], string> = {
+  upcoming: 'Coming soon',
+  pre_launch: 'Before launch',
+  launched: 'Launched',
+  under_construction: 'Being built',
+  ready_to_move: 'Ready to move in',
+  completed: 'Completed',
+  sold_out: 'Sold out',
+  inactive: 'Not active',
+}
+
+/** What the price is for each square foot, on the smallest area we know. */
+export function pricePerFoot(home: SiteHome) {
+  const [area, kind] = home.carpet_area ? [home.carpet_area, 'carpet'] : home.builtup_area ? [home.builtup_area, 'built-up'] : [home.super_builtup_area, 'super built-up']
+  if (!home.price || !area || isRental(home)) return null
+  return `₹${Math.round(home.price / area).toLocaleString('en-IN')} a sq ft, on ${kind} area`
+}
+
+export function floorName(floor: number) {
+  return floor === 0 ? 'Ground floor' : floor < 0 ? `Basement ${-floor}` : `Floor ${floor}`
+}
+
+/** "Metro: 1.2 km" becomes a place and its distance in km, when it says one. */
+export function nearbyPlace(line: string) {
+  const [, name, amount, unit] = line.match(/^(.+?)\s*[:,-]\s*([\d.]+)\s*(km|m)\.?$/i) ?? []
+  if (!name || !amount) return { name: line, distance: null, km: null }
+  const km = Number(amount) / (unit!.toLowerCase() === 'm' ? 1000 : 1)
+  return Number.isFinite(km) ? { name, distance: `${amount} ${unit!.toLowerCase()}`, km } : { name: line, distance: null, km: null }
+}
+
+export function mapLink(project: SiteProject) {
+  const query = project.latitude !== null && project.longitude !== null ? `${project.latitude},${project.longitude}` : [project.name, project.locality, project.city].filter(Boolean).join(', ')
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+}
+
+export const BUDGETS = {
+  buy: [5_000_000, 7_500_000, 10_000_000, 15_000_000, 20_000_000, 30_000_000, 50_000_000, 100_000_000],
+  rent: [15_000, 25_000, 40_000, 60_000, 100_000, 200_000],
+}
+
+export type HomeSearch = { deal: '' | 'buy' | 'rent'; area: string; bhk: string; budget: string; sort: string; ids: string[] }
+
+export function readSearch(params: Record<string, string | string[] | undefined>): HomeSearch {
+  const one = (name: string) => { const value = params[name]; return (Array.isArray(value) ? value[0] : value)?.slice(0, 2000).trim() ?? '' }
+  const deal = one('deal')
+  return {
+    deal: deal === 'buy' || deal === 'rent' ? deal : '',
+    area: one('area'),
+    bhk: /^\d{1,2}$/.test(one('bhk')) ? one('bhk') : '',
+    budget: /^\d{4,10}$/.test(one('budget')) ? one('budget') : '',
+    sort: one('sort'),
+    ids: one('ids').split(',').filter((id) => /^[0-9a-f-]{36}$/.test(id)).slice(0, 30),
+  }
+}
+
+export function findHomes(homes: SiteHome[], search: HomeSearch) {
+  const cost = (home: SiteHome) => (isRental(home) ? home.rent : home.price)
+  const found = homes.filter((home) =>
+    (!search.ids.length || search.ids.includes(home.id)) &&
+    (!search.deal || (search.deal === 'rent') === isRental(home)) &&
+    (!search.area || home.locality?.toLowerCase() === search.area.toLowerCase()) &&
+    (!search.bhk || (search.bhk === '4' ? (home.bedrooms ?? 0) >= 4 : Math.floor(home.bedrooms ?? 0) === Number(search.bhk))) &&
+    // A budget means nothing across sales and rents, so it needs one of them. Prices on request stay in.
+    (!search.budget || !search.deal || cost(home) === null || cost(home)! <= Number(search.budget)))
+  if (search.sort === 'low') return found.toSorted((a, b) => (cost(a) ?? Infinity) - (cost(b) ?? Infinity))
+  if (search.sort === 'high') return found.toSorted((a, b) => (cost(b) ?? -1) - (cost(a) ?? -1))
+  if (search.sort === 'new') return found.toSorted((a, b) => b.listed_at.localeCompare(a.listed_at))
+  return found
+}
+
+/** Areas with a home on the website first, then those the agent only writes about. */
+export function siteAreas(site: AgencySite) {
+  const areas = new Map<string, { name: string; about: string; homes: number }>()
+  for (const guide of site.area_guides) areas.set(guide.name.toLowerCase(), { ...guide, homes: 0 })
+  for (const { locality } of site.homes) {
+    if (!locality) continue
+    const area = areas.get(locality.toLowerCase()) ?? { name: locality, about: '', homes: 0 }
+    area.homes += 1
+    areas.set(locality.toLowerCase(), area)
+  }
+  return [...areas.values()].sort((a, b) => b.homes - a.homes)
 }

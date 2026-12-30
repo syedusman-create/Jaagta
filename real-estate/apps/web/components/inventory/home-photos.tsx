@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react'
 
-import { addPhoto, makeCover, removePhoto } from '@/app/dashboard/inventory/[id]/photo-actions'
+import { addPhoto, makeCover, removePhoto, setPlan } from '@/app/dashboard/inventory/[id]/photo-actions'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { shrinkPhoto } from '@/lib/photos/shrink'
@@ -11,7 +11,9 @@ import { photoUrl } from '@/lib/photos/url'
 const LIMIT = 20
 const small = 'h-9 rounded-md border bg-card px-3 text-sm font-medium hover:bg-muted disabled:opacity-60'
 
-export function HomePhotos({ unitId, photos, canManage }: { unitId: string; photos: string[]; canManage: boolean }) {
+export function HomePhotos({ unitId, photos: all, canManage }: { unitId: string; photos: { id: string; kind: string }[]; canManage: boolean }) {
+  // Plans last, so that the first photo is the cover
+  const photos = [...all.filter((one) => one.kind !== 'plan'), ...all.filter((one) => one.kind === 'plan')]
   const input = useRef<HTMLInputElement>(null)
   const [pending, start] = useTransition()
   const [progress, setProgress] = useState('')
@@ -60,12 +62,12 @@ export function HomePhotos({ unitId, photos, canManage }: { unitId: string; phot
       <CardContent className="space-y-4">
         {photos.length ? (
           <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-            {photos.map((id, index) => (
+            {photos.map(({ id, kind }, index) => (
               <li key={id} className="space-y-2">
                 <a href={photoUrl(id)} target="_blank" rel="noreferrer" className="block">
                   {/* Already the right size, so the image optimiser has nothing to add */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photoUrl(id, 'small')} alt={`Photo ${index + 1}`} loading="lazy" className="aspect-[4/3] w-full rounded-lg bg-muted object-cover" />
+                  <img src={photoUrl(id, 'small')} alt={kind === 'plan' ? 'Floor plan' : `Photo ${index + 1}`} loading="lazy" className={`aspect-[4/3] w-full rounded-lg bg-muted ${kind === 'plan' ? 'object-contain' : 'object-cover'}`} />
                 </a>
                 {canManage ? (
                   removing === id ? (
@@ -79,13 +81,18 @@ export function HomePhotos({ unitId, photos, canManage }: { unitId: string; phot
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
-                      {index === 0 ? (
+                      {kind === 'plan' ? (
+                        <span className="inline-flex h-9 items-center text-sm font-medium">Floor plan</span>
+                      ) : index === 0 ? (
                         <span className="inline-flex h-9 items-center text-sm font-medium">Cover</span>
                       ) : (
                         <button type="button" disabled={pending} aria-label={`Make photo ${index + 1} the cover`} onClick={() => change(makeCover, id)} className={small}>
                           Make cover
                         </button>
                       )}
+                      <button type="button" disabled={pending} onClick={() => change((unit, photo) => setPlan(unit, photo, kind !== 'plan'), id)} className={small}>
+                        {kind === 'plan' ? 'It’s a photo' : 'It’s a floor plan'}
+                      </button>
                       <button type="button" disabled={pending} aria-label={`Remove photo ${index + 1}`} onClick={() => setRemoving(id)} className={small}>
                         Remove
                       </button>

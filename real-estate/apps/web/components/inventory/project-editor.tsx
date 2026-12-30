@@ -22,11 +22,13 @@ import {
 type Props = {
   project?: InventoryProject
   developers: InventoryDeveloper[]
+  areas: { id: string; name: string }[]
 }
 
 export function ProjectEditor({
   project,
   developers,
+  areas,
 }: Props) {
   const action = project
     ? updateProject.bind(null, project.id)
@@ -99,29 +101,9 @@ export function ProjectEditor({
           </label>
 
           <label className="space-y-1.5 text-sm">
-            <span className="font-medium">
-              Developer
-            </span>
-            <select
-              name="developer_id"
-              defaultValue={
-                project?.developer_id ?? ''
-              }
-              className="h-9 w-full rounded-md border bg-background px-3"
-            >
-              <option value="">
-                No developer
-              </option>
-
-              {developers.map((developer) => (
-                <option
-                  key={developer.id}
-                  value={developer.id}
-                >
-                  {developer.name}
-                </option>
-              ))}
-            </select>
+            <span className="font-medium">Builder</span>
+            <input name="developer" list="developers" maxLength={120} defaultValue={developers.find((one) => one.id === project?.developer_id)?.name ?? ''} className="h-9 w-full rounded-md border bg-background px-3" />
+            <datalist id="developers">{developers.map((one) => <option key={one.id} value={one.name} />)}</datalist>
           </label>
 
           <label className="space-y-1.5 text-sm">
@@ -216,6 +198,13 @@ export function ProjectEditor({
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="space-y-1.5 text-sm md:col-span-2">
+            <span className="font-medium">Area</span>
+            <input name="area" list="areas" maxLength={80} defaultValue={areas.find((one) => one.id === project?.location_id)?.name ?? ''} placeholder="Whitefield" className="h-9 w-full rounded-md border bg-background px-3" />
+            <span className="block text-xs text-muted-foreground">Buyers search your website by area.</span>
+            <datalist id="areas">{areas.map((one) => <option key={one.id} value={one.name} />)}</datalist>
+          </label>
+
+          <label className="space-y-1.5 text-sm md:col-span-2">
             <span className="font-medium">
               Address line 1
             </span>
@@ -267,19 +256,6 @@ export function ProjectEditor({
               name="postal_code"
               defaultValue={
                 project?.postal_code ?? ''
-              }
-              className="h-9 w-full rounded-md border bg-background px-3"
-            />
-          </label>
-
-          <label className="space-y-1.5 text-sm">
-            <span className="font-medium">
-              Location ID
-            </span>
-            <input
-              name="location_id"
-              defaultValue={
-                project?.location_id ?? ''
               }
               className="h-9 w-full rounded-md border bg-background px-3"
             />
@@ -455,8 +431,9 @@ export function ProjectEditor({
       <section className="space-y-5 rounded-lg border bg-card p-6">
         <div>
           <h2 className="text-lg font-semibold">
-            Description
+            On your website
           </h2>
+          <p className="text-sm text-muted-foreground">Buyers can read everything here on the project’s page.</p>
         </div>
 
         <label className="block space-y-1.5 text-sm">
@@ -485,6 +462,18 @@ export function ProjectEditor({
             rows={4}
             className="w-full rounded-md border bg-background px-3 py-2"
           />
+        </label>
+
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">Amenities</span>
+          <textarea name="amenities" rows={5} defaultValue={project?.amenities.join('\n') ?? ''} placeholder={'Swimming pool\nGym\nChildren’s play area'} className="w-full rounded-md border bg-background px-3 py-2" />
+          <span className="block text-xs text-muted-foreground">One on each line.</span>
+        </label>
+
+        <label className="block space-y-1.5 text-sm">
+          <span className="font-medium">What is nearby</span>
+          <textarea name="nearby" rows={5} defaultValue={project?.nearby.join('\n') ?? ''} placeholder={'Kadugodi metro: 1.2 km\nITPL: 3 km'} className="w-full rounded-md border bg-background px-3 py-2" />
+          <span className="block text-xs text-muted-foreground">One on each line, with the distance in km or m. Your website draws them by distance.</span>
         </label>
       </section>
 
