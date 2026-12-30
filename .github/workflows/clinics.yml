@@ -1,0 +1,51 @@
+name: Clinics
+
+on:
+  pull_request:
+    paths: ['clinics/**', '.github/workflows/clinics.yml']
+  push:
+    branches: [main]
+    paths: ['clinics/**', '.github/workflows/clinics.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: clinics
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+
+  # Builds the database from its migrations and checks that clinics, their
+  # teams and patients only reach what is theirs.
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh database-tests/run.sh

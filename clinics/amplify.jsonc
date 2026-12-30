@@ -1,0 +1,21 @@
+{
+  "name": "jaagta-clinics",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "corepack pnpm install --frozen-lockfile",
+    // No corepack here: it fails when the build image has a newer pnpm
+    "build": "pnpm exec adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Jaagta Clinics",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
+}
