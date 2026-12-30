@@ -1,0 +1,14 @@
+node_modules/
+.pnpm-store/
+.next/
+dist/
+.expo/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+.amplify/
+.open-next/
+tsconfig.tsbuildinfo

@@ -1,0 +1,4 @@
+packages:
+  - .
+# A flat node_modules: Amplify's Next.js adapter can't package proxy.ts from pnpm's linked one.
+nodeLinker: hoisted
