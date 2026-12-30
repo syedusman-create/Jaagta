@@ -201,3 +201,13 @@ select pg_temp.login('divya');
 select pg_temp.refused('someone who left sees patients', 'select 1 from public.patients');
 reset role;
 select pg_temp.ok('every table has row level security', (select bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'));
+
+-- A practice can be deleted whole, but a professional with plans or visits can't
+reset role;
+begin;
+set constraints all immediate;
+select pg_temp.refused('deleting a professional who has plans', format('delete from public.professionals where id = %L', (select professional_id from public.plans limit 1)));
+commit;
+create temp table gone as select practice_id from public.plans limit 1;
+delete from public.practices where id = (select practice_id from gone);
+select pg_temp.ok('a practice with plans can be deleted', not exists (select 1 from public.plans where practice_id = (select practice_id from gone)) and not exists (select 1 from public.visits where practice_id = (select practice_id from gone)));
