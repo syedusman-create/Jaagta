@@ -38,7 +38,11 @@ function whatOf(homes: SiteHome[]) {
 /** "Meera Homes, real estate agent in Whitefield and Hebbal, Bengaluru" */
 export function siteTitle(site: AgencySite) {
   const areas = siteAreas(site).map((one) => one.name).filter((one) => !site.name.toLowerCase().includes(one.toLowerCase())).slice(0, 2)
-  const place = inCity(list(areas), cityOf([...site.homes, ...site.projects]))
+  const city = cityOf([...site.homes, ...site.projects])
+  // An agency whose headline names the city, and none of its areas, works in all of it
+  const line = site.headline?.toLowerCase() ?? ''
+  const wide = city && line.includes(city.toLowerCase()) && !areas.some((one) => line.includes(one.toLowerCase()))
+  const place = wide ? city : inCity(list(areas), city)
   return `${site.name}, real estate agent${place ? ` in ${place}` : ''}`
 }
 export function siteDescription(site: AgencySite) {
@@ -62,7 +66,7 @@ export const homeHeading = (home: SiteHome) => `${homeTitle(home)} ${isRental(ho
 /** For every page that people should find. Pages without this stay out of search engines (see app/layout.tsx). */
 export function found(site: AgencySite, { inside = '', title, description, photo, index = true }: { inside?: string; title: string; description: string; photo?: string; index?: boolean }): Metadata {
   const url = addressOf(site.slug, inside)
-  const image = photo ?? site.homes.find((home) => home.photos.length)?.photos[0]
+  const image = photo ?? (site.cover_concept ? null : site.cover) ?? site.homes.find((home) => home.photos.length)?.photos[0]
   const about = cut(description)
   return {
     title: { absolute: title }, description: about, alternates: { canonical: url },

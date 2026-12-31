@@ -443,7 +443,7 @@ insert into public.projects (name, slug, property_type, property_category, statu
 insert into public.project_configurations (project_id, configuration_name, bedrooms, super_builtup_area_min, price_min) select id, '3 BHK', 3, 1900, 21234567 from public.projects where slug in ('shown-towers', 'kept-towers');
 insert into public.project_configurations (project_id, configuration_name, bedrooms, price_min) values (pg_temp.id('site project'), '9 BHK', 9, 98765432);
 update public.projects set on_website = true where slug = 'shown-towers';
-update public.agency_sites set theme = 'green', instagram = 'asha.homes', logo = '00000000-0000-4000-8000-000000000002';
+update public.agency_sites set theme = 'green', instagram = 'asha.homes', logo = '00000000-0000-4000-8000-000000000002', cover = '00000000-0000-4000-8000-000000000003', cover_concept = true;
 select pg_temp.refused('an Instagram name that is a link', $$update public.agency_sites set instagram = 'https://x.test/a'$$);
 insert into ids select 'concept', gen_random_uuid();
 insert into ids select 'shown', id from public.projects where slug = 'shown-towers';
@@ -461,9 +461,10 @@ select pg_temp.ok('search engines get the chosen project', (select x->'projects'
 reset role; set role authenticated; select pg_temp.login('asha');
 update public.projects set status = 'sold_out' where slug = 'shown-towers';
 select pg_temp.ok('a sold out project leaves the website', public.agency_site('asha-homes')::text !~ 'Shown Towers');
-update public.agency_sites set logo = null;
+select pg_temp.ok('a visitor learns that the top picture is computer-made', (public.agency_site('asha-homes')->>'cover_concept')::boolean and public.agency_site('asha-homes')->>'cover' is not null);
+update public.agency_sites set logo = null, cover = null;
 delete from public.project_photos where id = pg_temp.id('concept');
-select pg_temp.ok('an old logo and project picture wait for the clean-up', (select count(*) = 2 from public.photo_trash()));
+select pg_temp.ok('an old logo, top picture and project picture wait for the clean-up', (select count(*) = 3 from public.photo_trash()));
 select public.empty_photo_trash((select string_agg(x::text, ',') from public.photo_trash() x));
 
 -- What search engines get

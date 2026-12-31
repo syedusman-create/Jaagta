@@ -44,6 +44,8 @@ export type Database = {
           agent_name: string | null
           agent_since: number | null
           areas: string | null
+          cover: string | null
+          cover_concept: boolean
           created_at: string
           email: string | null
           headline: string | null
@@ -67,6 +69,8 @@ export type Database = {
           agent_name?: string | null
           agent_since?: number | null
           areas?: string | null
+          cover?: string | null
+          cover_concept?: boolean
           created_at?: string
           email?: string | null
           headline?: string | null
@@ -90,6 +94,8 @@ export type Database = {
           agent_name?: string | null
           agent_since?: number | null
           areas?: string | null
+          cover?: string | null
+          cover_concept?: boolean
           created_at?: string
           email?: string | null
           headline?: string | null

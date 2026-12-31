@@ -90,6 +90,9 @@ export type AgencySite = {
   takes_owners: boolean
   portrait: string | null
   logo: string | null
+  /** The picture at the top of the front page. A concept is made with a computer and must be labelled so. */
+  cover: string | null
+  cover_concept: boolean
   theme: 'navy' | 'green'
   instagram: string | null
   area_guides: { name: string; about: string }[]

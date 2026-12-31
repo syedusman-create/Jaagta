@@ -1,0 +1,77 @@
+-- A picture of the agency's own at the top of its website.
+
+alter table public.agency_sites
+  -- A picture in the photo storage, like the logo
+  add column cover uuid,
+  -- Made with a computer, and labelled so on the website
+  add column cover_concept boolean not null default false;
+grant update (cover, cover_concept) on public.agency_sites to authenticated;
+
+create or replace function private.photo_gone() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_table_name in ('home_photos', 'project_photos') then
+    insert into private.photo_trash (id, tenant_id) values (old.id, old.tenant_id) on conflict do nothing;
+    return null;
+  end if;
+  if old.portrait is not null and (tg_op = 'DELETE' or new.portrait is distinct from old.portrait) then
+    insert into private.photo_trash (id, tenant_id) values (old.portrait, old.tenant_id) on conflict do nothing;
+  end if;
+  if old.logo is not null and (tg_op = 'DELETE' or new.logo is distinct from old.logo) then
+    insert into private.photo_trash (id, tenant_id) values (old.logo, old.tenant_id) on conflict do nothing;
+  end if;
+  if old.cover is not null and (tg_op = 'DELETE' or new.cover is distinct from old.cover) then
+    insert into private.photo_trash (id, tenant_id) values (old.cover, old.tenant_id) on conflict do nothing;
+  end if;
+  return null;
+end $$;
+drop trigger portrait_gone on public.agency_sites;
+create trigger portrait_gone after delete or update of portrait, logo, cover on public.agency_sites for each row execute function private.photo_gone();
+
+-- What a visitor sees. As before, with the cover.
+create or replace function public.agency_site(p_slug text) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'name', t.name, 'slug', s.slug, 'headline', s.headline, 'about', s.about, 'areas', s.areas,
+    'phone', s.phone, 'whatsapp', s.whatsapp, 'email', s.email, 'rera_number', s.rera_number,
+    'agent_name', s.agent_name, 'agent_since', s.agent_since, 'languages', s.languages, 'office_address', s.office_address,
+    'takes_owners', s.takes_owners, 'portrait', s.portrait, 'logo', s.logo, 'cover', s.cover, 'cover_concept', s.cover_concept, 'theme', s.theme, 'instagram', s.instagram,
+    'area_guides', coalesce((select jsonb_agg(jsonb_build_object('name', g.name, 'about', g.about) order by g.created_at, g.id) from public.site_areas g where g.tenant_id = s.tenant_id), '[]'),
+    'questions', coalesce((select jsonb_agg(jsonb_build_object('question', q.question, 'answer', q.answer) order by q.created_at, q.id) from public.site_questions q where q.tenant_id = s.tenant_id), '[]'),
+    -- Projects with a home on the website, and those the agency chose to show
+    'projects', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', p.id, 'slug', p.slug, 'name', p.name, 'developer', d.name, 'property_type', p.property_type, 'status', p.status,
+        'locality', a.name, 'city', p.city, 'latitude', p.latitude, 'longitude', p.longitude,
+        'towers', p.total_towers, 'floors', p.total_floors, 'units', p.total_units, 'land_area', p.land_area_sqft,
+        'possession_date', p.possession_date, 'rera_number', p.rera_number, 'description', p.description, 'highlights', p.highlights,
+        'amenities', p.amenities, 'nearby', p.nearby,
+        'photos', (select coalesce(jsonb_agg(jsonb_build_object('id', h.id, 'concept', h.kind = 'concept') order by h.position, h.created_at), '[]') from public.project_photos h where h.project_id = p.id),
+        -- Sizes and prices only when the agency chose to show the project
+        'configurations', case when p.on_website then coalesce((
+          select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.configuration_name, 'bedrooms', c.bedrooms, 'bathrooms', c.bathrooms,
+            'carpet_area', c.carpet_area_min, 'super_builtup_area', coalesce(c.super_builtup_area_min, c.builtup_area_min), 'price', c.price_min) order by c.bedrooms, c.price_min, c.id)
+          from public.project_configurations c where c.project_id = p.id), '[]') else '[]' end) order by p.name, p.id)
+      from public.projects p left join public.developers d on d.id = p.developer_id left join public.locations a on a.id = p.location_id
+      where p.tenant_id = s.tenant_id and (private.project_shown(p)
+        or exists (select 1 from private.site_listings(s.tenant_id) l join public.units u on u.id = l.unit_id where u.project_id = p.id))), '[]'),
+    'homes', coalesce((
+      select jsonb_agg(h.home order by h.is_featured desc, h.created_at desc) from (
+        select l.is_featured, l.created_at, jsonb_build_object(
+          'id', l.id, 'featured', l.is_featured, 'listed_at', l.created_at, 'project_id', p.id,
+          'project', p.name, 'property_type', p.property_type, 'locality', a.name, 'city', p.city,
+          'project_status', p.status, 'possession_date', p.possession_date, 'rera_number', p.rera_number,
+          'listing_type', l.listing_type, 'price', l.asking_price, 'rent', l.rent_amount, 'deposit', l.deposit_amount,
+          'maintenance', l.maintenance_amount, 'available_from', l.available_from, 'furnishing', l.furnishing, 'description', l.description,
+          'bedrooms', u.bedrooms, 'bathrooms', u.bathrooms, 'floor', u.floor_number, 'facing', u.facing, 'parking', u.parking_count,
+          'carpet_area', u.carpet_area_sqft, 'builtup_area', u.builtup_area_sqft, 'super_builtup_area', u.super_builtup_area_sqft, 'balcony_area', u.balcony_area_sqft,
+          'photos', (select coalesce(jsonb_agg(h.id order by h.position, h.created_at), '[]') from public.home_photos h where h.unit_id = u.id and h.kind = 'photo'),
+          'plans', (select coalesce(jsonb_agg(h.id order by h.position, h.created_at), '[]') from public.home_photos h where h.unit_id = u.id and h.kind = 'plan')) as home
+        from private.site_listings(s.tenant_id) l
+        join public.units u on u.id = l.unit_id
+        join public.projects p on p.id = u.project_id
+        left join public.locations a on a.id = p.location_id
+        order by l.is_featured desc, l.created_at desc limit 200) h), '[]'))
+  from public.agency_sites s join public.tenants t on t.id = s.tenant_id
+  where s.slug = lower(p_slug) and s.is_published and t.is_active
+$$;

@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState, useTransition, type ReactNode } from 'react'
 
-import { setSitePicture } from '@/app/dashboard/inventory/[id]/photo-actions'
+import { setCoverConcept, setSitePicture } from '@/app/dashboard/inventory/[id]/photo-actions'
 import { ActionForm } from '@/components/ui/action-form'
 import { Button } from '@/components/ui/button'
 import { shrinkPhoto } from '@/lib/photos/shrink'
@@ -16,11 +16,12 @@ function Part({ title, about, children }: { title: string; about: string; childr
 }
 
 const PICTURES = {
+  cover: { title: 'Picture at the top', about: 'The first thing visitors see. Choose a wide picture with little going on at the left, where your headline is.', shape: 'aspect-video', add: 'Add a picture' },
   portrait: { title: 'Your photo', about: 'Buyers see who they will deal with. Choose one where your face is clear.', shape: 'aspect-[4/5] object-top', add: 'Add your photo' },
   logo: { title: 'Your logo', about: 'It appears beside your name at the top of every page. A square picture works best, without small text.', shape: 'aspect-square', add: 'Add your logo' },
 }
 
-export function SitePicture({ kind, id }: { kind: keyof typeof PICTURES; id: string | null }) {
+export function SitePicture({ kind, id, concept }: { kind: keyof typeof PICTURES; id: string | null; concept?: boolean }) {
   const { title, about, shape, add } = PICTURES[kind]
   const input = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
@@ -45,6 +46,7 @@ export function SitePicture({ kind, id }: { kind: keyof typeof PICTURES; id: str
         <div className="space-y-3">
           <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label={title} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) change(file) }} />
           <div className="flex gap-2"><Button type="button" variant="outline" size="lg" disabled={pending} onClick={() => input.current?.click()}>{pending ? 'Saving…' : id ? 'Change it' : add}</Button>{id ? <Button type="button" variant="ghost" size="lg" disabled={pending} onClick={() => change(null)}>Remove</Button> : null}</div>
+          {kind === 'cover' && id ? <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" checked={concept ?? false} disabled={pending} onChange={(event) => { const on = event.target.checked; begin(async () => setMessage((await setCoverConcept(on).catch(() => ({ message: 'That did not work. Please try again.' }))).message)) }} className="size-5 accent-[var(--action)]" />It is computer-made</label> : null}
           <p role="status" className="text-sm font-medium empty:hidden">{message}</p>
         </div>
       </div>
