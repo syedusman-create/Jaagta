@@ -4,6 +4,7 @@ import { InventoryMetrics } from '@/components/inventory/inventory-metrics'
 import { InventoryFilters } from '@/components/inventory/inventory-filters'
 import { InventoryList } from '@/components/inventory/inventory-list'
 import { InventoryMatrix } from '@/components/inventory/inventory-matrix'
+import { ProjectSection, type ProjectWithSizes } from '@/components/inventory/project-section'
 import { InventoryViewSwitcher } from '@/components/inventory/inventory-view-switcher'
 import {
   calculateInventoryMetrics,
@@ -312,6 +313,28 @@ export default async function InventoryPage({
       return true
     })
 
+  // Projects sold by size have no units to list. A filter that only units have leaves them out.
+  const withUnits = new Set(units.map((unit) => unit.project_id))
+  const projectsBySize: ProjectWithSizes[] = phaseId || towerId || status || listingType
+    ? []
+    : projects
+        .map((project): ProjectWithSizes => ({
+          ...project,
+          developer: developerMap.get(project.developer_id ?? '') ?? null,
+          sizes: configurations
+            .filter((one) => one.project_id === project.id)
+            .sort((a, b) => (a.price_min ?? Infinity) - (b.price_min ?? Infinity)),
+        }))
+        .filter((project) =>
+          (project.sizes.length > 0 || !withUnits.has(project.id)) &&
+          (!query || [project.name, project.developer?.name, project.city, ...project.sizes.map((one) => one.configuration_name)].some((value) => value?.toLowerCase().includes(query))) &&
+          (!projectId || project.id === projectId) &&
+          (!developerId || project.developer_id === developerId) &&
+          (!configurationId || project.sizes.some((one) => one.id === configurationId)) &&
+          (!propertyType || project.property_type === propertyType) &&
+          (!bedrooms || project.sizes.some((one) => String(one.bedrooms ?? '') === bedrooms)),
+        )
+
   const currentView =
     params.view === 'matrix'
       ? 'matrix'
@@ -320,10 +343,6 @@ export default async function InventoryPage({
   return (
     <div className="space-y-6">
       <InventoryHeader />
-
-      <InventoryMetrics
-        metrics={metrics}
-      />
 
       <InventoryFilters
         projects={projects.map((project) => ({
@@ -356,6 +375,14 @@ export default async function InventoryPage({
               configuration.project_id,
           }),
         )}
+      />
+
+      {projectsBySize.length ? <ProjectSection projects={projectsBySize} /> : null}
+
+      <h2 className="text-lg font-semibold">Units</h2>
+
+      <InventoryMetrics
+        metrics={metrics}
       />
 
       <div className="flex items-center justify-between gap-4">
