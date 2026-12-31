@@ -5,12 +5,14 @@ import Link from 'next/link'
 import { Facts } from '@/components/site/facts'
 import { EnquiryForm } from '@/components/site/forms'
 import { HomeCard } from '@/components/site/home-card'
+import { GUIDE, NewProject } from '@/components/site/new-project'
 import { SearchForm } from '@/components/site/search-form'
+import { canDraw, Skyline } from '@/components/site/skyline'
 import { photoUrl } from '@/lib/photos/url'
 import { pageOf } from '@/lib/links'
 import { leaveSite, readSite } from '@/lib/site/read'
 import { found, siteDescription, siteFacts, siteTitle } from '@/lib/site/seo'
-import { areaPage, homePlace, homePrice, homeTitle, isRental, PROJECT_STATUS, siteAreas, whatsappNumber } from '@/lib/site/types'
+import { areaPage, homePlace, homePrice, homeTitle, isNewProject, isRental, PROJECT_STATUS, siteAreas, whatsappNumber } from '@/lib/site/types'
 import { cn } from '@/lib/utils'
 
 type Props = { params: Promise<{ agency: string }> }
@@ -33,6 +35,9 @@ export default async function AgencySitePage({ params }: Props) {
   const both = site.homes.some(isRental) && site.homes.some((home) => !isRental(home))
   const cover = site.homes.find((home) => home.photos.length)
   const shown = site.homes.slice(0, 5)
+  const fresh = site.projects.filter(isNewProject)
+  const others = site.projects.filter((one) => !isNewProject(one))
+  const drawn = canDraw(fresh)
   const agent = site.agent_name ?? site.name
   const years = site.agent_since ? new Date().getFullYear() - site.agent_since : 0
   const facts = [['Working here since', site.agent_since ? `${site.agent_since}${years > 1 ? `, ${years} years` : ''}` : ''], ['Speaks', site.languages], ['RERA registration', site.rera_number], ['Office', site.office_address]].filter((one): one is [string, string] => Boolean(one[1]))
@@ -40,27 +45,41 @@ export default async function AgencySitePage({ params }: Props) {
     ...site.questions,
     ...(site.homes.length ? [{ question: 'How do I visit a home?', answer: `Open the home, choose a day and a time of day, and leave your number. ${site.name} calls you to confirm the exact time.` }] : []),
     { question: 'Can you look for a home that isn’t on this website?', answer: 'Yes. Leave your number below and say what you need: the area, the number of bedrooms and your budget.' },
+    ...(fresh.length ? [{ question: 'Are the prices final?', answer: `No. They are guide prices, before taxes and charges, and builders change them. Ask ${site.name} for today’s price sheet before you decide.` }] : []),
     ...(site.projects.some((one) => one.rera_number) ? [{ question: 'How do I check a project?', answer: 'Look up its RERA number, shown on the project’s page, on the RERA website of your state. It lists the approvals, the plans and the date the builder promised.' }] : []),
   ]
 
   return (
     <main>
       <Facts facts={siteFacts(site)} />
-      <section className="relative isolate flex min-h-[min(46rem,86svh)] flex-col justify-end overflow-hidden bg-brand-navy text-white">
-        {cover ? (
+      <section className={cn('relative isolate flex flex-col overflow-hidden text-white', drawn ? 'justify-between bg-[linear-gradient(#071d1a,#12403a_55%,#4f5a45)]' : 'min-h-[min(46rem,86svh)] justify-end bg-brand-navy')}>
+        {cover && !drawn ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photoUrl(cover.photos[0]!)} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
             <div className="absolute inset-0 -z-10 bg-linear-to-t from-brand-navy-deep via-brand-navy-deep/55 to-brand-navy-deep/10" />
           </>
         ) : null}
-        <div className={`${wrap} w-full pt-32 pb-6 sm:pb-10`}>
+        <div className={cn(wrap, 'w-full', drawn ? 'pt-10 pb-10 sm:pt-16 sm:pb-12' : 'pt-32 pb-6 sm:pb-10')}>
           <h1 className="max-w-4xl text-[2.6rem] leading-[1.04] font-bold tracking-[-0.04em] text-balance break-words text-white sm:text-7xl">{site.headline ?? `Find your next home with ${site.name}`}</h1>
           {site.areas ? <p className="mt-4 max-w-2xl text-lg leading-8 text-white/85">{site.areas}</p> : null}
           {site.homes.length ? <div className="mt-8 rounded-2xl bg-white p-4 shadow-2xl sm:p-5"><SearchForm base={base} areas={areas.filter((one) => one.homes).map((one) => one.name)} both={both} /></div> : null}
-          {cover ? <p className="mt-4 text-sm text-white/80">In the picture: <Link href={`${base}/homes/${cover.id}`} className="font-semibold text-white underline underline-offset-4">{homeTitle(cover)}, {cover.project}, {homePrice(cover)}</Link></p> : null}
+          {cover && !drawn ? <p className="mt-4 text-sm text-white/80">In the picture: <Link href={`${base}/homes/${cover.id}`} className="font-semibold text-white underline underline-offset-4">{homeTitle(cover)}, {cover.project}, {homePrice(cover)}</Link></p> : null}
         </div>
+        {drawn ? <Skyline base={base} projects={fresh} /> : null}
       </section>
+
+      {fresh.length ? (
+        <section id="projects" className="scroll-mt-28 md:scroll-mt-16">
+          <div className={`${wrap} py-16 sm:py-24`}>
+            <h2 className={heading}>{fresh.length > 1 ? 'Compare the new projects' : 'The new project'}</h2>
+            <p className="mt-4 max-w-2xl text-lg leading-8 text-brand-navy/75">{GUIDE}{drawn ? ' The buildings above are drawn from the number of towers and floors, not from the builder’s design.' : ''}</p>
+            <ul className={cn('mt-10 grid gap-x-10 gap-y-14', fresh.length === 1 ? 'max-w-xl' : fresh.length === 2 || fresh.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3')}>
+              {fresh.map((project) => <li key={project.id} className="border-t-2 border-brand-navy pt-6"><NewProject base={base} project={project} /></li>)}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       {shown.length ? (
         <section className={`${wrap} py-16 sm:py-24`}>
@@ -76,16 +95,16 @@ export default async function AgencySitePage({ params }: Props) {
             })}
           </ul>
         </section>
-      ) : (
+      ) : fresh.length ? null : (
         <section className={`${wrap} pt-16 sm:pt-24`}><h2 className={heading}>No homes are listed here right now</h2><p className="mt-4 max-w-xl text-lg leading-8 text-brand-navy/75">Leave your number below and say what you are looking for. We call you when one fits.</p></section>
       )}
 
-      {site.projects.length ? (
-        <section id="projects" className="scroll-mt-28 md:scroll-mt-16 border-t border-brand-navy/10">
+      {others.length ? (
+        <section id={fresh.length ? undefined : 'projects'} className="scroll-mt-28 md:scroll-mt-16 border-t border-brand-navy/10">
           <div className={`${wrap} grid gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_2fr] lg:gap-16`}>
             <div><h2 className={heading}>By project</h2><p className="mt-4 max-w-sm leading-7 text-brand-navy/75">See which floors have a home on offer, what is nearby, and the RERA number to check.</p></div>
             <ul className="border-t border-brand-navy/15">
-              {site.projects.map((project) => {
+              {others.map((project) => {
                 const homes = site.homes.filter((home) => home.project_id === project.id)
                 const photo = homes.find((home) => home.photos.length)?.photos[0]
                 return (

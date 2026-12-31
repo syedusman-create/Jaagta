@@ -27,8 +27,8 @@ function Frame({ action, submit, done, children }: { action: (state: EnquiryStat
   )
 }
 
-export function EnquiryForm({ slug, name }: { slug: string; name: string }) {
-  return <Frame action={sendEnquiry.bind(null, slug)} submit="Ask for a call" done={`${name} will call you back.`}>{null}</Frame>
+export function EnquiryForm({ slug, name, project }: { slug: string; name: string; project?: string }) {
+  return <Frame action={sendEnquiry.bind(null, slug)} submit="Ask for a call" done={`${name} will call you back.`}>{project ? <input type="hidden" name="project" value={project} /> : null}</Frame>
 }
 
 /** Ask to visit a home, or only ask about it. days: { value: 2027-01-02, label: Sat 2 Jan } */

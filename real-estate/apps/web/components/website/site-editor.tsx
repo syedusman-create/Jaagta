@@ -90,6 +90,16 @@ export function SiteEditor({ site, suggestedSlug }: Props) {
           <input name="office_address" maxLength={300} defaultValue={site?.office_address ?? ''} className={`${field} h-10`} />
         </label>
       </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="block text-sm font-medium">
+          Instagram name
+          <input name="instagram" maxLength={100} defaultValue={site?.instagram ?? ''} placeholder="yourname" autoCapitalize="none" className={`${field} h-10`} />
+        </label>
+        <label className="block text-sm font-medium">
+          Colours
+          <select name="theme" defaultValue={site?.theme ?? 'navy'} className={`${field} h-10`}><option value="navy">Navy and gold</option><option value="green">Green</option></select>
+        </label>
+      </div>
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" name="takes_owners" defaultChecked={site?.takes_owners ?? true} className="mt-0.5 size-5 accent-[var(--action)]" />
         <span><span className="block font-medium">Let owners ask me to sell or let their home</span><span className="block text-muted-foreground">Adds a page with a form. Their requests appear under Owners.</span></span>

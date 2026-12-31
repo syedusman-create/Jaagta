@@ -6,7 +6,7 @@ import { areaPage, siteAreas, worthFinding } from '@/lib/site/types'
 
 export const dynamic = 'force-dynamic'
 
-type Listed = { slug: string; takes_owners: boolean; area_guides: { name: string; about: string }[]; homes: { id: string; project: string; locality: string | null; listed_at: string }[] }
+type Listed = { slug: string; takes_owners: boolean; area_guides: { name: string; about: string }[]; projects: string[]; homes: { id: string; project: string; locality: string | null; listed_at: string }[] }
 
 /** Every page of every agency's website that is online, for search engines */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...(site.homes.length ? [{ url: addressOf(site.slug, '/homes') }] : []),
       ...(site.takes_owners ? [{ url: addressOf(site.slug, '/sell') }] : []),
       ...[...areas].map((area) => ({ url: addressOf(site.slug, area) })),
-      ...[...new Set(site.homes.map((home) => home.project))].map((project) => ({ url: addressOf(site.slug, `/projects/${project}`) })),
+      ...[...new Set([...site.projects, ...site.homes.map((home) => home.project)])].map((project) => ({ url: addressOf(site.slug, `/projects/${project}`) })),
       ...site.homes.map((home) => ({ url: addressOf(site.slug, `/homes/${home.id}`), lastModified: home.listed_at })),
     ]
   })

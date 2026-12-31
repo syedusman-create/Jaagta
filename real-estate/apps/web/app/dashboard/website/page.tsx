@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { pageOf } from '@/lib/links'
 import { ExternalLink } from 'lucide-react'
 
-import { Areas, Portrait, Questions } from '@/components/website/site-parts'
+import { Areas, Questions, SitePicture } from '@/components/website/site-parts'
 import { SiteEditor } from '@/components/website/site-editor'
 import { createClient } from '@/lib/backend/server'
 import { siteAddress } from '@/lib/site/types'
@@ -39,7 +39,8 @@ export default async function WebsitePage() {
         ) : null}
       </div>
       <SiteEditor site={site} suggestedSlug={suggestedSlug} />
-      {site ? <Portrait id={site.portrait} /> : null}
+      {site ? <SitePicture kind="logo" id={site.logo} /> : null}
+      {site ? <SitePicture kind="portrait" id={site.portrait} /> : null}
       <Areas areas={areasResult.data ?? []} />
       <Questions questions={questionsResult.data ?? []} />
     </div>

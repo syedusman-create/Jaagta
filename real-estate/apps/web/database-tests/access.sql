@@ -437,6 +437,27 @@ select pg_temp.login('bala');
 update public.agency_sites set slug = 'bala-realty';
 select pg_temp.ok('and it can be taken back', public.agency_moved('bala-homes') = 'bala-realty' and public.agency_moved('bala-realty') is null);
 
+-- New projects without a home of the agency's own
+set role authenticated; select pg_temp.login('asha');
+insert into public.projects (name, slug, property_type, property_category, status, city) values ('Shown Towers', 'shown-towers', 'apartment', 'primary_sale', 'launched', 'Bengaluru'), ('Kept Towers', 'kept-towers', 'apartment', 'primary_sale', 'launched', 'Bengaluru');
+insert into public.project_configurations (project_id, configuration_name, bedrooms, super_builtup_area_min, price_min) select id, '3 BHK', 3, 1900, 21234567 from public.projects where slug in ('shown-towers', 'kept-towers');
+insert into public.project_configurations (project_id, configuration_name, bedrooms, price_min) values (pg_temp.id('site project'), '9 BHK', 9, 98765432);
+update public.projects set on_website = true where slug = 'shown-towers';
+update public.agency_sites set theme = 'green', instagram = 'asha.homes', logo = '00000000-0000-4000-8000-000000000002';
+select pg_temp.refused('an Instagram name that is a link', $$update public.agency_sites set instagram = 'https://x.test/a'$$);
+select pg_temp.login('bala');
+select pg_temp.refused('another agency shows a project', $$update public.projects set on_website = true where slug = 'kept-towers'$$);
+select pg_temp.login(null); set role anon;
+select pg_temp.ok('a visitor sees the chosen project with its sizes and prices', (select x->'configurations'->0->>'price' = '21234567' from public.agency_site('asha-homes') s, jsonb_array_elements(s->'projects') x where x->>'slug' = 'shown-towers'));
+select pg_temp.ok('but no other project, and no prices of one that only has a home', public.agency_site('asha-homes')::text !~ 'Kept Towers|98765432');
+select pg_temp.ok('search engines get the chosen project', (select x->'projects' = '["shown-towers"]' from jsonb_array_elements(public.published_agencies()) x where x->>'slug' = 'asha-homes'));
+reset role; set role authenticated; select pg_temp.login('asha');
+update public.projects set status = 'sold_out' where slug = 'shown-towers';
+select pg_temp.ok('a sold out project leaves the website', public.agency_site('asha-homes')::text !~ 'Shown Towers');
+update public.agency_sites set logo = null;
+select pg_temp.ok('an old logo waits for the clean-up', (select count(*) = 1 from public.photo_trash()));
+select public.empty_photo_trash((select string_agg(x::text, ',') from public.photo_trash() x));
+
 -- What search engines get
 set role anon;
 select pg_temp.ok('the list has the pages that are online', (select bool_and(jsonb_array_length(x->'homes') = jsonb_array_length(public.agency_site(x->>'slug')->'homes')) and count(*) > 0 from jsonb_array_elements(public.published_agencies()) x));

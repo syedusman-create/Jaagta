@@ -87,8 +87,9 @@ export async function makeCover(unitId: string, id: string): Promise<Result> {
   return { ok: true, message: '' }
 }
 
-/** The agent's portrait, or none. Kept with the photos of homes. */
-export async function setPortrait(form: FormData | null): Promise<Result> {
+/** The agent's portrait or the agency's logo, or none. Kept with the photos of homes. */
+export async function setSitePicture(kind: 'portrait' | 'logo', form: FormData | null): Promise<Result> {
+  if (kind !== 'portrait' && kind !== 'logo') return failed(NOT_CHANGED)
   const backend = await createClient()
   const id = form ? randomUUID() : null
   if (form && id) {
@@ -96,13 +97,13 @@ export async function setPortrait(form: FormData | null): Promise<Result> {
     if (!(await can('inventory.manage'))) return failed(NOT_CHANGED)
     const [large, small] = await Promise.all([jpeg(form.get('large')), jpeg(form.get('small'))])
     if (!large || !small) return failed('This file is not a photo we can use.')
-    const saved = await savePhoto(id, { large, small }).then(() => true, (error) => { console.error('Saving a portrait failed', error); return false })
+    const saved = await savePhoto(id, { large, small }).then(() => true, (error) => { console.error('Saving a website picture failed', kind, error); return false })
     if (!saved) return failed('The photo could not be saved. Please try again.')
   }
   const { data: site } = await backend.from('agency_sites').select('tenant_id').maybeSingle()
-  const { data, error } = site ? await backend.from('agency_sites').update({ portrait: id }).eq('tenant_id', site.tenant_id).select('tenant_id') : { data: null, error: null }
+  const { data, error } = site ? await backend.from('agency_sites').update(kind === 'logo' ? { logo: id } : { portrait: id }).eq('tenant_id', site.tenant_id).select('tenant_id') : { data: null, error: null }
   if (error || !data?.length) {
-    if (id) await deletePhoto(id).catch((reason) => console.error('Left a portrait without a website', id, reason))
+    if (id) await deletePhoto(id).catch((reason) => console.error('Left a picture without a website', id, reason))
     return failed(error?.message ?? (site ? NOT_CHANGED : 'Save your website first, then add the photo.'))
   }
   await emptyPhotoTrash()
