@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 const dir = new URL('../company/', import.meta.url)
 const window = {}
 for (const name of ['config.js', 'catalog.js']) new Function('window', readFileSync(new URL(name, dir), 'utf8'))(window)
-const { products, jobs, parts } = window.CATALOG
+const { products, jobs, parts, guides } = window.CATALOG
 const { apps, whatsapp } = window.JAAGTA
 const wa = `https://wa.me/${whatsapp}`
 const version = createHash('sha256').update(['site.js', 'config.js', 'style.css'].map((name) => readFileSync(new URL(name, dir), 'utf8')).join('')).digest('hex').slice(0, 8)
@@ -70,7 +70,7 @@ const header = (page) => `${symbol}<div class="wrap">
 const footer = () => `<div class="wrap">
   <div><a class="logo" href="/">${logo}</a><p>Jaagta means awake.</p></div>
   ${products.map((p) => `<nav aria-label="${p.name}"><b><a href="${p.page}">${p.name}</a></b>${parts.filter((x) => x.product === p.id).map((x) => `<a href="${link(x)}">${x.name}</a>`).join('')}</nav>`).join('')}
-  <nav aria-label="Company"><b>Company</b><a href="/products">All products</a><a href="/pricing">Pricing</a><a href="/#how">How we work</a><a href="/sign-in">Sign in</a><a href="${wa}">WhatsApp us</a></nav>
+  <nav aria-label="Company"><b>Company</b><a href="/products">All products</a><a href="/pricing">Pricing</a><a href="/#how">How we work</a>${guides.map((g) => `<a href="${g.page}">${g.name}</a>`).join('')}<a href="/sign-in">Sign in</a><a href="${wa}">WhatsApp us</a></nav>
 </div>`
 
 const contact = (page, { title, text }) => `<svg class="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="none" stroke="#c6a15b" stroke-width="1.6" stroke-linejoin="round"><path d="M0 259h1200M20 259V140h90v119M34 160h16v14H34zM66 160h16v14H66zM34 192h16v14H34zM66 192h16v14H66zM34 224h16v14H34zM66 224h16v14H66zM110 259V90l45-26 45 26v169M155 64V34M128 110h54M128 134h54M128 158h54M128 182h54M128 206h54M128 230h54M200 259v-80h110v80M216 196h78v18h-78zM240 259v-30h30v30M310 259V120h70v139M326 138h12v12h-12zM352 138h12v12h-12zM326 166h12v12h-12zM352 166h12v12h-12zM326 194h12v12h-12zM352 194h12v12h-12zM326 222h12v12h-12zM352 222h12v12h-12z"/><path d="M820 259v-93h130v93M875 186h20M885 176v20M840 214h26v45h-26zM904 214h26v18h-26zM950 259V70h84v189M950 98h84M950 126h84M950 154h84M950 182h84M950 210h84M950 238h84M992 70v189M1034 259V150l50-34 50 34v109M1068 259v-46q0-16 16-16t16 16v46M1052 160h12v12h-12zM1104 160h12v12h-12zM1134 259v-70h60v70"/></g></svg>
@@ -134,11 +134,17 @@ const pricing = () => products.map((p, i) => `<section class="${i % 2 ? 'white' 
 const productPrices = (_, { prices }) => {
   const p = products.find((x) => x.id === prices)
   return `<div class="wrap"><div class="head"><h2>What it costs</h2><a href="/pricing#${p.id}">Full prices and terms</a></div>
-      ${p.price.freeSetup ? `<p class="deal">${p.price.offer}</p>` : ''}${plans(p)}<p class="terms">${terms(p)}</p>${refer(p)}</div>`
+      ${p.price.freeSetup ? `<p class="deal">${p.price.offer}</p>` : ''}${plans(p)}<p class="terms">${terms(p)}</p>${guides.filter((g) => g.product === p.id).map((g) => `<p class="terms"><a href="${g.page}">${g.name} in India: prices compared</a></p>`).join('')}${refer(p)}</div>`
 }
 
 const signIn = () => products.map((p) => `<li><a href="${apps[p.id]}/login">${icon(p.icon)}<b>${p.short}</b><span>${p.signIn}</span><em>Sign in</em></a></li>`).join('')
 const demo = (page) => { const p = products.find((x) => x.id === page.product); return `<a class="btn big line" href="${apps[p.id]}/${p.demo}">See a live example</a>` }
+// Our own line in a guide's price table, so it always matches the prices above
+const ours = (page) => {
+  const { name, page: href, price: { plans: [x], trial, freeSetup } } = products.find((p) => p.id === page.product)
+  const withTax = Math.round(rupees(x.year) * 1.18).toLocaleString('en-IN')
+  return `<th scope="row"><a href="${href}">${name}</a> (ours)</th><td data-l="Listed price">₹${x.first} for the first 3 months, or ₹${x.year} a year. ${trial}.</td><td data-l="First year"><b>₹${x.year}</b>, or ₹${withTax} if GST applies</td><td data-l="Good to know">Setup ₹${x.setup}${freeSetup ? ', free for our first 5 clinics' : ''}.</td>`
+}
 const filter = () => [['', 'Everything'], ...products.map((p) => [p.id, p.short])].map(([v, t], i) => `<button type="button" value="${v}" aria-pressed="${!i}">${t}</button>`).join('')
 
 const questions = (page) => `<div class="wrap"><h2>Questions people ask</h2><div class="asked">${products.find((p) => p.id === page.product).questions.map(([q, a]) => `<div><h3>${q}</h3><p>${a}</p></div>`).join('')}</div></div>`
@@ -164,11 +170,15 @@ const software = (p) => ({
   })),
 })
 const facts = (page, title) => {
-  const product = products.find((p) => p.id === page.product)
+  const product = page.guide ? null : products.find((p) => p.id === page.product)
   const all = [maker]
   if (page.path === '/') all.push({ '@type': 'WebSite', '@id': `${SITE}/#site`, name: 'Jaagta', url: `${SITE}/`, publisher: { '@id': maker['@id'] } })
   else all.push({ '@type': 'BreadcrumbList', itemListElement: [['Jaagta', '/'], [title.split(' | ')[0], page.path]].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name: product && i ? product.name : name, item: SITE + path })) })
   if (product) all.push(software(product))
+  if (page.guide) all.push({
+    '@type': 'Article', '@id': `${SITE}${page.path}#article`, headline: title.split(' | ')[0], url: SITE + page.path, mainEntityOfPage: SITE + page.path, inLanguage: 'en-IN',
+    image: `${SITE}/img/share-${page.product}.png`, datePublished: page.guide.published, dateModified: page.guide.updated, author: { '@id': maker['@id'] }, publisher: { '@id': maker['@id'] },
+  })
   if (page.path === '/pricing') all.push(...products.map(software))
   return { '@context': 'https://schema.org', '@graph': all }
 }
@@ -177,7 +187,7 @@ const head = (page, title, description) => {
   const image = `${SITE}/img/share-${page.product ?? 'jaagta'}.png`
   return `
 <link rel="canonical" href="${SITE}${page.path}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${page.guide ? 'article' : 'website'}">
 <meta property="og:site_name" content="Jaagta">
 <meta property="og:locale" content="en_IN">
 <meta property="og:url" content="${SITE}${page.path}">
@@ -205,13 +215,14 @@ Questions:
 ${p.questions.map(([q, a]) => `- ${q} ${a}`).join('\n')}
 `
 
-const drawn = { questions, header, footer, contact, day: (_, { day: count }) => day(+count), list, offer, products: cards, prices: startingPrices, pricing, 'data-prices': productPrices, 'sign-in': signIn, demo, filter }
+const drawn = { ours, questions, header, footer, contact, day: (_, { day: count }) => day(+count), list, offer, products: cards, prices: startingPrices, pricing, 'data-prices': productPrices, 'sign-in': signIn, demo, filter }
 
 const listed = []
 for (const file of readdirSync(dir).filter((name) => name.endsWith('.html'))) {
   const path = file === 'index.html' ? '/' : `/${file.slice(0, -5)}`
   const before = readFileSync(new URL(file, dir), 'utf8')
-  const page = { path, product: products.find((p) => p.page === path)?.id, contact: before.includes('id="contact"') ? '#contact' : '/#contact' }
+  const guide = guides.find((g) => g.page === path)
+  const page = { path, guide, product: guide?.product ?? products.find((p) => p.page === path)?.id, contact: before.includes('id="contact"') ? '#contact' : '/#contact' }
   const [, title, description] = before.match(/<title>(.*?)<\/title>\s*<meta name="description" content="(.*?)">/)
   if (!HIDDEN.includes(path)) listed.push({ path, title, description })
   const after = before

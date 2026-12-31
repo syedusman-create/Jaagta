@@ -132,6 +132,9 @@ h3{font-size:26px;line-height:1.25;letter-spacing:-.02em;color:var(--navy)}h3 a{
 .terms{max-width:62em;margin-top:22px;font-size:16px;color:var(--soft)}
 #pricing .pair{margin-top:32px}.refer{border-top:2px solid var(--gold);padding-top:18px}.refer p{margin-top:8px;max-width:38em}[data-prices] .refer{margin-top:32px}
 .asked{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px clamp(32px,6vw,96px);margin-top:36px}.asked h3{font-size:21px;margin-bottom:6px}
+.guide{padding-block:clamp(40px,5vw,76px)}.guide .wrap{max-width:900px}.guide h1{font-size:clamp(36px,4.4vw,54px)}.guide h2{font-size:clamp(26px,2.8vw,34px);margin:56px 0 14px}.guide p,.guide li{max-width:40em;font-size:18px;line-height:1.7}.guide p+p,.guide .list+p{margin-top:14px}
+.guide .by{margin:16px 0 28px;font-size:15.5px;color:var(--soft)}.guide .short{border-left:3px solid var(--gold);padding-left:20px;font-size:20px;color:var(--navy)}.guide .list{margin-top:14px;padding-left:22px;list-style:disc;display:grid;gap:8px}.guide .list::marker{color:var(--gold)}
+.costs{width:100%;border-collapse:collapse;margin-top:26px;font-size:16px;line-height:1.5}.costs th,.costs td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}.costs thead th{color:var(--soft);font-size:15px;font-weight:600}.costs tbody th{color:var(--navy);width:23%}.costs tr[data-draw]{background:#f7f1e4}.costs tr[data-draw] th{padding-left:14px}
 .phone{max-width:300px;margin:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
@@ -157,6 +160,7 @@ footer nav b{display:block;color:#fff;margin-bottom:6px}footer nav a{display:blo
   footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}footer .wrap>div{grid-column:1/-1}
 }
 @media(max-width:600px){
+  .costs thead{display:none}.costs,.costs tbody,.costs tr,.costs th,.costs td{display:block;width:auto}.costs tr{padding:16px 0;border-bottom:1px solid var(--line)}.costs tr[data-draw]{padding-inline:14px}.costs tbody th,.costs tr[data-draw] th{width:auto;border:0;padding:0;font-size:19px}.costs td{border:0;padding:6px 0 0}.costs td::before{content:attr(data-l) ": ";color:var(--soft)}
   .row{padding-inline:16px;grid-template-columns:52px minmax(0,1fr) auto}
   .card li{grid-template-columns:minmax(0,1fr);gap:10px}
   .art{height:200px;padding:22px 22px 0}
