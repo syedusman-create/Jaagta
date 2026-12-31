@@ -56,6 +56,11 @@ window.CATALOG = {
     },
   ],
 
+  // Articles that answer a question people search for. Each has its own page.
+  guides: [
+    { page: '/clinic-software-cost', name: 'What clinic software costs', product: 'clinics', published: '2026-12-31', updated: '2026-12-31' },
+  ],
+
   // What a customer is trying to do. Each part sits under one of these.
   jobs: [
     { id: 'found', name: 'Get found', line: 'A page of your own that you can send to anyone.' },
