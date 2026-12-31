@@ -452,6 +452,7 @@ insert into public.project_photos (project_id) select id from public.projects wh
 select pg_temp.login('bala');
 select pg_temp.ok('another agency sees no project pictures', (select count(*) = 0 from public.project_photos));
 select pg_temp.refused('another agency adds a project picture', format('insert into public.project_photos (project_id) values (%L)', pg_temp.id('shown')));
+select pg_temp.refused('another agency deletes a project', $$delete from public.projects where slug = 'kept-towers'$$);
 select pg_temp.refused('another agency shows a project', $$update public.projects set on_website = true where slug = 'kept-towers'$$);
 select pg_temp.login(null); set role anon;
 select pg_temp.ok('a visitor sees the chosen project with its sizes and prices', (select x->'configurations'->0->>'price' = '21234567' from public.agency_site('asha-homes') s, jsonb_array_elements(s->'projects') x where x->>'slug' = 'shown-towers'));
@@ -465,6 +466,9 @@ select pg_temp.ok('a visitor learns that the top picture is computer-made', (pub
 update public.agency_sites set logo = null, cover = null;
 delete from public.project_photos where id = pg_temp.id('concept');
 select pg_temp.ok('an old logo, top picture and project picture wait for the clean-up', (select count(*) = 3 from public.photo_trash()));
+select public.empty_photo_trash((select string_agg(x::text, ',') from public.photo_trash() x));
+delete from public.projects where slug = 'kept-towers';
+select pg_temp.ok('a deleted project takes its sizes along, and its pictures wait for the clean-up', (select count(*) = 0 from public.project_configurations c where not exists (select 1 from public.projects p where p.id = c.project_id)) and (select count(*) = 0 from public.project_photos) and (select count(*) = 1 from public.photo_trash()));
 select public.empty_photo_trash((select string_agg(x::text, ',') from public.photo_trash() x));
 
 -- What search engines get

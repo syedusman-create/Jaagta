@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/backend/server'
 import { NOT_CHANGED } from '@/lib/backend/messages'
+import { emptyPhotoTrash } from '@/lib/photos/trash'
 import {
   createSlug,
   PROJECT_STATUSES,
@@ -500,105 +501,21 @@ export async function updateProject(
   }
 }
 
-export async function deleteProject(
-  projectId: string,
-): Promise<ProjectActionState> {
-  try {
-    const backend = await createClient()
+/** Its sizes and photos go too. Homes are deleted one by one first, so that none disappears unnoticed. */
+export async function deleteProject(projectId: string): Promise<ProjectActionState> {
+  const backend = await createClient()
+  const [homes, history] = await Promise.all(
+    (['units', 'property_interactions'] as const).map((table) => backend.from(table).select('id', { count: 'exact', head: true }).eq('project_id', projectId)),
+  )
+  const failed = homes!.error ?? history!.error
+  if (failed) return { ok: false, message: failed.message }
+  if (homes!.count) return { ok: false, message: `This project still has ${homes!.count === 1 ? '1 home' : `${homes!.count} homes`} in your inventory. Delete ${homes!.count === 1 ? 'it' : 'them'} first.` }
+  if (history!.count) return { ok: false, message: 'Buyers have been offered this project, so it stays. Set its status to Inactive instead.' }
 
-    if (!projectId) {
-      return {
-        ok: false,
-        message: 'Project ID is required.',
-      }
-    }
-
-    const { count, error: unitError } =
-      await backend
-        .from('units')
-        .select('*', {
-          count: 'exact',
-          head: true,
-        })
-        .eq('project_id', projectId)
-
-    if (unitError) {
-      return {
-        ok: false,
-        message: unitError.message,
-      }
-    }
-
-    if ((count ?? 0) > 0) {
-      return {
-        ok: false,
-        message:
-          'This project has units attached to it and cannot be deleted.',
-      }
-    }
-
-    const {
-      count: configurationCount,
-      error: configurationError,
-    } = await backend
-      .from('project_configurations')
-      .select('*', {
-        count: 'exact',
-        head: true,
-      })
-      .eq('project_id', projectId)
-
-    if (configurationError) {
-      return {
-        ok: false,
-        message: configurationError.message,
-      }
-    }
-
-    if ((configurationCount ?? 0) > 0) {
-      return {
-        ok: false,
-        message:
-          'This project has configurations attached to it and cannot be deleted.',
-      }
-    }
-
-    const { data: changed, error } = await backend
-      .from('projects')
-      .delete()
-      .eq('id', projectId)
-      .select('id')
-
-    if (error) {
-      return {
-        ok: false,
-        message: error.message,
-      }
-    }
-
-    if (!changed?.length) {
-      return {
-        ok: false,
-        message: NOT_CHANGED,
-      }
-    }
-
-    revalidatePath('/dashboard/inventory')
-    revalidatePath(
-      '/dashboard/inventory/projects',
-    )
-
-    return {
-      ok: true,
-      message: 'Project deleted successfully.',
-    }
-  } catch (error) {
-    return {
-      ok: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Unable to delete project.',
-    }
-  }
+  const { data, error } = await backend.from('projects').delete().eq('id', projectId).select('id')
+  if (error) return { ok: false, message: error.message }
+  if (!data?.length) return { ok: false, message: NOT_CHANGED }
+  await emptyPhotoTrash()
+  revalidatePath('/dashboard/inventory', 'layout')
+  return { ok: true, message: 'Deleted.' }
 }
