@@ -18,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [
       { url: addressOf(site.slug) },
       ...(site.homes.length ? [{ url: addressOf(site.slug, '/homes') }] : []),
+      ...(site.projects.length ? [{ url: addressOf(site.slug, '/projects') }] : []),
+      { url: addressOf(site.slug, '/buying-guide') },
       ...(site.takes_owners ? [{ url: addressOf(site.slug, '/sell') }] : []),
       ...[...areas].map((area) => ({ url: addressOf(site.slug, area) })),
       ...[...new Set([...site.projects, ...site.homes.map((home) => home.project)])].map((project) => ({ url: addressOf(site.slug, `/projects/${project}`) })),
