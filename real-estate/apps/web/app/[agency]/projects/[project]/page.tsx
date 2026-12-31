@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { Building } from '@/components/site/building'
 import { HomeCard } from '@/components/site/home-card'
 import { Nearby } from '@/components/site/nearby'
 import { photoUrl } from '@/lib/photos/url'
-import { readSite } from '@/lib/site/read'
+import { pageOf } from '@/lib/links'
+import { leaveSite, readSite } from '@/lib/site/read'
 import { homePlace, PROJECT_STATUS } from '@/lib/site/types'
 
 type Props = { params: Promise<{ agency: string; project: string }> }
@@ -29,9 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const found = await find(params)
-  if (!found) notFound()
+  if (!found) {
+    const { agency, project } = await params
+    return leaveSite(agency, `/projects/${project}`)
+  }
   const { site, project, homes } = found
-  const base = `/${site.slug}`
+  const base = pageOf(site.slug)
   const photo = homes.find((home) => home.photos.length)?.photos[0]
   const handover = project.possession_date && new Date(project.possession_date) > new Date() ? new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(project.possession_date)) : null
   const facts = ([['Status', PROJECT_STATUS[project.status]], ['Handover', handover], ['Built by', project.developer], ['Towers', project.towers], ['Floors', project.floors], ['Homes', project.units], ['Land', project.land_area && `${(project.land_area / 43_560).toLocaleString('en-IN', { maximumFractionDigits: 1 })} acres`], ['RERA number', project.rera_number]] as [string, unknown][]).filter((one) => one[1]) as [string, string][]

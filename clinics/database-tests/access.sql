@@ -292,6 +292,18 @@ select pg_temp.refused('someone who left sees patients', 'select 1 from public.p
 reset role;
 select pg_temp.ok('every table has row level security', (select bool_and(relrowsecurity) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'));
 
+-- An address that changes
+set role authenticated; select pg_temp.login('asha');
+create temp table was as select slug, is_published from public.practices;
+select pg_temp.refused('a clinic at the photos address', $$update public.practices set slug = 'photos'$$);
+update public.practices set slug = 'asha-physio-new';
+select pg_temp.ok('the old address leads to the new one, if it was online', public.practice_moved((select slug from was)) is not distinct from (select case when is_published then 'asha-physio-new' end from was));
+select pg_temp.refused('reading the list of old addresses', 'select 1 from private.old_addresses');
+update public.practices set slug = (select slug from was);
+select pg_temp.ok('and it can be taken back', public.practice_moved((select slug from was)) is null);
+reset role;
+select pg_temp.ok('a reserved name is known', private.reserved_address('sign-in') and not private.reserved_address('asha-physio'));
+
 -- A practice can be deleted whole, but a professional with plans or visits can't
 reset role;
 begin;

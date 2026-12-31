@@ -1,5 +1,5 @@
 import { JaagtaLogo } from '@/components/brand/logo'
-import Link from 'next/link'
+import { JAAGTA } from '@/lib/links'
 import {
   ArrowLeft,
   ClipboardList,
@@ -20,15 +20,15 @@ export function LoginShell({
         <div className="absolute bottom-0 left-0 h-72 w-72 rounded-full bg-brand-gold/5 blur-3xl" />
 
         <div className="relative p-10 xl:p-14">
-          <Link
-            href="/"
+          <a
+            href={JAAGTA}
             className="inline-flex items-center gap-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
           >
             <JaagtaLogo className="h-10 w-auto text-brand-ivory" />
             <span className="border-l border-white/25 pl-3 text-sm font-medium text-brand-ivory">
               Clinics
             </span>
-          </Link>
+          </a>
         </div>
 
         <div className="relative px-10 pb-14 xl:px-14">
@@ -65,13 +65,13 @@ export function LoginShell({
 
       <section className="flex min-h-screen flex-col">
         <div className="flex items-center justify-between px-5 py-5 sm:px-8 lg:justify-end lg:px-12">
-          <Link
-            href="/"
+          <a
+            href={JAAGTA}
             className="inline-flex items-center gap-2 text-sm font-medium text-brand-navy/60 transition-colors hover:text-brand-navy lg:hidden"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Home
-          </Link>
+            Jaagta website
+          </a>
 
           <p className="text-xs font-medium text-brand-navy/40">
             Secure workspace access

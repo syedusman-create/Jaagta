@@ -1,3 +1,4 @@
+import { pageOf } from '@/lib/links'
 import { notFound } from 'next/navigation'
 
 import { HealthFields } from '@/components/patient/health-fields'
@@ -116,7 +117,7 @@ export default async function VisitsPage({ params, searchParams }: { params: Pro
           </section>
         ) : null}
 
-        {!next && !open.length && !waiting.length ? <p className="leading-7">You have no visits coming up.{practice.slug ? <> <a href={`/${practice.slug}`} className="font-semibold underline">Book one with {practice.name}</a>.</> : null}</p> : null}
+        {!next && !open.length && !waiting.length ? <p className="leading-7">You have no visits coming up.{practice.slug ? <> <a href={pageOf(practice.slug)} className="font-semibold underline">Book one with {practice.name}</a>.</> : null}</p> : null}
 
         {!hasHealth && (coming.length || open.length) ? (
           <section className="rounded-2xl border bg-card p-5 sm:p-7">

@@ -2137,6 +2137,10 @@ export type Database = {
         Args: { p_code: string }
         Returns: { agency_name: string | null }[]
       }
+      agency_moved: {
+        Args: { p_slug: string }
+        Returns: string
+      }
       agency_site: {
         Args: { p_slug: string }
         Returns: Json

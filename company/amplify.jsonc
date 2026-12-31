@@ -1,0 +1,26 @@
+{
+  // How AWS serves the company site: this file beside a copy of this folder named "public", then `aws amplifygen3 deploy --prebuilt`.
+  "name": "jaagta-company",
+  "deploy": { "output_directory": "public" },
+  // Addresses have no .html. The old ones lead to the new ones. Add the same three lines for every new page.
+  "routes": {
+    "/products": {"to": "/products.html"},
+    "/products/": {"to": "/products", "status": 301},
+    "/products.html": {"to": "/products", "status": 301},
+    "/clinics": {"to": "/clinics.html"},
+    "/clinics/": {"to": "/clinics", "status": 301},
+    "/clinics.html": {"to": "/clinics", "status": 301},
+    "/real-estate": {"to": "/real-estate.html"},
+    "/real-estate/": {"to": "/real-estate", "status": 301},
+    "/real-estate.html": {"to": "/real-estate", "status": 301},
+    "/pricing": {"to": "/pricing.html"},
+    "/pricing/": {"to": "/pricing", "status": 301},
+    "/pricing.html": {"to": "/pricing", "status": 301},
+    "/sign-in": {"to": "/sign-in.html"},
+    "/sign-in/": {"to": "/sign-in", "status": 301},
+    "/sign-in.html": {"to": "/sign-in", "status": 301},
+    "/index.html": {"to": "/", "status": 301},
+    "/login": {"to": "/sign-in", "status": 301},
+    "/signin": {"to": "/sign-in", "status": 301}
+  }
+}

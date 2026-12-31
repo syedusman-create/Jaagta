@@ -1,6 +1,13 @@
 import type { NextConfig } from 'next'
 
+import { JAAGTA_PRODUCT } from './lib/links'
+
 const nextConfig: NextConfig = {
+  // The company site describes this product, so there is no second front page here
+  redirects: async () => [
+    { source: '/', destination: JAAGTA_PRODUCT, permanent: true },
+    { source: '/:name(sign-in|signin)', destination: '/login', permanent: true },
+  ],
   // Amplify sets these for each deployment; this passes them on to the browser code.
   env: {
     AMPLIFY_BACKEND_URL: process.env.AMPLIFY_BACKEND_URL ?? '',

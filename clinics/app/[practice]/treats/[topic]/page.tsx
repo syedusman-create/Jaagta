@@ -1,10 +1,10 @@
 import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { buttonVariants } from '@/components/ui/button'
-import { readPractice } from '@/lib/site'
+import { pageOf } from '@/lib/links'
+import { leavePractice, readPractice } from '@/lib/site'
 import { rupees } from '@/lib/types'
 
 type Props = { params: Promise<{ practice: string; topic: string }> }
@@ -22,7 +22,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function TopicPage(props: Props) {
   const found = await read(props)
-  if (!found) notFound()
+  if (!found) {
+    const { practice, topic } = await props.params
+    return leavePractice(practice, `/treats/${topic}`)
+  }
   const { practice, topic } = found
   const first = practice.services.filter((one) => one.is_first_visit)
   const fees = first.flatMap((one) => [one.clinic_fee, one.home_fee]).filter((one) => one !== null)
@@ -30,7 +33,7 @@ export default async function TopicPage(props: Props) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-14">
-      <Link href={`/${practice.slug}#treats`} className="text-sm font-semibold text-brand-gold-dark hover:underline">What we treat</Link>
+      <Link href={pageOf(practice.slug, '#treats')} className="text-sm font-semibold text-brand-gold-dark hover:underline">What we treat</Link>
       <div className="mt-4 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <article>
           <h1 className="text-4xl leading-[1.08] tracking-tight text-balance sm:text-5xl">{topic.name}</h1>
@@ -49,9 +52,9 @@ export default async function TopicPage(props: Props) {
           <div className="rounded-2xl bg-brand-navy p-6 text-white">
             <h2 className="text-xl">Start with a first visit</h2>
             <p className="mt-2 leading-7 text-white/80">{first[0] ? `${first[0].minutes} minutes` : 'A first visit'}{fees.length ? `, from ${rupees(Math.min(...fees))}` : ''}. You are examined, and told what was found and what it would take.</p>
-            <Link href={`/${practice.slug}/book`} className={buttonVariants({ className: 'mt-5 h-12 w-full text-base' })}>See free times</Link>
+            <Link href={pageOf(practice.slug, '/book')} className={buttonVariants({ className: 'mt-5 h-12 w-full text-base' })}>See free times</Link>
           </div>
-          {others.length ? <nav aria-label="Also treated"><h2 className="text-lg">Also treated here</h2><ul className="mt-3 divide-y border-y">{others.map((one) => <li key={one.slug}><Link href={`/${practice.slug}/treats/${one.slug}`} className="flex items-center justify-between py-3 font-medium hover:underline">{one.name}<ArrowRight className="size-4 text-brand-gold-dark" aria-hidden="true" /></Link></li>)}</ul></nav> : null}
+          {others.length ? <nav aria-label="Also treated"><h2 className="text-lg">Also treated here</h2><ul className="mt-3 divide-y border-y">{others.map((one) => <li key={one.slug}><Link href={pageOf(practice.slug, `/treats/${one.slug}`)} className="flex items-center justify-between py-3 font-medium hover:underline">{one.name}<ArrowRight className="size-4 text-brand-gold-dark" aria-hidden="true" /></Link></li>)}</ul></nav> : null}
         </aside>
       </div>
     </main>

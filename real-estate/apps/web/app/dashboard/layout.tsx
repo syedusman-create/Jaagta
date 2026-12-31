@@ -84,7 +84,7 @@ export default async function DashboardLayout({
       header={
         <Header>
           <div className="flex w-full items-center gap-3">
-            <MobileNav groups={navigation} />
+            <MobileNav groups={navigation} fullName={fullName} role={role} />
 
             <BackButton />
 

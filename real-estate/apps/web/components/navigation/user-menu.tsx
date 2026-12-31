@@ -1,6 +1,7 @@
 'use client'
 
 import {
+    ExternalLink,
     LogOut,
     Settings,
 } from 'lucide-react'
@@ -9,6 +10,7 @@ import { useTransition } from 'react'
 import { turnOffAlerts } from '@/app/dashboard/settings/alert-actions'
 import { currentSubscription } from '@/lib/alerts/browser'
 import { createClient } from '@/lib/backend/client'
+import { JAAGTA } from '@/lib/links'
 
 import {
     Avatar,
@@ -74,7 +76,7 @@ export default function UserMenu({
                 'shrink-0 border-t border-sidebar-border',
                 'p-3',
                 'transition-[padding] duration-300 ease-in-out',
-                'group-hover/sidebar:p-3',
+                'md:group-hover/sidebar:p-3',
             ].join(' ')}
         >
             <DropdownMenu>
@@ -98,10 +100,10 @@ export default function UserMenu({
                     <div
                         className={[
                             'min-w-0 flex-1 overflow-hidden',
-                            'opacity-0 -translate-x-2',
+                            'md:opacity-0 md:-translate-x-2',
                             'transition-[opacity,transform] duration-200 ease-out',
-                            'group-hover/sidebar:translate-x-0',
-                            'group-hover/sidebar:opacity-100',
+                            'md:group-hover/sidebar:translate-x-0',
+                            'md:group-hover/sidebar:opacity-100',
                         ].join(' ')}
                     >
                         <div className="truncate text-sm font-semibold text-sidebar-foreground">
@@ -143,6 +145,15 @@ export default function UserMenu({
                     >
                         <Settings />
                         Settings
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem
+                        onClick={() => {
+                            window.location.href = JAAGTA
+                        }}
+                    >
+                        <ExternalLink />
+                        Jaagta website
                     </DropdownMenuItem>
 
                     <DropdownMenuSeparator />

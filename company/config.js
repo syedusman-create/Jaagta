@@ -1,3 +1,7 @@
-// WhatsApp number that receives enquiries: country code first, digits only, for example "91" followed by the 10-digit number.
-// While it is empty, the contact form copies the message instead of opening WhatsApp.
-window.JAAGTA = { whatsapp: "" };
+// After changing this file, run `node scripts/draw-company.mjs`.
+window.JAAGTA = {
+  // WhatsApp number that receives enquiries: country code first, digits only.
+  whatsapp: "919742487044",
+  // Where each product's software lives. "Sign in" and "See a live example" open these.
+  apps: { clinics: "https://clinics.jaagta.in", "real-estate": "https://homes.jaagta.in" },
+};

@@ -18,10 +18,10 @@ export default function NavSection({
           'text-[10px] font-bold uppercase tracking-[0.16em]',
           'text-sidebar-foreground/40',
           'whitespace-nowrap',
-          'opacity-0 -translate-x-2',
+          'md:opacity-0 md:-translate-x-2',
           'transition-[opacity,transform] duration-200 ease-out',
-          'group-hover/sidebar:translate-x-0',
-          'group-hover/sidebar:opacity-100',
+          'md:group-hover/sidebar:translate-x-0',
+          'md:group-hover/sidebar:opacity-100',
         ].join(' ')}
       >
         {title}

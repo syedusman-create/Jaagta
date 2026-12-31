@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { EnquiryForm } from '@/components/site/forms'
 import { HomeCard } from '@/components/site/home-card'
 import { SearchForm } from '@/components/site/search-form'
 import { photoUrl } from '@/lib/photos/url'
-import { readSite } from '@/lib/site/read'
+import { pageOf } from '@/lib/links'
+import { leaveSite, readSite } from '@/lib/site/read'
 import { homePlace, homePrice, homeTitle, isRental, PROJECT_STATUS, siteAreas, whatsappNumber } from '@/lib/site/types'
 import { cn } from '@/lib/utils'
 
@@ -27,8 +27,8 @@ const more = 'inline-flex items-center gap-2 font-semibold text-brand-gold-dark 
 
 export default async function AgencySitePage({ params }: Props) {
   const site = await readSite((await params).agency)
-  if (!site) notFound()
-  const base = `/${site.slug}`
+  if (!site) return leaveSite((await params).agency)
+  const base = pageOf(site.slug)
   const areas = siteAreas(site)
   const both = site.homes.some(isRental) && site.homes.some((home) => !isRental(home))
   const cover = site.homes.find((home) => home.photos.length)

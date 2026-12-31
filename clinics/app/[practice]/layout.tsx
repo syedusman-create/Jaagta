@@ -1,8 +1,8 @@
 import { MessageCircle, Phone } from 'lucide-react'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { buttonVariants } from '@/components/ui/button'
+import { JAAGTA, pageOf } from '@/lib/links'
 import { readPractice } from '@/lib/site'
 import { whatsapp } from '@/lib/types'
 
@@ -10,8 +10,9 @@ export const dynamic = 'force-dynamic'
 
 export default async function PracticeLayout({ params, children }: { params: Promise<{ practice: string }>; children: React.ReactNode }) {
   const practice = await readPractice((await params).practice)
-  if (!practice) notFound()
-  const home = `/${practice.slug}`
+  // The page itself then says so, or leads to the new address
+  if (!practice) return children
+  const home = pageOf(practice.slug)
   const chat = practice.phone ? whatsapp(practice.phone, `Hello ${practice.name}, `) : null
   const links = [
     practice.topics.length || practice.professionals.some((one) => one.treats.length) ? { href: `${home}#treats`, label: 'What we treat' } : null,
@@ -46,7 +47,7 @@ export default async function PracticeLayout({ params, children }: { params: Pro
           <ul className="space-y-1">{links.map((one) => <li key={one.href}><Link href={one.href} className="hover:text-white hover:underline">{one.label}</Link></li>)}<li><Link href={`${home}/book`} className="hover:text-white hover:underline">Book a visit</Link></li></ul>
           <div>
             <p>This website does not replace a visit. In an emergency, call <a href="tel:112" className="font-semibold text-white">112</a>.</p>
-            <p className="mt-4">Booking by <a href="/" className="font-semibold text-white hover:underline">Jaagta</a></p>
+            <p className="mt-4">Booking by <a href={JAAGTA} className="font-semibold text-white hover:underline">Jaagta</a></p>
           </div>
         </div>
       </footer>

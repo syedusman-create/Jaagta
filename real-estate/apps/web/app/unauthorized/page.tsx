@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { JaagtaLogo } from '@/components/brand/logo'
+import { JAAGTA } from '@/lib/links'
 import { ArrowLeft, LayoutDashboard, ShieldAlert } from 'lucide-react'
 
 export default function UnauthorizedPage() {
@@ -43,13 +44,13 @@ export default function UnauthorizedPage() {
               Go to dashboard
             </Link>
 
-            <Link
-              href="/"
+            <a
+              href={JAAGTA}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-brand-navy/15 bg-white px-5 text-sm font-semibold text-brand-navy transition-colors hover:border-brand-gold/40 hover:bg-brand-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Return home
-            </Link>
+              Jaagta website
+            </a>
           </div>
         </div>
       </div>

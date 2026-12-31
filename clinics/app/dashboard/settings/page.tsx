@@ -1,3 +1,4 @@
+import { pageOf } from '@/lib/links'
 import { redirect } from 'next/navigation'
 
 import { CopyLink } from '@/components/copy-link'
@@ -63,11 +64,11 @@ export default async function PageSettings() {
         </details>
       </div>
 
-      <Section title={practice.is_published ? 'Your page is online' : 'Your page is offline'} about={`/${practice.slug}`}>
+      <Section title={practice.is_published ? 'Your page is online' : 'Your page is offline'} about={pageOf(practice.slug)}>
         <div className="space-y-4 p-4 sm:p-5">
           {practice.is_published ? (
             <>
-              <CopyLink path={`/${practice.slug}`} />
+              <CopyLink path={pageOf(practice.slug)} />
               <SaveForm action={publish.bind(null, false)} submit="Take it offline" variant="outline" confirm="New patients can’t book until you put it back. Patients you already have keep their own pages." />
             </>
           ) : (

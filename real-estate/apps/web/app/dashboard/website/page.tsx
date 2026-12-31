@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { pageOf } from '@/lib/links'
 import { ExternalLink } from 'lucide-react'
 
 import { Areas, Portrait, Questions } from '@/components/website/site-parts'
@@ -32,7 +33,7 @@ export default async function WebsitePage() {
           <p className="mt-1 text-sm text-muted-foreground">Your own website for buyers. Homes and projects come from Inventory. Enquiries from it become leads, with a task to call back.</p>
         </div>
         {site?.is_published ? (
-          <Link href={`/${site.slug}`} target="_blank" className="inline-flex h-9 items-center gap-2 rounded-md border bg-card px-4 text-sm font-medium hover:bg-muted">
+          <Link href={pageOf(site.slug)} target="_blank" className="inline-flex h-9 items-center gap-2 rounded-md border bg-card px-4 text-sm font-medium hover:bg-muted">
             Open website <ExternalLink className="size-4" aria-hidden="true" />
           </Link>
         ) : null}

@@ -1,12 +1,12 @@
 import { ArrowRight, House, MapPin, Stethoscope } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { Credentials, Experience } from '@/components/public/person'
 import { Picture } from '@/components/public/picture'
 import { buttonVariants } from '@/components/ui/button'
-import { hoursOf, nextTimes, questionsOf, readPractice } from '@/lib/site'
+import { pageOf } from '@/lib/links'
+import { hoursOf, leavePractice, nextTimes, questionsOf, readPractice } from '@/lib/site'
 import { clock, shortDay, today } from '@/lib/time'
 import { map, PLACE, rupees, whatsapp } from '@/lib/types'
 
@@ -24,11 +24,11 @@ const heading = 'text-3xl tracking-tight text-balance sm:text-4xl'
 
 export default async function PracticeSite({ params }: Props) {
   const practice = await readPractice((await params).practice)
-  if (!practice) notFound()
+  if (!practice) return leavePractice((await params).practice)
   const next = await nextTimes(practice, today())
   const people = practice.professionals
   const alone = people.length === 1 ? people[0]! : null
-  const book = `/${practice.slug}/book`
+  const book = pageOf(practice.slug, '/book')
   // Problems without a page of their own
   const covered = new Set(practice.topics.map((one) => one.name.toLowerCase()))
   const others = [...new Set(people.flatMap((one) => one.treats))].filter((one) => !covered.has(one.toLowerCase()))
@@ -88,7 +88,7 @@ export default async function PracticeSite({ params }: Props) {
               <ul className="border-t">
                 {practice.topics.map((topic) => (
                   <li key={topic.slug} className="border-b">
-                    <Link href={`/${practice.slug}/treats/${topic.slug}`} className="group flex items-center justify-between gap-6 py-5">
+                    <Link href={pageOf(practice.slug, `/treats/${topic.slug}`)} className="group flex items-center justify-between gap-6 py-5">
                       <span><span className="block text-xl font-semibold tracking-tight group-hover:underline sm:text-2xl">{topic.name}</span>{topic.summary ? <span className="mt-1 block max-w-lg leading-7 text-muted-foreground">{topic.summary}</span> : null}</span>
                       <ArrowRight className="size-5 shrink-0 text-brand-gold-dark transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </Link>
@@ -146,7 +146,7 @@ export default async function PracticeSite({ params }: Props) {
             <ul className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {people.map((one) => (
                 <li key={one.id}>
-                  <Link href={`/${practice.slug}/people/${one.id}`} className="group block">
+                  <Link href={pageOf(practice.slug, `/people/${one.id}`)} className="group block">
                     {one.portrait ? <Picture id={one.portrait} alt="" className="mb-4 aspect-[4/5] w-full rounded-xl object-top" /> : null}
                     <span className="block text-xl font-semibold group-hover:underline">{one.name}</span>
                     <span className="block font-medium text-brand-gold-dark">{one.title}</span>
