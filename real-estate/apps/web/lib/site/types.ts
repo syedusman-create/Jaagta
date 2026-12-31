@@ -57,6 +57,8 @@ export type SiteProject = {
   highlights: string | null
   amenities: string[]
   nearby: string[]
+  /** Ids for photoUrl(), cover first. A concept is made with a computer and must be labelled so. */
+  photos: { id: string; concept: boolean }[]
   /** The sizes sold in a project the agency chose to show. Empty for other projects. */
   configurations: SiteConfiguration[]
 }

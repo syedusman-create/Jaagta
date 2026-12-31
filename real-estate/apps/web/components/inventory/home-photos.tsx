@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react'
 
-import { addPhoto, makeCover, removePhoto, setPlan } from '@/app/dashboard/inventory/[id]/photo-actions'
+import { addPhoto, makeCover, removePhoto, setKind } from '@/app/dashboard/inventory/[id]/photo-actions'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { shrinkPhoto } from '@/lib/photos/shrink'
@@ -11,7 +11,8 @@ import { photoUrl } from '@/lib/photos/url'
 const LIMIT = 20
 const small = 'h-9 rounded-md border bg-card px-3 text-sm font-medium hover:bg-muted disabled:opacity-60'
 
-export function HomePhotos({ unitId, photos: all, canManage }: { unitId: string; photos: { id: string; kind: string }[]; canManage: boolean }) {
+/** The pictures of a home, or of a whole project with of="project". */
+export function HomePhotos({ of = 'home', ownerId, photos: all, canManage }: { of?: 'home' | 'project'; ownerId: string; photos: { id: string; kind: string }[]; canManage: boolean }) {
   // Plans last, so that the first photo is the cover
   const photos = [...all.filter((one) => one.kind !== 'plan'), ...all.filter((one) => one.kind === 'plan')]
   const input = useRef<HTMLInputElement>(null)
@@ -35,7 +36,7 @@ export function HomePhotos({ unitId, photos: all, canManage }: { unitId: string;
           const form = new FormData()
           form.set('large', photo.large, 'large.jpg')
           form.set('small', photo.small, 'small.jpg')
-          const result = await addPhoto(unitId, form)
+          const result = await addPhoto(of, ownerId, form)
           if (!result.ok) problems.push(`${file.name}: ${result.message}`)
         } catch {
           problems.push(`${file.name}: it could not be sent. Check your connection and try again.`)
@@ -45,9 +46,9 @@ export function HomePhotos({ unitId, photos: all, canManage }: { unitId: string;
       setErrors(problems)
     })
 
-  const change = (action: typeof removePhoto, id: string) =>
+  const change = (action: (of: 'home' | 'project', ownerId: string, id: string) => ReturnType<typeof removePhoto>, id: string) =>
     start(async () => {
-      const result = await action(unitId, id).catch(() => ({ ok: false, message: 'That did not work. Please try again.' }))
+      const result = await action(of, ownerId, id).catch(() => ({ ok: false, message: 'That did not work. Please try again.' }))
       setErrors(result.ok ? [] : [result.message])
       setRemoving(null)
     })
@@ -69,6 +70,7 @@ export function HomePhotos({ unitId, photos: all, canManage }: { unitId: string;
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={photoUrl(id, 'small')} alt={kind === 'plan' ? 'Floor plan' : `Photo ${index + 1}`} loading="lazy" className={`aspect-[4/3] w-full rounded-lg bg-muted ${kind === 'plan' ? 'object-contain' : 'object-cover'}`} />
                 </a>
+                {kind === 'concept' ? <p className="text-sm">Labelled as computer-made on your website.</p> : null}
                 {canManage ? (
                   removing === id ? (
                     <div className="flex flex-wrap items-center gap-2">
@@ -90,8 +92,8 @@ export function HomePhotos({ unitId, photos: all, canManage }: { unitId: string;
                           Make cover
                         </button>
                       )}
-                      <button type="button" disabled={pending} onClick={() => change((unit, photo) => setPlan(unit, photo, kind !== 'plan'), id)} className={small}>
-                        {kind === 'plan' ? 'It’s a photo' : 'It’s a floor plan'}
+                      <button type="button" disabled={pending} onClick={() => change((which, owner, photo) => setKind(which, owner, photo, kind === 'photo'), id)} className={small}>
+                        {kind !== 'photo' ? 'It’s a photo' : of === 'project' ? 'It’s computer-made' : 'It’s a floor plan'}
                       </button>
                       <button type="button" disabled={pending} aria-label={`Remove photo ${index + 1}`} onClick={() => setRemoving(id)} className={small}>
                         Remove
@@ -103,7 +105,7 @@ export function HomePhotos({ unitId, photos: all, canManage }: { unitId: string;
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No photos yet. They appear on your website with this home.</p>
+          <p className="text-sm text-muted-foreground">{of === 'project' ? 'No photos yet. Use only pictures you may show, such as your own or ones the builder gave you.' : 'No photos yet. They appear on your website with this home.'}</p>
         )}
 
         {canManage ? (
@@ -125,7 +127,7 @@ export function HomePhotos({ unitId, photos: all, canManage }: { unitId: string;
               Add photos
             </Button>
             <p role="status" className="text-sm text-muted-foreground">
-              {progress || (photos.length >= LIMIT ? `This home has the most photos it can have, ${LIMIT}.` : '')}
+              {progress || (photos.length >= LIMIT ? `This ${of} has the most photos it can have, ${LIMIT}.` : '')}
             </p>
           </div>
         ) : null}

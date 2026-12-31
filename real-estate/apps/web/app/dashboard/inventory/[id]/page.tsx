@@ -230,7 +230,7 @@ export default async function InventoryDetailPage({
         listing={listing}
       />
 
-      <HomePhotos unitId={unit.id} photos={photosResult.data ?? []} canManage={canManage} />
+      <HomePhotos ownerId={unit.id} photos={photosResult.data ?? []} canManage={canManage} />
 
       {canManage ? (<><ListingEditor unitId={unit.id} listing={listing} />
 

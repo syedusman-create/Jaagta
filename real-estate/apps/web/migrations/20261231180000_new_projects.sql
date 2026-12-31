@@ -1,5 +1,5 @@
 -- New projects on an agency's website, without a home of the agency's own in them,
--- and the agency's own look: its logo, colours and Instagram.
+-- and the agency's own look: its logo, colours and Instagram. Projects can have pictures.
 
 -- Off for everyone, because it also shows the project's sizes and prices to visitors
 alter table public.projects add column on_website boolean not null default false;
@@ -18,7 +18,7 @@ revoke execute on function private.project_shown(public.projects) from public, a
 create or replace function private.photo_gone() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if tg_table_name = 'home_photos' then
+  if tg_table_name in ('home_photos', 'project_photos') then
     insert into private.photo_trash (id, tenant_id) values (old.id, old.tenant_id) on conflict do nothing;
     return null;
   end if;
@@ -30,6 +30,45 @@ begin
   end if;
   return null;
 end $$;
+
+-- Pictures of a project, kept with the photos of homes. A 'concept' is made with a computer
+-- and is always labelled so on the website, because buyers must not take it for the building.
+create table public.project_photos (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null default public.crm_current_tenant_id() references public.tenants(id) on delete cascade,
+  project_id uuid not null,
+  kind text not null default 'photo' check (kind in ('photo', 'concept')),
+  position integer not null default 0,
+  created_at timestamptz not null default now(),
+  foreign key (project_id, tenant_id) references public.projects(id, tenant_id) on delete cascade
+);
+create index project_photos_project_idx on public.project_photos (project_id, position);
+create index project_photos_tenant_idx on public.project_photos (tenant_id);
+alter table public.project_photos enable row level security;
+create policy project_photos_select on public.project_photos for select to authenticated using (tenant_id = (select public.crm_current_tenant_id()));
+create policy project_photos_insert on public.project_photos for insert to authenticated
+  with check (tenant_id = (select public.crm_current_tenant_id()) and (select public.crm_can_manage_tenant()));
+create policy project_photos_update on public.project_photos for update to authenticated
+  using (tenant_id = (select public.crm_current_tenant_id()) and (select public.crm_can_manage_tenant())) with check (tenant_id = (select public.crm_current_tenant_id()));
+create policy project_photos_delete on public.project_photos for delete to authenticated
+  using (tenant_id = (select public.crm_current_tenant_id()) and (select public.crm_can_manage_tenant()));
+revoke all on public.project_photos from anon, authenticated;
+grant select, delete, insert (id, project_id, kind), update (position, kind) on public.project_photos to authenticated;
+
+create function private.project_photo_added() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from public.projects p where p.id = new.project_id for update;
+  if (select count(*) from public.project_photos h where h.project_id = new.project_id) >= 20 then
+    raise exception 'A project can have up to 20 pictures. Remove one first.';
+  end if;
+  new.position := coalesce((select max(h.position) + 1 from public.project_photos h where h.project_id = new.project_id), 0);
+  return new;
+end $$;
+revoke execute on function private.project_photo_added() from public, anon;
+create trigger project_photo_added before insert on public.project_photos for each row execute function private.project_photo_added();
+create trigger photo_gone after delete on public.project_photos for each row execute function private.photo_gone();
+
 drop trigger portrait_gone on public.agency_sites;
 create trigger portrait_gone after delete or update of portrait, logo on public.agency_sites for each row execute function private.photo_gone();
 
@@ -51,6 +90,7 @@ language sql stable security definer set search_path = '' as $$
         'towers', p.total_towers, 'floors', p.total_floors, 'units', p.total_units, 'land_area', p.land_area_sqft,
         'possession_date', p.possession_date, 'rera_number', p.rera_number, 'description', p.description, 'highlights', p.highlights,
         'amenities', p.amenities, 'nearby', p.nearby,
+        'photos', (select coalesce(jsonb_agg(jsonb_build_object('id', h.id, 'concept', h.kind = 'concept') order by h.position, h.created_at), '[]') from public.project_photos h where h.project_id = p.id),
         -- Sizes and prices only when the agency chose to show the project
         'configurations', case when p.on_website then coalesce((
           select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.configuration_name, 'bedrooms', c.bedrooms, 'bathrooms', c.bathrooms,

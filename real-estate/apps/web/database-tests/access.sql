@@ -445,17 +445,25 @@ insert into public.project_configurations (project_id, configuration_name, bedro
 update public.projects set on_website = true where slug = 'shown-towers';
 update public.agency_sites set theme = 'green', instagram = 'asha.homes', logo = '00000000-0000-4000-8000-000000000002';
 select pg_temp.refused('an Instagram name that is a link', $$update public.agency_sites set instagram = 'https://x.test/a'$$);
+insert into ids select 'concept', gen_random_uuid();
+insert into ids select 'shown', id from public.projects where slug = 'shown-towers';
+insert into public.project_photos (id, project_id, kind) select pg_temp.id('concept'), id, 'concept' from public.projects where slug = 'shown-towers';
+insert into public.project_photos (project_id) select id from public.projects where slug = 'kept-towers';
 select pg_temp.login('bala');
+select pg_temp.ok('another agency sees no project pictures', (select count(*) = 0 from public.project_photos));
+select pg_temp.refused('another agency adds a project picture', format('insert into public.project_photos (project_id) values (%L)', pg_temp.id('shown')));
 select pg_temp.refused('another agency shows a project', $$update public.projects set on_website = true where slug = 'kept-towers'$$);
 select pg_temp.login(null); set role anon;
 select pg_temp.ok('a visitor sees the chosen project with its sizes and prices', (select x->'configurations'->0->>'price' = '21234567' from public.agency_site('asha-homes') s, jsonb_array_elements(s->'projects') x where x->>'slug' = 'shown-towers'));
+select pg_temp.ok('and its picture, marked as computer-made', (select x->'photos' = jsonb_build_array(jsonb_build_object('id', pg_temp.id('concept'), 'concept', true)) from public.agency_site('asha-homes') s, jsonb_array_elements(s->'projects') x where x->>'slug' = 'shown-towers'));
 select pg_temp.ok('but no other project, and no prices of one that only has a home', public.agency_site('asha-homes')::text !~ 'Kept Towers|98765432');
 select pg_temp.ok('search engines get the chosen project', (select x->'projects' = '["shown-towers"]' from jsonb_array_elements(public.published_agencies()) x where x->>'slug' = 'asha-homes'));
 reset role; set role authenticated; select pg_temp.login('asha');
 update public.projects set status = 'sold_out' where slug = 'shown-towers';
 select pg_temp.ok('a sold out project leaves the website', public.agency_site('asha-homes')::text !~ 'Shown Towers');
 update public.agency_sites set logo = null;
-select pg_temp.ok('an old logo waits for the clean-up', (select count(*) = 1 from public.photo_trash()));
+delete from public.project_photos where id = pg_temp.id('concept');
+select pg_temp.ok('an old logo and project picture wait for the clean-up', (select count(*) = 2 from public.photo_trash()));
 select public.empty_photo_trash((select string_agg(x::text, ',') from public.photo_trash() x));
 
 -- What search engines get

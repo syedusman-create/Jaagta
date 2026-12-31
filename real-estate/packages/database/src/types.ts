@@ -1163,6 +1163,33 @@ export type Database = {
         }
         Relationships: []
       }
+      project_photos: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          position: number
+          project_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          position?: number
+          project_id: string
+          tenant_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          position?: number
+          project_id?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       project_towers: {
         Row: {
           created_at: string
