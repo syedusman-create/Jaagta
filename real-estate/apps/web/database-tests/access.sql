@@ -425,5 +425,17 @@ select pg_temp.ok('the owner of the photos can', (select count(*) = 0 from publi
 reset role;
 select pg_temp.ok('an owner''s enquiry alerts too', (select count(*) = 1 from private.enquiry_alerts where owner_id is not null));
 
+-- An address that changes
+set role authenticated; select pg_temp.login('bala');
+select pg_temp.refused('a website at the sign-in address', $$update public.agency_sites set slug = 'sign-in'$$);
+update public.agency_sites set slug = 'bala-homes';
+select pg_temp.ok('the old address leads to the new one', public.agency_moved('Bala-Realty') = 'bala-homes' and public.agency_moved('bala-homes') is null);
+select pg_temp.refused('reading the list of old addresses', 'select 1 from private.old_addresses');
+select pg_temp.login('asha');
+select pg_temp.refused('taking an address another agency used before', $$update public.agency_sites set slug = 'bala-realty'$$);
+select pg_temp.login('bala');
+update public.agency_sites set slug = 'bala-realty';
+select pg_temp.ok('and it can be taken back', public.agency_moved('bala-homes') = 'bala-realty' and public.agency_moved('bala-realty') is null);
+
 reset role;
 select pg_temp.ok('row security is on for every table', not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity));

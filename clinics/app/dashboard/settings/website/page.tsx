@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { pageOf } from '@/lib/links'
 import { redirect } from 'next/navigation'
 
 import { Picture as Shown } from '@/components/public/picture'
@@ -39,7 +40,7 @@ export default async function WebsiteSettings() {
                     <div className="space-y-5 border-t bg-muted/30 p-4 sm:p-5">
                       <TopicForm topic={topic} />
                       <div className="flex items-center justify-between gap-4">
-                        {topic.is_shown && practice.is_published ? <Link href={`/${practice.slug}/treats/${topic.slug}`} target="_blank" className="text-sm font-semibold underline">See the page</Link> : <span />}
+                        {topic.is_shown && practice.is_published ? <Link href={pageOf(practice.slug, `/treats/${topic.slug}`)} target="_blank" className="text-sm font-semibold underline">See the page</Link> : <span />}
                         <RemoveButton action={removeTopic.bind(null, topic.id)} label={`Remove ${topic.name}`} />
                       </div>
                     </div>

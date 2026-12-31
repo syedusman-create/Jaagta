@@ -134,6 +134,12 @@ h3{font-size:26px;line-height:1.25;letter-spacing:-.02em;color:var(--navy)}h3 a{
 .phone{max-width:300px;margin:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
+.signin{font-weight:600;font-size:16px;text-decoration:none;color:var(--navy);white-space:nowrap}.signin[aria-current]{color:var(--action)}
+[hidden]{display:none!important}
+.doors{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:760px}
+.doors a{display:grid;align-content:start;gap:6px;height:100%;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;text-decoration:none;color:inherit}.doors a:hover{border-color:var(--gold)}
+.doors .ico{color:var(--action)}.doors b{font-size:23px;color:var(--navy)}.doors em{font-style:normal;font-weight:700;color:var(--action);margin-top:10px}
+
 footer{background:var(--deep);color:#dbe3ea;padding-block:48px}
 footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px}
 footer .logo svg{color:var(--cream)}footer p{margin-top:8px}
@@ -144,7 +150,8 @@ footer nav b{display:block;color:#fff;margin-bottom:6px}footer nav a{display:blo
 }
 @media(max-width:760px){
   header nav,.wide{display:none!important}.narrow{display:inline!important}
-  header .wrap{gap:18px}.menu{margin-left:auto}
+  header .wrap{gap:22px}.menu{margin-left:auto}header .btn{display:none}.signin{order:1}
+  .doors{grid-template-columns:minmax(0,1fr)}
   .card ul,.three,.pair,.priced,.plans{grid-template-columns:minmax(0,1fr)}
   footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}footer .wrap>div{grid-column:1/-1}
 }

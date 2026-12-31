@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { MessageCircle } from 'lucide-react'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { Building } from '@/components/site/building'
 import { HomeForm } from '@/components/site/forms'
@@ -12,7 +11,8 @@ import { Nearby } from '@/components/site/nearby'
 import { SaveHome } from '@/components/site/saved'
 import { ShareButton } from '@/components/site/share-button'
 import { photoUrl } from '@/lib/photos/url'
-import { readSite } from '@/lib/site/read'
+import { pageOf } from '@/lib/links'
+import { leaveSite, readSite } from '@/lib/site/read'
 import { floorName, formatPrice, homePlace, homePrice, homeTitle, isRental, pricePerFoot, PROJECT_STATUS, whatsappNumber, type SiteHome } from '@/lib/site/types'
 
 type Props = { params: Promise<{ agency: string; id: string }> }
@@ -69,9 +69,12 @@ function nextDays() {
 
 export default async function HomePage({ params }: Props) {
   const found = await find(params)
-  if (!found) notFound()
+  if (!found) {
+    const { agency, id } = await params
+    return leaveSite(agency, `/homes/${id}`)
+  }
   const { site, home, project } = found
-  const base = `/${site.slug}`
+  const base = pageOf(site.slug)
   const title = `${homeTitle(home)} ${isRental(home) ? 'to rent' : 'for sale'}`
   const inProject = site.homes.filter((one) => one.project_id === home.project_id)
   const likeness = (one: SiteHome) => (isRental(one) === isRental(home) ? 4 : 0) + (one.bedrooms === home.bedrooms ? 2 : 0) + (one.locality && one.locality === home.locality ? 2 : 0)

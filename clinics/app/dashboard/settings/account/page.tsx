@@ -3,7 +3,9 @@ import { alertPublicKey } from '@/lib/alerts/send'
 import { PasswordForm } from '@/components/password-form'
 import { SignOut } from '@/components/sign-out'
 import { ProfessionalForm } from '@/components/professional-form'
+import { buttonVariants } from '@/components/ui/button'
 import { Section } from '@/components/ui/fields'
+import { JAAGTA } from '@/lib/links'
 import { session } from '@/lib/session'
 import { ROLE } from '@/lib/types'
 
@@ -15,7 +17,7 @@ export default async function AccountPage() {
       <Section title={me.full_name} about={ROLE[me.role]}>
         <div className="space-y-4 p-4 sm:p-5">
           <p className="text-sm break-all text-muted-foreground">You sign in with {me.email}.</p>
-          <SignOut />
+          <div className="flex flex-wrap gap-2"><SignOut /><a href={JAAGTA} className={buttonVariants({ variant: 'outline', className: 'h-10 px-4' })}>Jaagta website</a></div>
         </div>
       </Section>
       <Section title="Password"><div className="p-4 sm:p-5"><PasswordForm /></div></Section>

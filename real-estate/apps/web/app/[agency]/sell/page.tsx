@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 
 import { OwnerForm } from '@/components/site/forms'
 import { photoUrl } from '@/lib/photos/url'
-import { readSite } from '@/lib/site/read'
+import { leaveSite, readSite } from '@/lib/site/read'
 import { siteAreas } from '@/lib/site/types'
 
 type Props = { params: Promise<{ agency: string }> }
@@ -15,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SellPage({ params }: Props) {
   const site = await readSite((await params).agency)
-  if (!site?.takes_owners) notFound()
+  if (!site?.takes_owners) return leaveSite((await params).agency, '/sell')
   const agent = site.agent_name ?? site.name
   return (
     <main className="mx-auto grid max-w-7xl items-start gap-12 px-5 py-12 sm:px-8 sm:py-20 lg:grid-cols-2 lg:gap-20">

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { JaagtaLogo } from '@/components/brand/logo'
+import { JAAGTA } from '@/lib/links'
 import { authErrorMessage, createClient } from '@/lib/backend/client'
 import { Input } from '@/components/ui/input'
 
@@ -46,7 +47,7 @@ export function LoginForm() {
     <div>
       <div className="mb-8 lg:hidden">
         <div className="mb-5 flex items-center gap-3">
-          <JaagtaLogo className="h-9 w-auto text-brand-navy" />
+          <a href={JAAGTA}><JaagtaLogo className="h-9 w-auto text-brand-navy" /></a>
           <span className="border-l border-brand-navy/15 pl-3 text-sm font-medium text-brand-gold-dark">
             Real estate
           </span>
@@ -165,12 +166,12 @@ export function LoginForm() {
           New here? Open the invite link that Jaagta or your manager sent you.
         </p>
 
-        <Link
-          href="/"
+        <a
+          href={JAAGTA}
           className="mt-4 block text-center text-sm font-semibold text-brand-gold-dark transition-colors hover:text-brand-navy"
         >
-          Return to the home page
-        </Link>
+          Go to the Jaagta website
+        </a>
       </div>
     </div>
   )

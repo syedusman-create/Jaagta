@@ -1,6 +1,7 @@
 'use client'
 
 import {
+    ExternalLink,
     LogOut,
     Settings,
 } from 'lucide-react'
@@ -9,6 +10,7 @@ import { useTransition } from 'react'
 import { turnOffAlerts } from '@/app/dashboard/settings/alert-actions'
 import { currentSubscription } from '@/lib/alerts/browser'
 import { createClient } from '@/lib/backend/client'
+import { JAAGTA } from '@/lib/links'
 
 import {
     Avatar,
@@ -143,6 +145,15 @@ export default function UserMenu({
                     >
                         <Settings />
                         Settings
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem
+                        onClick={() => {
+                            window.location.href = JAAGTA
+                        }}
+                    >
+                        <ExternalLink />
+                        Jaagta website
                     </DropdownMenuItem>
 
                     <DropdownMenuSeparator />

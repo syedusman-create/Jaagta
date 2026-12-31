@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 import { MessageCircle, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { SavedLink } from '@/components/site/saved'
+import { JAAGTA, pageOf } from '@/lib/links'
 import { readSite } from '@/lib/site/read'
 import { whatsappNumber } from '@/lib/site/types'
 
@@ -22,8 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AgencyLayout({ children, params }: Props) {
   const site = await readSite((await params).agency)
-  if (!site) notFound()
-  const base = `/${site.slug}`
+  // The page itself then says so, or leads to the new address
+  if (!site) return children
+  const base = pageOf(site.slug)
   const call = site.phone ? `tel:${site.phone.replace(/[^\d+]/g, '')}` : null
   const chat = site.whatsapp ? `https://wa.me/${whatsappNumber(site.whatsapp)}` : null
   const links = [
@@ -64,7 +65,7 @@ export default async function AgencyLayout({ children, params }: Props) {
             {chat ? <li><a href={chat} target="_blank" rel="noreferrer" className="hover:text-white hover:underline">WhatsApp</a></li> : null}
             {site.email ? <li><a href={`mailto:${site.email}`} className="break-all hover:text-white hover:underline">{site.email}</a></li> : null}
           </ul>
-          <p className="border-t border-white/10 pt-6 sm:col-span-2 lg:col-span-3">Prices and availability can change. Please confirm with us before you decide. Website by <Link href="/" className="font-semibold text-white hover:underline">Jaagta</Link></p>
+          <p className="border-t border-white/10 pt-6 sm:col-span-2 lg:col-span-3">Prices and availability can change. Please confirm with us before you decide. Website by <a href={JAAGTA} className="font-semibold text-white hover:underline">Jaagta</a></p>
         </div>
       </footer>
 

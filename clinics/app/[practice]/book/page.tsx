@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { Booking } from '@/components/public/booking'
-import { readPractice } from '@/lib/site'
+import { pageOf } from '@/lib/links'
+import { leavePractice, readPractice } from '@/lib/site'
 import { today } from '@/lib/time'
 import { count } from '@/lib/types'
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BookPage({ params, searchParams }: Props) {
   const [practice, asked] = await Promise.all([params.then((one) => readPractice(one.practice)), searchParams])
-  if (!practice) notFound()
+  if (!practice) return leavePractice((await params).practice, '/book')
   const time = typeof asked.at === 'string' && !Number.isNaN(Date.parse(asked.at)) && Date.parse(asked.at) > Date.now() ? asked.at : undefined
 
   return (
@@ -36,7 +36,7 @@ export default async function BookPage({ params, searchParams }: Props) {
         </div>
         {practice.clinic_address ? <div><h2 className="text-lg">At the clinic</h2><p className="mt-2 leading-7 whitespace-pre-line text-foreground/80">{practice.clinic_address}</p>{practice.arrival ? <p className="mt-2 text-sm leading-6 whitespace-pre-line text-muted-foreground">{practice.arrival}</p> : null}</div> : null}
         <div className="border-l-2 border-brand-gold pl-4 leading-7"><p>Already a patient? Use the link to your own page.{practice.phone ? <> If you can’t find it, <a className="font-semibold underline" href={`tel:${practice.phone}`}>call us</a>.</> : null}</p></div>
-        <Link href={`/${practice.slug}`} className="inline-block text-sm font-semibold underline">Back to {practice.name}</Link>
+        <Link href={pageOf(practice.slug)} className="inline-block text-sm font-semibold underline">Back to {practice.name}</Link>
       </aside>
     </main>
   )

@@ -7,21 +7,39 @@
 <meta name="description" content="Website, enquiries, buyers, homes and team in one place, for real estate agents who work alone or with a small team.">
 <meta property="og:title" content="Jaagta Real Estate">
 <meta property="og:description" content="Website, enquiries, buyers, homes and team in one place, for real estate agents who work alone or with a small team.">
-<link rel="icon" href="img/icon.svg">
+<link rel="icon" href="/img/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="/style.css?v=3613ff0f">
 </head>
 <body data-product="real-estate">
-<header id="header"></header>
+<header id="header" data-draw="header"><!--draw--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="-60 -128 742 266"><g fill="none" stroke="currentColor" stroke-width="27"><path d="M0-63.5V74q0 36-36 36h-10M414-63.5V74q0 36-36 36h-44M478-104V14q0 36 34 36h12M448-50h72"/><circle cx="90" r="50" fill="#d8bb7c"/><circle cx="226" r="50" fill="#d8bb7c"/><circle cx="364" r="50"/><circle cx="604" r="50"/><path d="M140-63.5V63.5M276-63.5V63.5M654-63.5V63.5"/></g><circle cy="-96" r="18.5" fill="currentColor"/><g fill="#071522"><circle cx="99" cy="-7" r="20.5"/><circle cx="235" cy="-7" r="20.5"/></g></symbol></svg><div class="wrap">
+  <a class="logo" href="/"><svg role="img" aria-label="Jaagta, home"><use href="#logo"/></svg></a>
+  <details class="menu">
+    <summary><span class="wide">Products</span><span class="narrow">Menu</span></summary>
+    <div class="drop">
+      <div><a class="drop-title" href="/clinics">Jaagta Clinics</a>
+        <ul><li><a href="/clinics#website">Clinic page</a></li><li><a href="/clinics#website">Online booking</a></li><li><a href="/clinics#repeat">Treatment plans</a></li><li><a href="/clinics#day">Diary</a></li><li><a href="/clinics#records">Records</a></li><li><a href="/clinics#money">Money</a></li><li><a href="/clinics#team">Team</a></li></ul></div><div><a class="drop-title" href="/real-estate">Jaagta Real Estate</a>
+        <ul><li><a href="/real-estate#website">Agency website</a></li><li><a href="/real-estate#enquiries">Enquiries</a></li><li><a href="/real-estate#matching">Home matching</a></li><li><a href="/real-estate#buyers">Buyers</a></li><li><a href="/real-estate#homes">Homes</a></li><li><a href="/real-estate#team">Team</a></li><li><a href="/real-estate#team">Tasks</a></li><li><a href="/real-estate#team">Reports</a></li></ul></div>
+      <p><a href="/products">See all products</a><a class="narrow" href="/pricing">Pricing</a><a class="narrow" href="/#how">How we work</a><a class="narrow" href="#contact">Talk to us</a></p>
+    </div>
+  </details>
+  <nav aria-label="Main">
+    <a href="/clinics">Clinics</a><a href="/real-estate" aria-current="page">Real estate</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/#how">How we work</a>
+  </nav>
+  <a class="signin" href="/sign-in">Sign in</a>
+  <a class="btn" href="#contact">Talk to us</a>
+</div><!--/draw--></header>
 <main>
 <section class="hero">
   <div class="wrap">
     <div class="lead">
       <h1>Know which buyer to call next</h1>
       <p>Jaagta Real Estate gives you a website for your homes and puts every enquiry from it in one list, with whoever has waited longest at the top.</p>
-      <div class="acts"><a class="btn big" href="#contact">Ask for a walk-through</a></div>
+      <div class="acts"><a class="btn big" href="#contact">Ask for a walk-through</a><span data-draw="demo"><!--draw--><a class="btn big line" href="https://homes.jaagta.in/blockferns">See a live example</a><!--/draw--></span></div>
     </div>
-    <figure><picture><img src="img/enquiries-d.webp" width="1500" height="985" alt="The enquiries screen: buyers waiting for a reply, with call, WhatsApp and I have replied buttons."></picture></figure>
+    <figure><picture><img src="/img/enquiries-d.webp" width="1500" height="985" alt="The enquiries screen: buyers waiting for a reply, with call, WhatsApp and I have replied buttons."></picture></figure>
   </div>
 </section>
 <nav class="tabs" aria-label="On this page"><div class="wrap"><a href="#website">Website</a><a href="#enquiries">Enquiries</a><a href="#buyers">Buyers</a><a href="#matching">Matching</a><a href="#homes">Homes</a><a href="#team">Team</a><a href="#price">Price</a></div></nav>
@@ -30,50 +48,71 @@
   <div><h2>Your own website, always up to date</h2>
     <p>Homes you mark as available appear on your page. When one is sold or rented, it comes off. Unit numbers are never shown to visitors.</p>
     <ul class="ticks"><li>One link to send to anyone</li><li>Call and WhatsApp buttons</li><li>A page for every home and project</li><li>Buyers can search, save homes and ask for a visit</li></ul></div>
-  <figure><picture><source media="(max-width:600px)" srcset="img/site-p.webp" width="640" height="1385"><img src="img/site-d.webp" width="1600" height="1075" alt="The website of a sample agency, with its headline, contact buttons and homes available now." loading="lazy"></picture></figure>
+  <figure><picture><source media="(max-width:600px)" srcset="/img/site-p.webp" width="640" height="1385"><img src="/img/site-d.webp" width="1600" height="1075" alt="The website of a sample agency, with its headline, contact buttons and homes available now." loading="lazy"></picture></figure>
 </div></section>
 
 <section class="cream" id="enquiries"><div class="wrap two flip">
   <div><h2>Nobody waits without you knowing</h2>
     <p>An enquiry from your website arrives with the home they asked about and their message. It also becomes a task to call them back.</p>
     <ul class="ticks"><li>The longest wait is always first</li><li>Call or open WhatsApp from the list</li><li>Press “I have replied” and it moves away</li></ul></div>
-  <figure><picture><source media="(max-width:600px)" srcset="img/enquiries-p.webp" width="640" height="1270"><img src="img/enquiries-d.webp" width="1500" height="985" alt="Two buyers waiting, each with the home they asked about." loading="lazy"></picture></figure>
+  <figure><picture><source media="(max-width:600px)" srcset="/img/enquiries-p.webp" width="640" height="1270"><img src="/img/enquiries-d.webp" width="1500" height="985" alt="Two buyers waiting, each with the home they asked about." loading="lazy"></picture></figure>
 </div></section>
 
 <section class="white" id="buyers"><div class="wrap two">
   <div><h2>Every buyer has a next step</h2>
     <p>Budget, size, notes and stage are kept with the buyer, from the first call to the booking. You can bring in the list you already have from a file.</p>
     <ul class="ticks"><li>Stages from first call to booking</li><li>Hot, warm and cold buyers at a glance</li><li>One history of what happened</li></ul></div>
-  <figure><picture><source media="(max-width:600px)" srcset="img/leads-p.webp" width="640" height="1270"><img src="img/leads-d.webp" width="1600" height="944" alt="The buyer list with owner, stage, status and next action." loading="lazy"></picture></figure>
+  <figure><picture><source media="(max-width:600px)" srcset="/img/leads-p.webp" width="640" height="1270"><img src="/img/leads-d.webp" width="1600" height="944" alt="The buyer list with owner, stage, status and next action." loading="lazy"></picture></figure>
 </div></section>
 
 <section class="cream" id="matching"><div class="wrap two flip">
   <div><h2>The right homes, already picked</h2>
     <p>Save what the buyer wants once. Jaagta scores your homes against it, so you can choose the best few and send them on WhatsApp.</p></div>
-  <figure><picture><source media="(max-width:600px)" srcset="img/match-p.webp" width="640" height="672"><img src="img/match-d.webp" width="1200" height="636" alt="Four homes matched to a buyer, each with a score out of 100." loading="lazy"></picture></figure>
+  <figure><picture><source media="(max-width:600px)" srcset="/img/match-p.webp" width="640" height="672"><img src="/img/match-d.webp" width="1200" height="636" alt="Four homes matched to a buyer, each with a score out of 100." loading="lazy"></picture></figure>
 </div></section>
 
 <section class="white" id="homes"><div class="wrap two">
   <div><h2>All your homes in one list</h2>
     <p>Price, area, floor, facing and status for every unit, across all your projects. Search it while the buyer is still on the phone.</p></div>
-  <figure><picture><img src="img/homes-d.webp" width="1600" height="1050" alt="The list of homes with filters for project, size and status." loading="lazy"></picture></figure>
+  <figure><picture><img src="/img/homes-d.webp" width="1600" height="1050" alt="The list of homes with filters for project, size and status." loading="lazy"></picture></figure>
 </div></section>
 
 <section class="gold" id="team"><div class="wrap">
   <h2>Works for one person or a team</h2>
   <ul class="three">
-    <li><i data-icon="care"></i><b>Team</b>Invite people with a link. Agents see their own buyers, managers see everyone’s.</li>
-    <li><i data-icon="task"></i><b>Tasks</b>Calls, viewings and documents, each with a date and an owner.</li>
-    <li><i data-icon="chart"></i><b>Reports</b>Leads and deals by stage, by source and by person.</li>
+    <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.300 7.700-8 9-4.700-1.300-8-4.500-8-9V6zM9 12l2 2 4-4"/></svg><b>Team</b>Invite people with a link. Agents see their own buyers, managers see everyone’s.</li>
+    <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8.500 12 2.500 2.500 4.500-5"/></svg><b>Tasks</b>Calls, viewings and documents, each with a date and an owner.</li>
+    <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M9 16v-5M13 16V8M17 16v-3"/></svg><b>Reports</b>Leads and deals by stage, by source and by person.</li>
   </ul>
   <p class="small">The screens on this page are from the software itself, filled with a made-up agency and made-up buyers.</p>
 </div></section>
-<section class="cream" id="price" data-prices="real-estate"></section>
-<section class="navy" id="contact" data-title="See it with your own homes" data-text="Tell us how many homes and enquiries you handle in a month. We will show you the software with your name on it."></section>
+<section class="cream" id="price" data-draw="data-prices" data-prices="real-estate"><!--draw--><div class="wrap"><div class="head"><h2>What it costs</h2><a href="/pricing#real-estate">Full prices and terms</a></div>
+      <p class="deal">Free setup for our first 5 real estate customers</p><div class="plans"><article><h3>One agent</h3><p>You work alone.</p>
+  <p class="amount"><b>₹1,500</b> a month</p><p class="setup">Setup <s><span class="sr">normally </span>₹9,999</s> <b>Free for the first 5</b></p>
+  <a class="btn" href="#contact" data-pick="real-estate" data-plan="Jaagta Real Estate, one agent" aria-label="Ask about Jaagta Real Estate, one agent">Ask about this</a></article><article><h3>Team of up to 5</h3><p>One price for everyone, not per person.</p>
+  <p class="amount"><b>₹2,999</b> a month</p><p class="setup">Setup <s><span class="sr">normally </span>₹14,999</s> <b>Free for the first 5</b></p>
+  <a class="btn" href="#contact" data-pick="real-estate" data-plan="Jaagta Real Estate, team of up to 5" aria-label="Ask about Jaagta Real Estate, team of up to 5">Ask about this</a></article></div><p class="terms">Each person after 5 adds ₹500 a month. Free setup comes with any monthly plan. After the first 5, the normal setup price applies. Prices do not include GST, if it applies.</p><div class="refer"><h3>Refer an agent and you both get a month free</h3><p>Once they are live and have paid their first month, their second month and your next month are free. One free month for each new customer. They must be new to Jaagta and tell us who referred them.</p></div></div><!--/draw--></section>
+<section class="navy" id="contact" data-draw="contact" data-title="See it with your own homes" data-text="Tell us how many homes and enquiries you handle in a month. We will show you the software with your name on it."><!--draw--><svg class="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="none" stroke="#c6a15b" stroke-width="1.6" stroke-linejoin="round"><path d="M0 259h1200M20 259V140h90v119M34 160h16v14H34zM66 160h16v14H66zM34 192h16v14H34zM66 192h16v14H66zM34 224h16v14H34zM66 224h16v14H66zM110 259V90l45-26 45 26v169M155 64V34M128 110h54M128 134h54M128 158h54M128 182h54M128 206h54M128 230h54M200 259v-80h110v80M216 196h78v18h-78zM240 259v-30h30v30M310 259V120h70v139M326 138h12v12h-12zM352 138h12v12h-12zM326 166h12v12h-12zM352 166h12v12h-12zM326 194h12v12h-12zM352 194h12v12h-12zM326 222h12v12h-12zM352 222h12v12h-12z"/><path d="M820 259v-93h130v93M875 186h20M885 176v20M840 214h26v45h-26zM904 214h26v18h-26zM950 259V70h84v189M950 98h84M950 126h84M950 154h84M950 182h84M950 210h84M950 238h84M992 70v189M1034 259V150l50-34 50 34v109M1068 259v-46q0-16 16-16t16 16v46M1052 160h12v12h-12zM1104 160h12v12h-12zM1134 259v-70h60v70"/></g></svg>
+  <div class="wrap two">
+    <div><h2>See it with your own homes</h2><p>Tell us how many homes and enquiries you handle in a month. We will show you the software with your name on it.</p></div>
+    <form id="ask">
+      <label for="who">Your name</label><input id="who" autocomplete="name" required>
+      <fieldset><legend>You run</legend>
+        <input type="radio" name="biz" id="biz-clinics" value="a clinic"><label for="biz-clinics">A clinic</label><input type="radio" name="biz" id="biz-real-estate" value="a real estate business" checked><label for="biz-real-estate">Real estate</label><input type="radio" name="biz" id="biz-other" value="another kind of business"><label for="biz-other">Something else</label>
+      </fieldset>
+      <label for="need">What would you like help with?</label><textarea id="need" rows="3" required></textarea>
+      <label for="from">Who told you about us? (optional)</label><input id="from">
+      <button class="btn big">Send on WhatsApp</button>
+      <p id="note">WhatsApp opens with your message ready. You press send there.</p>
+    </form>
+  </div><!--/draw--></section>
 </main>
-<footer id="footer"></footer>
-<script src="config.js?v=3"></script>
-<script src="catalog.js?v=3"></script>
-<script src="site.js?v=3"></script>
+<footer id="footer" data-draw="footer"><!--draw--><div class="wrap">
+  <div><a class="logo" href="/"><svg role="img" aria-label="Jaagta, home"><use href="#logo"/></svg></a><p>Jaagta means awake.</p></div>
+  <nav aria-label="Jaagta Clinics"><b><a href="/clinics">Jaagta Clinics</a></b><a href="/clinics#website">Clinic page</a><a href="/clinics#website">Online booking</a><a href="/clinics#repeat">Treatment plans</a><a href="/clinics#day">Diary</a><a href="/clinics#records">Records</a><a href="/clinics#money">Money</a><a href="/clinics#team">Team</a></nav><nav aria-label="Jaagta Real Estate"><b><a href="/real-estate">Jaagta Real Estate</a></b><a href="/real-estate#website">Agency website</a><a href="/real-estate#enquiries">Enquiries</a><a href="/real-estate#matching">Home matching</a><a href="/real-estate#buyers">Buyers</a><a href="/real-estate#homes">Homes</a><a href="/real-estate#team">Team</a><a href="/real-estate#team">Tasks</a><a href="/real-estate#team">Reports</a></nav>
+  <nav aria-label="Company"><b>Company</b><a href="/products">All products</a><a href="/pricing">Pricing</a><a href="/#how">How we work</a><a href="/sign-in">Sign in</a><a href="https://wa.me/919742487044">WhatsApp us</a></nav>
+</div><!--/draw--></footer>
+<script src="/config.js?v=3613ff0f"></script>
+<script src="/site.js?v=3613ff0f"></script>
 </body>
 </html>

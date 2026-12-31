@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { MessageCircle } from 'lucide-react'
 import { headers } from 'next/headers'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
 import { HomeCard } from '@/components/site/home-card'
 import { SearchForm } from '@/components/site/search-form'
-import { readSite } from '@/lib/site/read'
+import { pageOf } from '@/lib/links'
+import { leaveSite, readSite } from '@/lib/site/read'
 import { findHomes, homeFacts, homePrice, homeTitle, isRental, pricePerFoot, readSearch, siteAreas } from '@/lib/site/types'
 
 type Props = { params: Promise<{ agency: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }
@@ -18,9 +18,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function HomesPage({ params, searchParams }: Props) {
   const site = await readSite((await params).agency)
-  if (!site) notFound()
+  if (!site) return leaveSite((await params).agency, '/homes')
   const search = readSearch(await searchParams)
-  const base = `/${site.slug}`
+  const base = pageOf(site.slug)
   const homes = findHomes(site.homes, search)
   const saved = search.ids.length > 0
   const areas = siteAreas(site)

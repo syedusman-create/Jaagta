@@ -1,5 +1,6 @@
 'use server'
 
+import { pageOf } from '@/lib/links'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 
@@ -361,7 +362,7 @@ export async function shareMatchedProperties(
     '',
     ...verified.flatMap((match, index) => [
       `${index + 1}. ${[match.bedrooms ? `${match.bedrooms} BHK` : null, match.project_name].filter(Boolean).join(', ')}, ${formatMoney(match.price)}`,
-      ...(site?.is_published && match.on_website && host ? [`https://${host}/${site.slug}/homes/${match.listing_id}`] : []),
+      ...(site?.is_published && match.on_website && host ? [`https://${host}${pageOf(site.slug, `/homes/${match.listing_id}`)}`] : []),
     ]),
     '',
     'Which of these would you like to visit?',

@@ -16,11 +16,21 @@ We complete one product before starting the next.
 Every Jaagta page and product uses the theme in `real-estate/apps/web/app/globals.css`:
 cream `#fbfaf6`, navy `#0b1f33`, gold `#c6a15b` and the Manrope font.
 
+## Addresses
+
+| Address | What it is |
+| --- | --- |
+| `jaagta.in` | The company page, with `/sign-in` to choose a product |
+| `homes.jaagta.in` | Real estate: `/login`, `/dashboard`, and each agency at `/agency-name` |
+| `clinics.jaagta.in` | Clinics: `/login`, `/dashboard`, and each clinic at `/clinic-name` |
+
+Both products send `/` to their page on jaagta.in. Each has a `lib/links.ts` with the address of the company page and `pageOf()`, which builds every link to an agency's or clinic's page. When an agency or clinic changes its address, the old one keeps leading to the new one.
+
 ## Company page
 
-Plain HTML, CSS and JavaScript, with no build step. Open `company/index.html` in a browser.
+Plain HTML, CSS and JavaScript. To see it the way AWS serves it, run `node scripts/serve-company.mjs` and open http://localhost:4000.
 
-- `catalog.js` lists every product and its parts. The menu, home page, products page, footer and contact form all read it, so a new product is one entry there plus its own page.
-- `config.js` holds the WhatsApp number that enquiries go to.
-- `site.js` draws the header, footer, lists and contact form on every page.
+- `catalog.js` lists every product, its parts and its prices. `config.js` holds the WhatsApp number for enquiries and the addresses of the products.
+- After changing either of them, or `site.js` or `style.css`, run `node scripts/draw-company.mjs`. It writes the menu, footer, lists, prices and contact form into the HTML pages, so search engines can read them. It only touches what is between `<!--draw-->` and `<!--/draw-->`; edit the rest of a page by hand.
+- `amplify.jsonc` holds the addresses. They have no `.html`, and the old ones redirect. A new page needs its own lines there.
 - The screens in `img/` are from the real estate software, filled with a made-up agency and made-up buyers.

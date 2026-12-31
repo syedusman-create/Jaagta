@@ -1,13 +1,13 @@
-// After changing this file, site.js, config.js or style.css, raise the ?v= number in every page, so visitors do not get an old copy.
-// Everything we offer. The menu, the home page, the products page, the footer and the contact form all read this file.
+// After changing this file, run `node scripts/draw-company.mjs`, which writes it into the pages.
+// Everything we offer. The menu, the home page, the products page, the footer and the contact form all come from this file.
 // Prices are here too. When the first 5 customers of a product have signed, set its `freeSetup` to false and the offer comes off every page.
 // To add a product: add it to `products`, give it a page, and list its parts in `parts`.
 window.CATALOG = {
   products: [
     {
-      id: 'clinics', name: 'Jaagta Clinics', short: 'Clinics', page: 'clinics.html', icon: 'cal',
+      id: 'clinics', name: 'Jaagta Clinics', short: 'Clinics', page: '/clinics', demo: 'demo-physiotherapy', signIn: 'Your diary, patients and treatment plans.', icon: 'cal',
       line: 'Bookings, repeat visits and patient records in one place.', who: 'For clinics and professionals who visit patients at home',
-      business: 'a clinic', img: 'img/clinic-d.webp', alt: 'A sample physiotherapist’s page with the next free times and a button to book a visit.',
+      business: 'a clinic', img: '/img/clinic-d.webp', alt: 'A sample physiotherapist’s page with the next free times and a button to book a visit.',
       price: {
         freeSetup: true, offer: 'Free setup for our first 5 clinics', setupWith: 'a 3-month or yearly plan',
         trial: 'Free for 14 days', // plans with a trial also need first, firstFull, year and yearFull
@@ -22,9 +22,9 @@ window.CATALOG = {
       },
     },
     {
-      id: 'real-estate', name: 'Jaagta Real Estate', short: 'Real estate', page: 'real-estate.html', icon: 'home',
+      id: 'real-estate', name: 'Jaagta Real Estate', short: 'Real estate', page: '/real-estate', demo: 'blockferns', signIn: 'Your enquiries, buyers, homes and website.', icon: 'home',
       line: 'Your website, enquiries, buyers and homes in one place.', who: 'For agents who work alone or with a small team',
-      business: 'a real estate business', img: 'img/enquiries-d.webp', alt: 'The enquiries screen: buyers waiting for a reply, with call and WhatsApp buttons.',
+      business: 'a real estate business', img: '/img/enquiries-d.webp', alt: 'The enquiries screen: buyers waiting for a reply, with call and WhatsApp buttons.',
       price: {
         freeSetup: true, offer: 'Free setup for our first 5 real estate customers', setupWith: 'any monthly plan',
         plans: [
