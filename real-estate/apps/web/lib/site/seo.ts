@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { HOMES, pageOf } from '@/lib/links'
 import { photoUrl } from '@/lib/photos/url'
-import { homePlace, homePrice, homeTitle, isRental, siteAreas, whatsappNumber, type AgencySite, type SiteArea, type SiteHome, type SiteProject } from '@/lib/site/types'
+import { homePlace, homePrice, homeTitle, isNewProject, isRental, siteAreas, whatsappNumber, type AgencySite, type SiteArea, type SiteHome, type SiteProject } from '@/lib/site/types'
 
 // What search engines and AI assistants read about an agency: titles, descriptions and labelled facts.
 // Only facts the agency entered and visitors can see on the page.
@@ -38,12 +38,13 @@ function whatOf(homes: SiteHome[]) {
 /** "Meera Homes, real estate agent in Whitefield and Hebbal, Bengaluru" */
 export function siteTitle(site: AgencySite) {
   const areas = siteAreas(site).map((one) => one.name).filter((one) => !site.name.toLowerCase().includes(one.toLowerCase())).slice(0, 2)
-  const place = inCity(list(areas), cityOf(site.homes))
+  const place = inCity(list(areas), cityOf([...site.homes, ...site.projects]))
   return `${site.name}, real estate agent${place ? ` in ${place}` : ''}`
 }
 export function siteDescription(site: AgencySite) {
   const areas = siteAreas(site).filter((one) => one.homes).slice(0, 3).map((one) => one.name)
-  return [site.headline ?? '', site.homes.length ? `${whatOf(site.homes)}${areas.length ? ` in ${inCity(list(areas), cityOf(site.homes))}` : ''}, with prices and photos` : site.about ?? `Buy, sell or rent a home with ${site.name}`].map((one) => one.replace(/[.\s]+$/, '')).filter(Boolean).join('. ')
+  const fresh = site.projects.filter(isNewProject).slice(0, 3).map((one) => one.name)
+  return [site.headline ?? '', site.homes.length ? `${whatOf(site.homes)}${areas.length ? ` in ${inCity(list(areas), cityOf(site.homes))}` : ''}, with prices and photos` : fresh.length ? `New homes at ${list(fresh)}, with sizes, guide prices and RERA numbers` : site.about ?? `Buy, sell or rent a home with ${site.name}`].map((one) => one.replace(/[.\s]+$/, '')).filter(Boolean).join('. ')
 }
 /** "Flats for sale in Whitefield and Hebbal, Bengaluru | Meera Homes" */
 export const homesTitle = (site: AgencySite) => {
@@ -83,7 +84,7 @@ const rera = (value: string | null): Facts => (value ? { identifier: { '@type': 
 
 export function agencyFacts(site: AgencySite): Facts {
   const phone = site.phone ?? site.whatsapp
-  const city = cityOf(site.homes)
+  const city = cityOf([...site.homes, ...site.projects])
   const pin = site.office_address?.match(/\b[1-9]\d{2}\s?\d{3}\b/)?.[0].replace(/\s/, '')
   const areas = siteAreas(site).map((one) => one.name)
   return {
@@ -94,6 +95,8 @@ export function agencyFacts(site: AgencySite): Facts {
     address: { '@type': 'PostalAddress', ...(site.office_address ? { streetAddress: site.office_address.replace(/\s*\n\s*/g, ', ') } : {}), ...(city ? { addressLocality: city } : {}), ...(pin ? { postalCode: pin } : {}), addressCountry: 'IN' },
     ...(areas.length ? { areaServed: areas.map((name) => ({ '@type': 'Place', name: inCity(name, city) })) } : {}),
     ...(site.portrait ? { image: pictureOf(site.portrait) } : {}),
+    ...(site.logo ? { logo: pictureOf(site.logo) } : {}),
+    ...(site.instagram ? { sameAs: [`https://www.instagram.com/${site.instagram}/`] } : {}),
     ...(site.agent_name ? { employee: { '@type': 'Person', name: site.agent_name, jobTitle: 'Real estate agent', ...(site.languages ? { knowsLanguage: site.languages.split(/,| and /).map((one) => one.trim()).filter(Boolean) } : {}) } } : {}),
     ...rera(site.rera_number),
   }
@@ -150,6 +153,6 @@ export function projectFacts(site: AgencySite, project: SiteProject, homes: Site
       ...(project.amenities.length ? { amenityFeature: project.amenities.map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })) } : {}),
       ...rera(project.rera_number),
     },
-    listFacts(site, `Homes at ${project.name}`, homes), agencyFacts(site), trail(site, [project.name, inside]),
+    ...(homes.length ? [listFacts(site, `Homes at ${project.name}`, homes)] : []), agencyFacts(site), trail(site, [project.name, inside]),
   ]
 }

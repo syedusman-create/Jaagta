@@ -47,8 +47,10 @@ export type Database = {
           created_at: string
           email: string | null
           headline: string | null
+          instagram: string | null
           is_published: boolean
           languages: string | null
+          logo: string | null
           office_address: string | null
           phone: string | null
           portrait: string | null
@@ -56,6 +58,7 @@ export type Database = {
           slug: string
           takes_owners: boolean
           tenant_id: string
+          theme: string
           updated_at: string
           whatsapp: string | null
         }
@@ -67,8 +70,10 @@ export type Database = {
           created_at?: string
           email?: string | null
           headline?: string | null
+          instagram?: string | null
           is_published?: boolean
           languages?: string | null
+          logo?: string | null
           office_address?: string | null
           phone?: string | null
           portrait?: string | null
@@ -76,6 +81,7 @@ export type Database = {
           slug: string
           takes_owners?: boolean
           tenant_id?: string
+          theme?: string
           updated_at?: string
           whatsapp?: string | null
         }
@@ -87,8 +93,10 @@ export type Database = {
           created_at?: string
           email?: string | null
           headline?: string | null
+          instagram?: string | null
           is_published?: boolean
           languages?: string | null
+          logo?: string | null
           office_address?: string | null
           phone?: string | null
           portrait?: string | null
@@ -96,6 +104,7 @@ export type Database = {
           slug?: string
           takes_owners?: boolean
           tenant_id?: string
+          theme?: string
           updated_at?: string
           whatsapp?: string | null
         }
@@ -1154,6 +1163,33 @@ export type Database = {
         }
         Relationships: []
       }
+      project_photos: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          position: number
+          project_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          position?: number
+          project_id: string
+          tenant_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          position?: number
+          project_id?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       project_towers: {
         Row: {
           created_at: string
@@ -1215,6 +1251,7 @@ export type Database = {
           metadata: Json
           name: string
           nearby: string[]
+          on_website: boolean
           possession_date: string | null
           postal_code: string | null
           price_max: number | null
@@ -1249,6 +1286,7 @@ export type Database = {
           metadata?: Json
           name: string
           nearby?: string[]
+          on_website?: boolean
           possession_date?: string | null
           postal_code?: string | null
           price_max?: number | null
@@ -1283,6 +1321,7 @@ export type Database = {
           metadata?: Json
           name?: string
           nearby?: string[]
+          on_website?: boolean
           possession_date?: string | null
           postal_code?: string | null
           price_max?: number | null
@@ -2145,7 +2184,6 @@ export type Database = {
         Args: { p_slug: string }
         Returns: Json
       }
-      published_agencies: { Args: Record<PropertyKey, never>; Returns: Json }
       bulk_ingest_leads: {
         Args: { p_rows: Json; p_workspace_id?: string | null }
         Returns: Json
@@ -2209,6 +2247,10 @@ export type Database = {
       photo_trash: {
         Args: Record<never, never>
         Returns: string
+      }
+      published_agencies: {
+        Args: Record<never, never>
+        Returns: Json
       }
       reassign_lead: {
         Args: { p_lead_id: string; p_new_assigned_user_id: string; p_reason?: string | null }

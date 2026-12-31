@@ -25,6 +25,10 @@ export async function saveSite(_previous: SiteSettingsState, form: FormData): Pr
   const since = Number(text('agent_since'))
   if (text('agent_since') && !(since >= 1950 && since <= new Date().getFullYear())) return failed('Check the year you started.')
 
+  // A pasted link to the profile works as well as the name
+  const instagram = text('instagram').replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, '')
+  if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram)) return failed('Check the Instagram name.')
+
   const values = {
     slug,
     is_published: form.get('is_published') === 'on',
@@ -40,6 +44,8 @@ export async function saveSite(_previous: SiteSettingsState, form: FormData): Pr
     languages: text('languages') || null,
     office_address: text('office_address') || null,
     takes_owners: form.get('takes_owners') === 'on',
+    theme: text('theme') === 'green' ? 'green' : 'navy',
+    instagram: instagram || null,
   }
 
   const { data: existing, error: readError } = await backend.from('agency_sites').select('tenant_id').maybeSingle()

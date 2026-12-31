@@ -275,6 +275,7 @@ export async function createProject(
         ),
         amenities: lines(formData, 'amenities', 40),
         nearby: lines(formData, 'nearby', 20),
+        on_website: formData.get('on_website') === 'on',
         price_min: nullableNumber(
           formData,
           'price_min',
@@ -444,6 +445,7 @@ export async function updateProject(
         ),
         amenities: lines(formData, 'amenities', 40),
         nearby: lines(formData, 'nearby', 20),
+        on_website: formData.get('on_website') === 'on',
         price_min: nullableNumber(
           formData,
           'price_min',

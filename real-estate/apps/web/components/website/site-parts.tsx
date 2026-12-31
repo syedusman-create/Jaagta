@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState, useTransition, type ReactNode } from 'react'
 
-import { setPortrait } from '@/app/dashboard/inventory/[id]/photo-actions'
+import { setSitePicture } from '@/app/dashboard/inventory/[id]/photo-actions'
 import { ActionForm } from '@/components/ui/action-form'
 import { Button } from '@/components/ui/button'
 import { shrinkPhoto } from '@/lib/photos/shrink'
@@ -15,7 +15,13 @@ function Part({ title, about, children }: { title: string; about: string; childr
   return <section className="overflow-hidden rounded-xl border bg-card"><div className="p-5"><h2 className="text-lg font-semibold">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{about}</p></div>{children}</section>
 }
 
-export function Portrait({ id }: { id: string | null }) {
+const PICTURES = {
+  portrait: { title: 'Your photo', about: 'Buyers see who they will deal with. Choose one where your face is clear.', shape: 'aspect-[4/5] object-top', add: 'Add your photo' },
+  logo: { title: 'Your logo', about: 'It appears beside your name at the top of every page. A square picture works best, without small text.', shape: 'aspect-square', add: 'Add your logo' },
+}
+
+export function SitePicture({ kind, id }: { kind: keyof typeof PICTURES; id: string | null }) {
+  const { title, about, shape, add } = PICTURES[kind]
   const input = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState('')
   const [pending, begin] = useTransition()
@@ -29,16 +35,16 @@ export function Portrait({ id }: { id: string | null }) {
       form.set('large', photo.large, 'large.jpg')
       form.set('small', photo.small, 'small.jpg')
     }
-    setMessage((await setPortrait(form).catch(() => ({ message: 'That did not work. Please try again.' }))).message)
+    setMessage((await setSitePicture(kind, form).catch(() => ({ message: 'That did not work. Please try again.' }))).message)
   })
   return (
-    <Part title="Your photo" about="Buyers see who they will deal with. Choose one where your face is clear.">
+    <Part title={title} about={about}>
       <div className="flex flex-wrap items-center gap-5 border-t p-5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {id ? <img src={photoUrl(id, 'small')} alt="Your photo" className="aspect-[4/5] w-28 rounded-lg object-cover object-top" /> : null}
+        {id ? <img src={photoUrl(id, 'small')} alt={title} className={`${shape} w-28 rounded-lg object-cover`} /> : null}
         <div className="space-y-3">
-          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Choose your photo" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) change(file) }} />
-          <div className="flex gap-2"><Button type="button" variant="outline" size="lg" disabled={pending} onClick={() => input.current?.click()}>{pending ? 'Saving…' : id ? 'Change it' : 'Add your photo'}</Button>{id ? <Button type="button" variant="ghost" size="lg" disabled={pending} onClick={() => change(null)}>Remove</Button> : null}</div>
+          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label={title} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) change(file) }} />
+          <div className="flex gap-2"><Button type="button" variant="outline" size="lg" disabled={pending} onClick={() => input.current?.click()}>{pending ? 'Saving…' : id ? 'Change it' : add}</Button>{id ? <Button type="button" variant="ghost" size="lg" disabled={pending} onClick={() => change(null)}>Remove</Button> : null}</div>
           <p role="status" className="text-sm font-medium empty:hidden">{message}</p>
         </div>
       </div>

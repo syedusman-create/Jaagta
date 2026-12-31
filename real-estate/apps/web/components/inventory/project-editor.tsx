@@ -436,6 +436,11 @@ export function ProjectEditor({
           <p className="text-sm text-muted-foreground">Buyers can read everything here on the project’s page.</p>
         </div>
 
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="on_website" defaultChecked={project?.on_website ?? false} className="mt-0.5 size-5 accent-[var(--action)]" />
+          <span><span className="block font-medium">Show this project even without a home listed in it</span><span className="block text-muted-foreground">For new projects you sell for a builder. Buyers also see its configurations, with their smallest size and lowest price.</span></span>
+        </label>
+
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">
             Description

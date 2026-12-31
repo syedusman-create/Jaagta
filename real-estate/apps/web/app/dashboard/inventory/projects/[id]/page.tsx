@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { can } from '@/lib/auth/access'
 import { createClient } from '@/lib/backend/server'
+import { HomePhotos } from '@/components/inventory/home-photos'
 import { ProjectDetail } from '@/components/inventory/project-detail'
 import { ProjectConfigurations } from '@/components/inventory/project-configurations'
 
@@ -22,6 +23,7 @@ export default async function ProjectPage({
     projectResult,
     configurationsResult,
     unitsResult,
+    photosResult,
   ] = await Promise.all([
     backend
       .from('projects')
@@ -39,6 +41,8 @@ export default async function ProjectPage({
       .from('units')
       .select('id, status')
       .eq('project_id', id),
+
+    backend.from('project_photos').select('id, kind').eq('project_id', id).order('position').order('created_at'),
   ])
 
   if (projectResult.error) {
@@ -58,6 +62,8 @@ export default async function ProjectPage({
       unitsResult.error.message,
     )
   }
+
+  if (photosResult.error) throw new Error(photosResult.error.message)
 
   if (!projectResult.data) {
     notFound()
@@ -115,6 +121,8 @@ export default async function ProjectPage({
           unitStatusCounts
         }
       />
+
+      <HomePhotos of="project" ownerId={id} photos={photosResult.data ?? []} canManage={canManage} />
 
       <ProjectConfigurations
         canManage={canManage}

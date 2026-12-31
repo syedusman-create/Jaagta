@@ -57,6 +57,20 @@ export type SiteProject = {
   highlights: string | null
   amenities: string[]
   nearby: string[]
+  /** Ids for photoUrl(), cover first. A concept is made with a computer and must be labelled so. */
+  photos: { id: string; concept: boolean }[]
+  /** The sizes sold in a project the agency chose to show. Empty for other projects. */
+  configurations: SiteConfiguration[]
+}
+
+export type SiteConfiguration = {
+  id: string
+  name: string
+  bedrooms: number | null
+  bathrooms: number | null
+  carpet_area: number | null
+  super_builtup_area: number | null
+  price: number | null
 }
 
 export type AgencySite = {
@@ -75,6 +89,9 @@ export type AgencySite = {
   office_address: string | null
   takes_owners: boolean
   portrait: string | null
+  logo: string | null
+  theme: 'navy' | 'green'
+  instagram: string | null
   area_guides: { name: string; about: string }[]
   questions: { question: string; answer: string }[]
   projects: SiteProject[]
@@ -190,6 +207,33 @@ export function nearbyPlace(line: string) {
   const km = Number(amount) / (unit!.toLowerCase() === 'm' ? 1000 : 1)
   return Number.isFinite(km) ? { name, distance: `${amount} ${unit!.toLowerCase()}`, km } : { name: line, distance: null, km: null }
 }
+
+const cheapest = (project: SiteProject) => Math.min(...project.configurations.map((one) => one.price ?? Infinity))
+/** "From ₹2.1 crore", when the agent entered a price */
+export function priceFrom(project: SiteProject) {
+  const price = cheapest(project)
+  return Number.isFinite(price) ? `From ${formatPrice(price)}` : null
+}
+
+/** "1,900 sq ft, 1,431 carpet" */
+export function sizeOf(one: SiteConfiguration) {
+  const feet = (value: number) => value.toLocaleString('en-IN')
+  if (one.super_builtup_area) return `${feet(one.super_builtup_area)} sq ft${one.carpet_area ? `, ${feet(one.carpet_area)} carpet` : ''}`
+  return one.carpet_area ? `${feet(one.carpet_area)} sq ft carpet` : 'Size on request'
+}
+
+/** The nearest metro station the agent wrote down */
+export function metroOf(project: SiteProject) {
+  return project.nearby.map(nearbyPlace).filter((one) => one.km !== null && /\bmetro\b/i.test(one.name)).sort((a, b) => a.km! - b.km!)[0] ?? null
+}
+
+export function handoverOf(project: SiteProject) {
+  if (!project.possession_date || new Date(project.possession_date) <= new Date()) return null
+  return new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(project.possession_date))
+}
+
+/** A project shown for its own sake, not only because a home in it is listed */
+export const isNewProject = (project: SiteProject) => project.configurations.length > 0
 
 export function mapLink(project: SiteProject) {
   const query = project.latitude !== null && project.longitude !== null ? `${project.latitude},${project.longitude}` : [project.name, project.locality, project.city].filter(Boolean).join(', ')

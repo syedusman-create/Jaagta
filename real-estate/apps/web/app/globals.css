@@ -163,6 +163,31 @@
 }
 
 /*
+ * An agency's website in green. Everything on it uses the brand colours, so only these change.
+ */
+[data-theme='green'] {
+    --brand-navy: #12352a;
+    --brand-navy-deep: #08201a;
+    --brand-navy-soft: #1d4a3b;
+
+    --brand-gold: #8ccb5e;
+    --brand-gold-light: #b4e08f;
+    --brand-gold-dark: #2f7a35;
+
+    --brand-ivory: #f1f6e4;
+    --brand-cream: #fffff6;
+
+    --action: #1f7a38;
+    --action-hover: #175f2b;
+    --ring: #2f7a35;
+}
+
+/* The metro in the drawing of an agency's new projects */
+.metro-train { transform: translateX(28vw); animation: metro 26s linear infinite; }
+@keyframes metro { from { transform: translateX(-16rem); } to { transform: translateX(100vw); } }
+@media (prefers-reduced-motion: reduce) { .metro-train { animation: none; } }
+
+/*
  * Dark theme
  *
  * Not the default yet, but the application is now prepared

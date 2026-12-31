@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 
 import { SavedLink } from '@/components/site/saved'
 import { JAAGTA, pageOf } from '@/lib/links'
+import { photoUrl } from '@/lib/photos/url'
 import { readSite } from '@/lib/site/read'
 import { whatsappNumber } from '@/lib/site/types'
 
@@ -28,17 +29,21 @@ export default async function AgencyLayout({ children, params }: Props) {
   const call = site.phone ? `tel:${site.phone.replace(/[^\d+]/g, '')}` : null
   const chat = site.whatsapp ? `https://wa.me/${whatsappNumber(site.whatsapp)}` : null
   const links = [
-    ['Homes', `${base}/homes`],
+    ...(site.homes.length || !site.projects.length ? [['Homes', `${base}/homes`]] : []),
     ...(site.projects.length ? [['Projects', `${base}#projects`]] : []),
     ...(site.takes_owners ? [['Sell or let', `${base}/sell`]] : []),
     ['About', `${base}#about`],
   ] as [string, string][]
 
   return (
-    <div className="min-h-screen bg-brand-cream pb-20 text-brand-navy md:pb-0">
+    <div data-theme={site.theme} className="min-h-screen bg-brand-cream pb-20 text-brand-navy md:pb-0">
       <header className="sticky top-0 z-30 border-b border-brand-navy/10 bg-brand-cream/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
-          <Link href={base} className="min-w-0 truncate text-lg font-bold tracking-tight">{site.name}</Link>
+          <Link href={base} className="flex min-w-0 items-center gap-2.5 text-lg font-bold tracking-tight">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {site.logo ? <img src={photoUrl(site.logo, 'small')} alt="" className="size-10 shrink-0 rounded-md object-cover" /> : null}
+            <span className="truncate">{site.name}</span>
+          </Link>
           <nav aria-label="Website" className="flex items-center gap-6 text-sm font-semibold">
             {links.map(([label, href]) => <Link key={href} href={href} className="hidden hover:underline md:block">{label}</Link>)}
             <SavedLink base={base} />
@@ -64,6 +69,7 @@ export default async function AgencyLayout({ children, params }: Props) {
             {call ? <li><a href={call} className="hover:text-white hover:underline">{site.phone}</a></li> : null}
             {chat ? <li><a href={chat} target="_blank" rel="noreferrer" className="hover:text-white hover:underline">WhatsApp</a></li> : null}
             {site.email ? <li><a href={`mailto:${site.email}`} className="break-all hover:text-white hover:underline">{site.email}</a></li> : null}
+            {site.instagram ? <li><a href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noreferrer" className="hover:text-white hover:underline">Instagram</a></li> : null}
           </ul>
           <p className="border-t border-white/10 pt-6 sm:col-span-2 lg:col-span-3">Prices and availability can change. Please confirm with us before you decide. Website by <a href={JAAGTA} className="font-semibold text-white hover:underline">Jaagta</a></p>
         </div>

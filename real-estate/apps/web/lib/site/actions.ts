@@ -20,7 +20,11 @@ async function send(name: string, values: Record<string, unknown>, form: FormDat
 }
 
 export const sendEnquiry = async (slug: string, _: EnquiryState, form: FormData) =>
-  send('send_enquiry', { p_slug: slug, p_listing_id: text(form, 'listing_id') || null }, form)
+  send('send_enquiry', {
+    p_slug: slug, p_listing_id: text(form, 'listing_id') || null,
+    // The project the visitor was reading about, as the first line of the message
+    p_message: [text(form, 'project') && `About ${text(form, 'project').slice(0, 150)}.`, text(form, 'message')].filter(Boolean).join('\n') || null,
+  }, form)
 
 export async function requestVisit(slug: string, listing: string, _: EnquiryState, form: FormData): Promise<EnquiryState> {
   const day = text(form, 'day')
