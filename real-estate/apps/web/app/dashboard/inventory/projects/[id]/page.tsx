@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { can } from '@/lib/auth/access'
 import { createClient } from '@/lib/backend/server'
+import { DeleteProject } from '@/components/inventory/delete-project'
 import { HomePhotos } from '@/components/inventory/home-photos'
 import { ProjectDetail } from '@/components/inventory/project-detail'
 import { ProjectConfigurations } from '@/components/inventory/project-configurations'
@@ -140,6 +141,8 @@ export default async function ProjectPage({
           View project inventory
         </Link>
       </div>
+
+      {canManage ? <DeleteProject projectId={id} name={projectResult.data.name} /> : null}
     </div>
   )
 }
