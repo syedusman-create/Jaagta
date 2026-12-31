@@ -39,6 +39,7 @@ export default async function WebsitePage() {
         ) : null}
       </div>
       <SiteEditor site={site} suggestedSlug={suggestedSlug} />
+      {site ? <SitePicture kind="cover" id={site.cover} concept={site.cover_concept} /> : null}
       {site ? <SitePicture kind="logo" id={site.logo} /> : null}
       {site ? <SitePicture kind="portrait" id={site.portrait} /> : null}
       <Areas areas={areasResult.data ?? []} />

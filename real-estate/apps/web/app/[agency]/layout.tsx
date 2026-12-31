@@ -47,7 +47,8 @@ export default async function AgencyLayout({ children, params }: Props) {
           <nav aria-label="Website" className="flex items-center gap-6 text-sm font-semibold">
             {links.map(([label, href]) => <Link key={href} href={href} className="hidden hover:underline md:block">{label}</Link>)}
             <SavedLink base={base} />
-            {call ? <a href={call} className="hidden h-10 items-center gap-2 rounded-lg bg-action px-4 text-white! hover:bg-action-hover md:inline-flex"><Phone className="size-4" aria-hidden="true" />{site.phone}</a> : null}
+            {call ? <a href={call} className="hidden items-center gap-2 hover:underline lg:inline-flex"><Phone className="size-4" aria-hidden="true" />{site.phone}</a> : null}
+            <Link href={`${base}#enquiry`} className="hidden h-10 items-center rounded-lg bg-action px-4 text-white! hover:bg-action-hover md:inline-flex">Enquire now</Link>
           </nav>
         </div>
         <nav aria-label="Pages" className="flex justify-between border-t border-brand-navy/10 px-5 text-sm font-semibold sm:justify-start sm:gap-8 sm:px-8 md:hidden">
@@ -75,12 +76,11 @@ export default async function AgencyLayout({ children, params }: Props) {
         </div>
       </footer>
 
-      {call || chat ? (
-        <nav aria-label="Contact" className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-brand-navy/10 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-          {chat ? <a href={chat} target="_blank" rel="noreferrer" className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-brand-gold font-semibold text-brand-navy-deep!"><MessageCircle className="size-5" aria-hidden="true" />WhatsApp</a> : null}
-          {call ? <a href={call} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-brand-navy/20 font-semibold"><Phone className="size-5" aria-hidden="true" />Call</a> : null}
-        </nav>
-      ) : null}
+      <nav aria-label="Contact" className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-brand-navy/10 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+        <Link href={`${base}#enquiry`} className="flex h-12 flex-1 items-center justify-center rounded-lg bg-action font-semibold whitespace-nowrap text-white!">Enquire now</Link>
+        {chat ? <a href={chat} target="_blank" rel="noreferrer" className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-gold font-semibold text-brand-navy-deep!"><MessageCircle className="size-5" aria-hidden="true" />WhatsApp</a> : null}
+        {call ? <a href={call} aria-label={`Call ${site.phone}`} className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-brand-navy/20"><Phone className="size-5" aria-hidden="true" /></a> : null}
+      </nav>
     </div>
   )
 }

@@ -96,9 +96,9 @@ export async function makeCover(of: Owner, ownerId: string, id: string): Promise
   return { ok: true, message: '' }
 }
 
-/** The agent's portrait or the agency's logo, or none. Kept with the photos of homes. */
-export async function setSitePicture(kind: 'portrait' | 'logo', form: FormData | null): Promise<Result> {
-  if (kind !== 'portrait' && kind !== 'logo') return failed(NOT_CHANGED)
+/** The agent's portrait, the agency's logo or the picture at the top of its website, or none. Kept with the photos of homes. */
+export async function setSitePicture(kind: 'portrait' | 'logo' | 'cover', form: FormData | null): Promise<Result> {
+  if (!['portrait', 'logo', 'cover'].includes(kind)) return failed(NOT_CHANGED)
   const backend = await createClient()
   const id = form ? randomUUID() : null
   if (form && id) {
@@ -110,7 +110,7 @@ export async function setSitePicture(kind: 'portrait' | 'logo', form: FormData |
     if (!saved) return failed('The photo could not be saved. Please try again.')
   }
   const { data: site } = await backend.from('agency_sites').select('tenant_id').maybeSingle()
-  const { data, error } = site ? await backend.from('agency_sites').update(kind === 'logo' ? { logo: id } : { portrait: id }).eq('tenant_id', site.tenant_id).select('tenant_id') : { data: null, error: null }
+  const { data, error } = site ? await backend.from('agency_sites').update(kind === 'cover' ? { cover: id, cover_concept: false } : kind === 'logo' ? { logo: id } : { portrait: id }).eq('tenant_id', site.tenant_id).select('tenant_id') : { data: null, error: null }
   if (error || !data?.length) {
     if (id) await deletePhoto(id).catch((reason) => console.error('Left a picture without a website', id, reason))
     return failed(error?.message ?? (site ? NOT_CHANGED : 'Save your website first, then add the photo.'))
@@ -118,4 +118,14 @@ export async function setSitePicture(kind: 'portrait' | 'logo', form: FormData |
   await emptyPhotoTrash()
   revalidatePath('/dashboard/website')
   return { ok: true, message: id ? 'Added.' : 'Removed.' }
+}
+
+/** Whether the picture at the top of the website is made with a computer. The website then says so. */
+export async function setCoverConcept(concept: boolean): Promise<Result> {
+  const backend = await createClient()
+  const { data: site } = await backend.from('agency_sites').select('tenant_id').maybeSingle()
+  const { data, error } = site ? await backend.from('agency_sites').update({ cover_concept: concept === true }).eq('tenant_id', site.tenant_id).select('tenant_id') : { data: null, error: null }
+  if (error || !data?.length) return failed(error?.message ?? NOT_CHANGED)
+  revalidatePath('/dashboard/website')
+  return { ok: true, message: concept ? 'Labelled as computer-made on your website.' : 'The label is off.' }
 }

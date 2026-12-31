@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const wrap = 'mx-auto max-w-7xl px-5 sm:px-8'
 const heading = 'text-3xl font-bold tracking-[-0.03em] text-balance sm:text-[2.6rem] sm:leading-[1.1]'
+const dusk = 'justify-between bg-[linear-gradient(#071d1a,#12403a_55%,#4f5a45)]'
 const more = 'inline-flex items-center gap-2 font-semibold text-brand-gold-dark hover:underline'
 
 export default async function AgencySitePage({ params }: Props) {
@@ -38,6 +39,7 @@ export default async function AgencySitePage({ params }: Props) {
   const fresh = site.projects.filter(isNewProject)
   const others = site.projects.filter((one) => !isNewProject(one))
   const drawn = canDraw(fresh)
+  const picture = site.cover ?? (drawn ? null : cover?.photos[0] ?? null)
   const agent = site.agent_name ?? site.name
   const years = site.agent_since ? new Date().getFullYear() - site.agent_since : 0
   const facts = [['Working here since', site.agent_since ? `${site.agent_since}${years > 1 ? `, ${years} years` : ''}` : ''], ['Speaks', site.languages], ['RERA registration', site.rera_number], ['Office', site.office_address]].filter((one): one is [string, string] => Boolean(one[1]))
@@ -52,22 +54,33 @@ export default async function AgencySitePage({ params }: Props) {
   return (
     <main>
       <Facts facts={siteFacts(site)} />
-      <section className={cn('relative isolate flex flex-col overflow-hidden text-white', drawn ? 'justify-between bg-[linear-gradient(#071d1a,#12403a_55%,#4f5a45)]' : 'min-h-[min(46rem,86svh)] justify-end bg-brand-navy')}>
-        {cover && !drawn ? (
+      <section className={cn('relative isolate flex flex-col overflow-hidden text-white', picture ? 'min-h-[min(42rem,82svh)] justify-end bg-brand-navy-deep' : drawn ? dusk : 'bg-brand-navy')}>
+        {picture ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photoUrl(cover.photos[0]!)} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
-            <div className="absolute inset-0 -z-10 bg-linear-to-t from-brand-navy-deep via-brand-navy-deep/55 to-brand-navy-deep/10" />
+            <img src={photoUrl(picture)} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-[72%_center]" />
+            {/* Dark only where the words are: below them on a phone, to their left on a computer */}
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-brand-navy-deep/95 via-brand-navy-deep/60 via-55% to-transparent sm:bg-linear-to-r sm:from-brand-navy-deep/85 sm:to-transparent sm:to-85%" />
           </>
         ) : null}
-        <div className={cn(wrap, 'w-full', drawn ? 'pt-10 pb-10 sm:pt-16 sm:pb-12' : 'pt-32 pb-6 sm:pb-10')}>
+        <div className={cn(wrap, 'w-full', picture ? 'pt-32 pb-8 sm:pb-14' : 'pt-10 pb-10 sm:pt-16 sm:pb-12')}>
           <h1 className="max-w-4xl text-[2.6rem] leading-[1.04] font-bold tracking-[-0.04em] text-balance break-words text-white sm:text-7xl">{site.headline ?? `Find your next home with ${site.name}`}</h1>
-          {site.areas ? <p className="mt-4 max-w-2xl text-lg leading-8 text-white/85">{site.areas}</p> : null}
+          {site.areas ? <p className="mt-4 max-w-2xl text-lg leading-8 text-white/90">{site.areas}</p> : null}
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="#enquiry" className="inline-flex h-13 items-center rounded-lg bg-brand-gold px-7 text-base font-semibold text-brand-navy-deep! transition-opacity hover:opacity-90">Enquire now</a>
+            {fresh.length ? <a href="#projects" className="inline-flex h-13 items-center rounded-lg border border-white/50 px-6 text-base font-semibold text-white! hover:bg-white/10">See the projects</a> : null}
+          </div>
           {site.homes.length ? <div className="mt-8 rounded-2xl bg-white p-4 shadow-2xl sm:p-5"><SearchForm base={base} areas={areas.filter((one) => one.homes).map((one) => one.name)} both={both} /></div> : null}
-          {cover && !drawn ? <p className="mt-4 text-sm text-white/80">In the picture: <Link href={`${base}/homes/${cover.id}`} className="font-semibold text-white underline underline-offset-4">{homeTitle(cover)}, {cover.project}, {homePrice(cover)}</Link></p> : null}
+          {site.cover ? (site.cover_concept ? <p className="mt-6 text-sm text-white/80">Computer-made picture</p> : null) : cover && !drawn ? <p className="mt-4 text-sm text-white/80">In the picture: <Link href={`${base}/homes/${cover.id}`} className="font-semibold text-white underline underline-offset-4">{homeTitle(cover)}, {cover.project}, {homePrice(cover)}</Link></p> : null}
         </div>
-        {drawn ? <Skyline base={base} projects={fresh} /> : null}
+        {drawn && !picture ? <Skyline base={base} projects={fresh} /> : null}
       </section>
+      {drawn && picture ? (
+        <section className={cn('overflow-hidden text-white', dusk)}>
+          <h2 className={cn(heading, wrap, 'pt-14 pb-10 text-white sm:pt-20 sm:pb-12')}>{fresh.length > 1 ? 'Some of our projects' : 'One of our projects'}</h2>
+          <Skyline base={base} projects={fresh} />
+        </section>
+      ) : null}
 
       {fresh.length ? (
         <section id="projects" className="scroll-mt-28 md:scroll-mt-16">
@@ -77,6 +90,10 @@ export default async function AgencySitePage({ params }: Props) {
             <ul className={cn('mt-10 grid gap-x-10 gap-y-14', fresh.length === 1 ? 'max-w-xl' : fresh.length === 2 || fresh.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3')}>
               {fresh.map((project) => <li key={project.id} className="border-t-2 border-brand-navy pt-6"><NewProject base={base} project={project} /></li>)}
             </ul>
+            <div className="mt-14 flex flex-wrap items-center justify-between gap-x-10 gap-y-5 rounded-2xl bg-brand-ivory p-6 sm:p-8">
+              <div><h3 className="text-xl font-bold tracking-tight sm:text-2xl">Looking for something else?</h3><p className="mt-1.5 max-w-xl leading-7 text-brand-navy/80">These are only some of the projects in the city. Tell us the area, the size and your budget, and we look for a home that fits.</p></div>
+              <a href="#enquiry" className="inline-flex h-12 items-center rounded-lg bg-action px-6 font-semibold text-white! hover:bg-action-hover">Enquire now</a>
+            </div>
           </div>
         </section>
       ) : null}
