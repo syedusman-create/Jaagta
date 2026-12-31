@@ -4,6 +4,7 @@ import { JaagtaLogo } from '@/components/brand/logo'
 import {
   Menu,
 } from 'lucide-react'
+import { useState } from 'react'
 
 import {
   Sheet,
@@ -14,6 +15,7 @@ import {
 } from '@/components/ui/sheet'
 
 import Nav from './nav'
+import UserMenu from './user-menu'
 
 import type {
   NavigationGroup,
@@ -21,13 +23,19 @@ import type {
 
 type MobileNavProps = {
   groups: NavigationGroup[]
+  fullName: string
+  role: string
 }
 
 export default function MobileNav({
   groups,
+  fullName,
+  role,
 }: MobileNavProps) {
+  const [open, setOpen] = useState(false)
+
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         className={[
           'inline-flex size-9 items-center justify-center',
@@ -46,7 +54,7 @@ export default function MobileNav({
 
       <SheetContent
         side="left"
-        className="w-[280px] border-sidebar-border bg-sidebar p-0 text-sidebar-foreground"
+        className="w-[280px] gap-0 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground"
       >
         <SheetHeader className="border-b border-sidebar-border px-5 py-5 text-left">
           <SheetTitle className="flex items-center gap-3 text-sidebar-foreground">
@@ -57,7 +65,11 @@ export default function MobileNav({
           </SheetTitle>
         </SheetHeader>
 
-        <Nav groups={groups} />
+        {/* A tap on a page closes the drawer */}
+        <div className="flex min-h-0 flex-1" onClick={(event) => { if ((event.target as Element).closest('a')) setOpen(false) }}>
+          <Nav groups={groups} />
+        </div>
+        <UserMenu fullName={fullName} role={role} />
       </SheetContent>
     </Sheet>
   )

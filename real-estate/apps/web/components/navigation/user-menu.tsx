@@ -76,7 +76,7 @@ export default function UserMenu({
                 'shrink-0 border-t border-sidebar-border',
                 'p-3',
                 'transition-[padding] duration-300 ease-in-out',
-                'group-hover/sidebar:p-3',
+                'md:group-hover/sidebar:p-3',
             ].join(' ')}
         >
             <DropdownMenu>
@@ -100,10 +100,10 @@ export default function UserMenu({
                     <div
                         className={[
                             'min-w-0 flex-1 overflow-hidden',
-                            'opacity-0 -translate-x-2',
+                            'md:opacity-0 md:-translate-x-2',
                             'transition-[opacity,transform] duration-200 ease-out',
-                            'group-hover/sidebar:translate-x-0',
-                            'group-hover/sidebar:opacity-100',
+                            'md:group-hover/sidebar:translate-x-0',
+                            'md:group-hover/sidebar:opacity-100',
                         ].join(' ')}
                     >
                         <div className="truncate text-sm font-semibold text-sidebar-foreground">
