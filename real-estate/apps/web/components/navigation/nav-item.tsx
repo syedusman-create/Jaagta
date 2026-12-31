@@ -110,10 +110,10 @@ export default function NavItem({
       <span
         className={[
           'min-w-0 truncate',
-          'opacity-0 -translate-x-2',
+          'md:opacity-0 md:-translate-x-2',
           'transition-[opacity,transform] duration-200 ease-out',
-          'group-hover/sidebar:translate-x-0',
-          'group-hover/sidebar:opacity-100',
+          'md:group-hover/sidebar:translate-x-0',
+          'md:group-hover/sidebar:opacity-100',
           'whitespace-nowrap',
         ].join(' ')}
       >
