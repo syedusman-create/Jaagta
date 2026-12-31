@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { MessageCircle, Phone } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { SiteMenu } from '@/components/site/menu'
 import { SavedLink } from '@/components/site/saved'
 import { JAAGTA, pageOf } from '@/lib/links'
 import { photoUrl } from '@/lib/photos/url'
@@ -29,10 +30,14 @@ export default async function AgencyLayout({ children, params }: Props) {
   const call = site.phone ? `tel:${site.phone.replace(/[^\d+]/g, '')}` : null
   const chat = site.whatsapp ? `https://wa.me/${whatsappNumber(site.whatsapp)}` : null
   const links = [
+    ['Home', base],
+    ...(site.projects.length ? [['Projects', `${base}/projects`]] : []),
     ...(site.homes.length || !site.projects.length ? [['Homes', `${base}/homes`]] : []),
-    ...(site.projects.length ? [['Projects', `${base}#projects`]] : []),
+    ...(site.area_guides.length ? [['Areas', `${base}#areas`]] : []),
+    ['Buying guide', `${base}/buying-guide`],
     ...(site.takes_owners ? [['Sell or let', `${base}/sell`]] : []),
-    ['About', `${base}#about`],
+    ...(site.about ? [['About', `${base}#about`]] : []),
+    ['Contact', `${base}#enquiry`],
   ] as [string, string][]
 
   return (
@@ -44,35 +49,34 @@ export default async function AgencyLayout({ children, params }: Props) {
             {site.logo ? <img src={photoUrl(site.logo, 'small')} alt="" className="size-10 shrink-0 rounded-md object-cover" /> : null}
             <span className="truncate">{site.name}</span>
           </Link>
-          <nav aria-label="Website" className="flex items-center gap-6 text-sm font-semibold">
-            {links.map(([label, href]) => <Link key={href} href={href} className="hidden hover:underline md:block">{label}</Link>)}
+          <nav aria-label="Website" className="flex shrink-0 items-center gap-5 text-sm font-semibold xl:gap-6">
+            {links.map(([label, href]) => <Link key={href} href={href} className="hidden whitespace-nowrap hover:underline lg:block">{label}</Link>)}
             <SavedLink base={base} />
-            {call ? <a href={call} className="hidden items-center gap-2 hover:underline lg:inline-flex"><Phone className="size-4" aria-hidden="true" />{site.phone}</a> : null}
-            <Link href={`${base}#enquiry`} className="hidden h-10 items-center rounded-lg bg-action px-4 text-white! hover:bg-action-hover md:inline-flex">Enquire now</Link>
+            {call ? <a href={call} className="hidden items-center gap-2 whitespace-nowrap hover:underline xl:inline-flex"><Phone className="size-4" aria-hidden="true" />{site.phone}</a> : null}
+            <Link href={`${base}#enquiry`} className="hidden h-10 items-center rounded-lg bg-action px-4 whitespace-nowrap text-white! hover:bg-action-hover md:inline-flex">Enquire now</Link>
+            <SiteMenu links={links} />
           </nav>
         </div>
-        <nav aria-label="Pages" className="flex justify-between border-t border-brand-navy/10 px-5 text-sm font-semibold sm:justify-start sm:gap-8 sm:px-8 md:hidden">
-          {links.map(([label, href]) => <Link key={href} href={href} className="flex h-11 items-center">{label}</Link>)}
-        </nav>
       </header>
 
       {children}
 
       <footer className="bg-brand-navy-deep text-white/75">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 text-sm leading-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 text-sm leading-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1.2fr_1fr]">
           <div>
             <p className="text-lg font-bold text-white">{site.name}</p>
             {site.office_address ? <p className="mt-2 max-w-xs whitespace-pre-line">{site.office_address}</p> : null}
             {site.rera_number ? <p className="mt-2 break-words">RERA agent registration {site.rera_number}</p> : null}
           </div>
           <ul>{links.map(([label, href]) => <li key={href}><Link href={href} className="hover:text-white hover:underline">{label}</Link></li>)}</ul>
+          {site.projects.length ? <ul>{site.projects.slice(0, 7).map((one) => <li key={one.id}><Link href={`${base}/projects/${one.slug}`} className="hover:text-white hover:underline">{one.name}</Link></li>)}</ul> : null}
           <ul>
             {call ? <li><a href={call} className="hover:text-white hover:underline">{site.phone}</a></li> : null}
             {chat ? <li><a href={chat} target="_blank" rel="noreferrer" className="hover:text-white hover:underline">WhatsApp</a></li> : null}
             {site.email ? <li><a href={`mailto:${site.email}`} className="break-all hover:text-white hover:underline">{site.email}</a></li> : null}
             {site.instagram ? <li><a href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noreferrer" className="hover:text-white hover:underline">Instagram</a></li> : null}
           </ul>
-          <p className="border-t border-white/10 pt-6 sm:col-span-2 lg:col-span-3">Prices and availability can change. Please confirm with us before you decide. Website by <a href={JAAGTA} className="font-semibold text-white hover:underline">Jaagta</a></p>
+          <p className="border-t border-white/10 pt-6 sm:col-span-2 lg:col-span-4">Prices and availability can change. Please confirm with us before you decide. Website by <a href={JAAGTA} className="font-semibold text-white hover:underline">Jaagta</a></p>
         </div>
       </footer>
 

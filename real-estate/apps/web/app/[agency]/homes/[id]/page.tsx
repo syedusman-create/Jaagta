@@ -122,7 +122,7 @@ export default async function HomePage({ params }: Props) {
             </section>
           ) : null}
         </div>
-        <aside id="visit" className="scroll-mt-28 md:scroll-mt-20 rounded-2xl border border-brand-navy/12 bg-brand-ivory p-5 sm:p-6 lg:sticky lg:top-20"><HomeForm slug={site.slug} name={site.name} listing={home.id} days={nextDays()} /></aside>
+        <aside id="visit" className="scroll-mt-20 rounded-2xl border border-brand-navy/12 bg-brand-ivory p-5 sm:p-6 lg:sticky lg:top-20"><HomeForm slug={site.slug} name={site.name} listing={home.id} days={nextDays()} /></aside>
       </div>
 
       {similar.length ? (

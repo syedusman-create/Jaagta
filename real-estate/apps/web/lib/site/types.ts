@@ -278,6 +278,37 @@ export function findHomes(homes: SiteHome[], search: HomeSearch) {
   return found
 }
 
+export type ProjectSearch = { area: string; bhk: string; budget: string }
+
+/** Projects with a size that fits both the bedrooms and the budget. Prices on request stay in. */
+export function findProjects(projects: SiteProject[], search: ProjectSearch) {
+  return projects.filter((project) =>
+    (!search.area || project.locality?.toLowerCase() === search.area.toLowerCase()) &&
+    project.configurations.some((one) =>
+      (!search.bhk || (search.bhk === '4' ? (one.bedrooms ?? 0) >= 4 : Math.floor(one.bedrooms ?? 0) === Number(search.bhk))) &&
+      (!search.budget || one.price === null || one.price <= Number(search.budget))))
+}
+
+/** The areas the shown projects are in, each once */
+export const projectAreas = (projects: SiteProject[]) => [...new Set(projects.map((one) => one.locality).filter((one): one is string => Boolean(one)))]
+
+/** "2 and 3 BHK" */
+export function bedroomsOf(project: SiteProject) {
+  const rooms = [...new Set(project.configurations.map((one) => one.bedrooms).filter((one): one is number => Boolean(one)))].sort((a, b) => a - b)
+  return rooms.length ? `${rooms.length > 1 ? `${rooms.slice(0, -1).join(', ')} and ${rooms.at(-1)}` : rooms[0]} BHK` : null
+}
+
+/** "1,315 to 1,923 sq ft", only when every size is measured the same way */
+export function sizesOf(project: SiteProject) {
+  for (const [kind, label] of [['super_builtup_area', ''], ['carpet_area', ' carpet']] as const) {
+    const sizes = project.configurations.map((one) => one[kind])
+    if (!sizes.length || sizes.some((one) => !one)) continue
+    const [low, high] = [Math.min(...(sizes as number[])), Math.max(...(sizes as number[]))]
+    return `${low.toLocaleString('en-IN')}${high > low ? ` to ${high.toLocaleString('en-IN')}` : ''} sq ft${label}`
+  }
+  return null
+}
+
 export type SiteArea = { name: string; about: string; homes: number }
 
 /** The page of an area inside an agency's website. Null when the name has no letters an address can use. */
@@ -297,4 +328,10 @@ export function siteAreas(site: { area_guides: AgencySite['area_guides']; homes:
     areas.set(locality.toLowerCase(), area)
   }
   return [...areas.values()].sort((a, b) => b.homes - a.homes)
+}
+
+/** Where a price slider starts: the lowest price on the website, or one crore */
+export function usualPrice(site: Pick<AgencySite, 'homes' | 'projects'>) {
+  const prices = [...site.projects.flatMap((one) => one.configurations.map((size) => size.price)), ...site.homes.filter((one) => !isRental(one)).map((one) => one.price)].filter((one): one is number => Boolean(one))
+  return prices.length ? Math.min(100_000_000, Math.max(2_000_000, Math.min(...prices))) : 10_000_000
 }

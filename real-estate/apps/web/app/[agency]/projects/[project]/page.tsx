@@ -7,7 +7,6 @@ import { EnquiryForm } from '@/components/site/forms'
 import { HomeCard } from '@/components/site/home-card'
 import { Nearby } from '@/components/site/nearby'
 import { CONCEPT, GUIDE, Sizes } from '@/components/site/new-project'
-import { ProjectDrawing } from '@/components/site/skyline'
 import { photoUrl } from '@/lib/photos/url'
 import { pageOf } from '@/lib/links'
 import { leaveSite, readSite } from '@/lib/site/read'
@@ -56,7 +55,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <main className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:pb-24">
       <Facts facts={projectFacts(site, project, homes)} />
-      <p className="pb-4 text-sm"><Link href={`${base}#projects`} className="font-semibold text-brand-gold-dark hover:underline">All projects</Link></p>
+      <p className="pb-4 text-sm"><Link href={`${base}/projects`} className="font-semibold text-brand-gold-dark hover:underline">All projects</Link></p>
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
         <div>
           <h1 className="text-4xl font-bold tracking-[-0.035em] text-balance break-words sm:text-6xl">{project.name}</h1>
@@ -71,12 +70,7 @@ export default async function ProjectPage({ params }: Props) {
             {cover.concept ? <figcaption className="mt-2 text-sm text-brand-navy/70">{CONCEPT}</figcaption> : null}
           </figure>
         /* eslint-disable-next-line @next/next/no-img-element */
-        ) : photo ? <img src={photoUrl(photo)} alt={`A home on offer at ${project.name}`} className="aspect-[4/3] w-full rounded-2xl object-cover" /> : fresh && project.floors ? (
-          <figure>
-            <div className="relative flex h-80 items-end justify-center overflow-hidden rounded-2xl bg-[linear-gradient(#071d1a,#12403a_50%,#b0713f)] px-8 pt-8 sm:h-[28rem]"><ProjectDrawing project={project} className="h-full max-w-full" /></div>
-            <figcaption className="mt-2 text-sm text-brand-navy/70">Drawn from the number of towers and floors, not from the builder’s design.</figcaption>
-          </figure>
-        ) : null}
+        ) : photo ? <img src={photoUrl(photo)} alt={`A home on offer at ${project.name}`} className="aspect-[4/3] w-full rounded-2xl object-cover" /> : null}
       </div>
       <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-5 border-y border-brand-navy/15 py-7 sm:grid-cols-4">{facts.map(([label, value]) => <div key={label}><dt className="text-sm text-brand-navy/70">{label}</dt><dd className="font-semibold break-words">{value}</dd></div>)}</dl>
 
@@ -97,7 +91,7 @@ export default async function ProjectPage({ params }: Props) {
       {fresh ? (
         <div className="grid gap-14 pt-14 lg:grid-cols-2 lg:gap-20">
           <section><h2 className={heading}>Sizes and prices</h2><Sizes project={project} /><p className="mt-4 leading-7 text-brand-navy/75">{GUIDE}</p></section>
-          <section id="ask" className="scroll-mt-28 rounded-2xl bg-brand-ivory p-6 sm:p-8 md:scroll-mt-20">
+          <section id="ask" className="scroll-mt-20 rounded-2xl bg-brand-ivory p-6 sm:p-8">
             <h2 className="text-2xl font-bold tracking-tight">Ask for the price sheet or a visit</h2>
             <p className="mt-2 mb-5 leading-7 text-brand-navy/80">{site.name} calls you with today’s prices and the homes still open at {project.name}. Your number goes to {site.name} only.</p>
             <EnquiryForm slug={site.slug} name={site.name} project={project.name} />

@@ -182,11 +182,6 @@
     --ring: #2f7a35;
 }
 
-/* The metro in the drawing of an agency's new projects */
-.metro-train { transform: translateX(28vw); animation: metro 26s linear infinite; }
-@keyframes metro { from { transform: translateX(-16rem); } to { transform: translateX(100vw); } }
-@media (prefers-reduced-motion: reduce) { .metro-train { animation: none; } }
-
 /*
  * Dark theme
  *

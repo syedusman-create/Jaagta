@@ -20,7 +20,7 @@ const cut = (text: string, most = 155) => {
 }
 const list = (values: string[]) => (values.length > 1 ? `${values.slice(0, -1).join(', ')} and ${values.at(-1)}` : values[0] ?? '')
 /** The city most homes are in */
-const cityOf = (homes: { city: string | null }[]) => {
+export const cityOf = (homes: { city: string | null }[]) => {
   const times = new Map<string, number>()
   for (const { city } of homes) if (city) times.set(city, (times.get(city) ?? 0) + 1)
   return [...times].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
@@ -119,6 +119,8 @@ const KINDS: Partial<Record<SiteHome['property_type'], string>> = { apartment: '
 export const siteFacts = (site: AgencySite) => [agencyFacts(site)]
 export const homesFacts = (site: AgencySite) => [listFacts(site, `Homes from ${site.name}`, site.homes), agencyFacts(site), trail(site, ['Homes', '/homes'])]
 export const areaFacts = (site: AgencySite, area: SiteArea, homes: SiteHome[], inside: string) => [...(homes.length ? [listFacts(site, areaHeading(area, homes), homes)] : []), agencyFacts(site), trail(site, ['Homes', '/homes'], [area.name, inside])]
+
+export const pageFacts = (site: AgencySite, name: string, inside: string) => [agencyFacts(site), trail(site, [name, inside])]
 
 export function homeFactsFor(site: AgencySite, home: SiteHome, project?: SiteProject) {
   const inside = `/homes/${home.id}`
