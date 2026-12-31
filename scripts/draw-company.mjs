@@ -2,6 +2,7 @@
 // They are written into the HTML files, so search engines and AI assistants can read them without running any script.
 // Run `node scripts/draw-company.mjs` after changing company/catalog.js, company/config.js or this file.
 // It rewrites only what sits between <!--draw--> and <!--/draw-->, so edit everything else in the pages by hand.
+// It also writes what search engines and AI assistants read: the share tags and labelled facts under each page's title, sitemap.xml, robots.txt and llms.txt.
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 
@@ -140,13 +141,81 @@ const signIn = () => products.map((p) => `<li><a href="${apps[p.id]}/login">${ic
 const demo = (page) => { const p = products.find((x) => x.id === page.product); return `<a class="btn big line" href="${apps[p.id]}/${p.demo}">See a live example</a>` }
 const filter = () => [['', 'Everything'], ...products.map((p) => [p.id, p.short])].map(([v, t], i) => `<button type="button" value="${v}" aria-pressed="${!i}">${t}</button>`).join('')
 
-const drawn = { header, footer, contact, day: (_, { day: count }) => day(+count), list, offer, products: cards, prices: startingPrices, pricing, 'data-prices': productPrices, 'sign-in': signIn, demo, filter }
+const questions = (page) => `<div class="wrap"><h2>Questions people ask</h2><div class="asked">${products.find((p) => p.id === page.product).questions.map(([q, a]) => `<div><h3>${q}</h3><p>${a}</p></div>`).join('')}</div></div>`
 
+// For search engines ------------------------------------------------------------
+const SITE = 'https://jaagta.in'
+const HIDDEN = ['/sign-in'] // pages nobody should find in a search
+const rupees = (value) => Number(value.replaceAll(',', ''))
+
+const maker = {
+  '@type': 'Organization', '@id': `${SITE}/#jaagta`, name: 'Jaagta', url: `${SITE}/`, logo: `${SITE}/img/logo.png`,
+  description: 'Jaagta builds and runs software for clinics and real estate agents in India.',
+  areaServed: { '@type': 'Country', name: 'India' },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${whatsapp}`, areaServed: 'IN' },
+}
+const software = (p) => ({
+  '@type': 'SoftwareApplication', '@id': `${SITE}${p.page}#software`, name: p.name, url: `${SITE}${p.page}`, description: `${p.category}. ${p.line} ${p.who}.`,
+  applicationCategory: 'BusinessApplication', operatingSystem: 'Web', image: `${SITE}${p.img}`, publisher: { '@id': `${SITE}/#jaagta` },
+  featureList: parts.filter((x) => x.product === p.id).map((x) => x.name),
+  offers: p.price.plans.map((x) => ({
+    '@type': 'Offer', name: x.name, url: `${SITE}/pricing#${p.id}`, price: rupees(x.month), priceCurrency: 'INR',
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: rupees(x.month), priceCurrency: 'INR', unitCode: 'MON', valueAddedTaxIncluded: false },
+  })),
+})
+const facts = (page, title) => {
+  const product = products.find((p) => p.id === page.product)
+  const all = [maker]
+  if (page.path === '/') all.push({ '@type': 'WebSite', '@id': `${SITE}/#site`, name: 'Jaagta', url: `${SITE}/`, publisher: { '@id': maker['@id'] } })
+  else all.push({ '@type': 'BreadcrumbList', itemListElement: [['Jaagta', '/'], [title.split(' | ')[0], page.path]].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name: product && i ? product.name : name, item: SITE + path })) })
+  if (product) all.push(software(product))
+  if (page.path === '/pricing') all.push(...products.map(software))
+  return { '@context': 'https://schema.org', '@graph': all }
+}
+const head = (page, title, description) => {
+  if (HIDDEN.includes(page.path)) return '\n<meta name="robots" content="noindex">\n'
+  const image = `${SITE}/img/share-${page.product ?? 'jaagta'}.png`
+  return `
+<link rel="canonical" href="${SITE}${page.path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jaagta">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="${SITE}${page.path}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify(facts(page, title)).replaceAll('<', '\\u003c')}</script>
+`
+}
+const plain = (p) => `## ${p.name}
+
+${p.category}. ${p.line} ${p.who}. Page: ${SITE}${p.page}
+
+What is inside:
+${parts.filter((x) => x.product === p.id).map((x) => `- ${x.name}: ${x.line}`).join('\n')}
+
+Prices, without GST:
+${p.price.plans.map((x) => `- ${x.name}: ${p.price.trial ? `₹${x.first} for the first 3 months or ₹${x.year} for a year, then ₹${x.month} a month or the yearly price` : `₹${x.month} a month`}. Setup ₹${x.setup}${p.price.freeSetup ? ', free for the first 5 customers' : ''}.`).join('\n')}
+${p.price.trial ? `- Trial: ${p.price.trial.toLowerCase()}, with sample patients, no card needed.\n` : ''}- ${p.price.more}
+
+Questions:
+${p.questions.map(([q, a]) => `- ${q} ${a}`).join('\n')}
+`
+
+const drawn = { questions, header, footer, contact, day: (_, { day: count }) => day(+count), list, offer, products: cards, prices: startingPrices, pricing, 'data-prices': productPrices, 'sign-in': signIn, demo, filter }
+
+const listed = []
 for (const file of readdirSync(dir).filter((name) => name.endsWith('.html'))) {
   const path = file === 'index.html' ? '/' : `/${file.slice(0, -5)}`
   const before = readFileSync(new URL(file, dir), 'utf8')
   const page = { path, product: products.find((p) => p.page === path)?.id, contact: before.includes('id="contact"') ? '#contact' : '/#contact' }
+  const [, title, description] = before.match(/<title>(.*?)<\/title>\s*<meta name="description" content="(.*?)">/)
+  if (!HIDDEN.includes(path)) listed.push({ path, title, description })
   const after = before
+    .replace(/<!--draw-head-->[^]*?<!--\/draw-head-->/, () => `<!--draw-head-->${head(page, title, description)}<!--/draw-head-->`)
     // <div data-draw="name" data-x="y"><!--draw-->...<!--/draw--></div>
     .replace(/(<[a-z]+ [^>]*data-draw="([a-z-]+)"[^>]*>)<!--draw-->[^]*?<!--\/draw-->/g, (_, tag, name) => {
       const data = Object.fromEntries([...tag.matchAll(/data-([a-z]+)="([^"]*)"/g)].map((one) => [one[1], one[2]]))
@@ -158,3 +227,22 @@ for (const file of readdirSync(dir).filter((name) => name.endsWith('.html'))) {
     .replace(/((?:site|config)\.js|style\.css)\?v=\w+/g, `$1?v=${version}`)
   if (after !== before) { writeFileSync(new URL(file, dir), after); console.log('drawn', file) }
 }
+
+listed.sort((a, b) => a.path.localeCompare(b.path))
+const files = {
+  // Every search engine and AI assistant may read everything. Clients' pages have their own lists on their own addresses.
+  'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
+  'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((one) => `  <url><loc>${SITE}${one.path}</loc></url>`).join('\n')}\n</urlset>\n`,
+  'llms.txt': `# Jaagta
+
+> ${maker.description} We set it up with you, and then we keep it running.
+
+${products.map(plain).join('\n')}
+## Pages
+
+${listed.map((one) => `- [${one.title}](${SITE}${one.path}): ${one.description}`).join('\n')}
+
+Contact: WhatsApp +${whatsapp}
+`,
+}
+for (const [name, content] of Object.entries(files)) writeFileSync(new URL(name, dir), content)

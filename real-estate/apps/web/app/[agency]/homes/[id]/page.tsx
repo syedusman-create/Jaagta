@@ -4,6 +4,7 @@ import { MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 
 import { Building } from '@/components/site/building'
+import { Facts } from '@/components/site/facts'
 import { HomeForm } from '@/components/site/forms'
 import { HomeCard } from '@/components/site/home-card'
 import { HomeGallery } from '@/components/site/home-gallery'
@@ -13,7 +14,8 @@ import { ShareButton } from '@/components/site/share-button'
 import { photoUrl } from '@/lib/photos/url'
 import { pageOf } from '@/lib/links'
 import { leaveSite, readSite } from '@/lib/site/read'
-import { floorName, formatPrice, homePlace, homePrice, homeTitle, isRental, pricePerFoot, PROJECT_STATUS, whatsappNumber, type SiteHome } from '@/lib/site/types'
+import { found, homeFactsFor, homeHeading } from '@/lib/site/seo'
+import { floorName, formatPrice, homeFacts, homePlace, homePrice, homeTitle, isRental, pricePerFoot, PROJECT_STATUS, whatsappNumber, type SiteHome } from '@/lib/site/types'
 
 type Props = { params: Promise<{ agency: string; id: string }> }
 
@@ -25,12 +27,10 @@ async function find(params: Props['params']) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const found = await find(params)
-  if (!found) return {}
-  const { site, home } = found
-  const title = `${homeTitle(home)} ${isRental(home) ? 'to rent' : 'for sale'}, ${home.project}`
-  const description = [homePrice(home), homePlace(home), site.name].filter(Boolean).join('. ')
-  return { title: { absolute: title }, description, openGraph: { title, description, type: 'website', ...(home.photos[0] ? { images: [photoUrl(home.photos[0], 'small')] } : {}) } }
+  const page = await find(params)
+  if (!page) return {}
+  const { site, home } = page
+  return found(site, { inside: `/homes/${home.id}`, title: homeHeading(home), description: [homeFacts(home).slice(0, 5).join(', '), homePlace(home), `From ${site.name}`].filter(Boolean).join('. '), photo: home.photos[0] })
 }
 
 const month = (value: string) => new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value))
@@ -68,12 +68,12 @@ function nextDays() {
 }
 
 export default async function HomePage({ params }: Props) {
-  const found = await find(params)
-  if (!found) {
+  const page = await find(params)
+  if (!page) {
     const { agency, id } = await params
     return leaveSite(agency, `/homes/${id}`)
   }
-  const { site, home, project } = found
+  const { site, home, project } = page
   const base = pageOf(site.slug)
   const title = `${homeTitle(home)} ${isRental(home) ? 'to rent' : 'for sale'}`
   const inProject = site.homes.filter((one) => one.project_id === home.project_id)
@@ -86,6 +86,7 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-7xl pb-16 sm:px-8 sm:pt-6 sm:pb-24">
+      <Facts facts={homeFactsFor(site, home, project)} />
       <p className="px-5 py-3 text-sm sm:px-0 sm:pt-0 sm:pb-4"><Link href={`${base}/homes`} className="font-semibold text-brand-gold-dark hover:underline">All homes</Link></p>
       {home.photos.length ? <HomeGallery photos={home.photos} title={`${homeTitle(home)}, ${home.project}`} /> : null}
 

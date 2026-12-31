@@ -52,6 +52,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const steps = [
     { done: Boolean(mine?.registration || professionals.some((one) => one.registration)), label: 'Your title, qualifications and registration number', href: '/dashboard/settings' },
     { done: Boolean(practice.clinic_address || practice.home_areas.length), label: 'Your clinic’s address, or the areas you visit', href: '/dashboard/settings' },
+    { done: Boolean(practice.area && practice.city), label: 'Your area and city, so people nearby can find you on Google', href: '/dashboard/settings' },
     { done: rows(servicesResult).length > 0, label: 'A first visit that new patients can book', href: '/dashboard/settings/services' },
     { done: rows(hoursResult).length > 0, label: 'Your working hours', href: '/dashboard/settings/hours' },
     { done: practice.is_published, label: 'Put your page online', href: '/dashboard/settings' },

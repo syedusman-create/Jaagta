@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Building } from '@/components/site/building'
+import { Facts } from '@/components/site/facts'
 import { HomeCard } from '@/components/site/home-card'
 import { Nearby } from '@/components/site/nearby'
 import { photoUrl } from '@/lib/photos/url'
 import { pageOf } from '@/lib/links'
 import { leaveSite, readSite } from '@/lib/site/read'
+import { found, projectFacts } from '@/lib/site/seo'
 import { homePlace, PROJECT_STATUS } from '@/lib/site/types'
 
 type Props = { params: Promise<{ agency: string; project: string }> }
@@ -19,21 +21,23 @@ async function find(params: Props['params']) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const found = await find(params)
-  if (!found) return {}
-  const title = [found.project.name, found.project.locality].filter(Boolean).join(', ')
-  const photo = found.homes.find((home) => home.photos.length)?.photos[0]
-  const description = `Homes on offer at ${title}, from ${found.site.name}.`
-  return { title: { absolute: title }, description, openGraph: { title, description, ...(photo ? { images: [photoUrl(photo, 'small')] } : {}) } }
+  const page = await find(params)
+  if (!page) return {}
+  const { site, project, homes } = page
+  const place = [project.name, homePlace(project)].filter(Boolean).join(', ')
+  return found(site, {
+    inside: `/projects/${project.slug}`, title: `${place}: homes on offer${project.rera_number ? ' and RERA number' : ''}`, photo: homes.find((home) => home.photos.length)?.photos[0],
+    description: `${homes.length === 1 ? '1 home' : `${homes.length} homes`} on offer at ${place}, from ${site.name}. ${project.description ?? ''}`,
+  })
 }
 
 export default async function ProjectPage({ params }: Props) {
-  const found = await find(params)
-  if (!found) {
+  const page = await find(params)
+  if (!page) {
     const { agency, project } = await params
     return leaveSite(agency, `/projects/${project}`)
   }
-  const { site, project, homes } = found
+  const { site, project, homes } = page
   const base = pageOf(site.slug)
   const photo = homes.find((home) => home.photos.length)?.photos[0]
   const handover = project.possession_date && new Date(project.possession_date) > new Date() ? new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(project.possession_date)) : null
@@ -44,6 +48,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:pb-24">
+      <Facts facts={projectFacts(site, project, homes)} />
       <p className="pb-4 text-sm"><Link href={`${base}#projects`} className="font-semibold text-brand-gold-dark hover:underline">All projects</Link></p>
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
         <div>

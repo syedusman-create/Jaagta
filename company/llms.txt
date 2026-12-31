@@ -1,0 +1,67 @@
+# Jaagta
+
+> Jaagta builds and runs software for clinics and real estate agents in India. We set it up with you, and then we keep it running.
+
+## Jaagta Clinics
+
+Clinic booking software. Bookings, repeat visits and patient records in one place. For clinics and professionals who visit patients at home. Page: https://jaagta.in/clinics
+
+What is inside:
+- Clinic page: What you treat, your fees and your hours, with a button to book.
+- Online booking: Patients pick a free time, at the clinic or at home.
+- Treatment plans: The patient accepts once and every visit is booked.
+- Diary: Clinic and home visits, by day and by week.
+- Records: Visit notes, health background and exercises under one name.
+- Money: Receipts, what came in and what is still unpaid.
+- Team: Professionals see their own patients. Reception cannot read visit notes.
+
+Prices, without GST:
+- One professional: ₹2,499 for the first 3 months or ₹8,999 for a year, then ₹999 a month or the yearly price. Setup ₹4,999, free for the first 5 customers.
+- Team of up to 5: ₹4,999 for the first 3 months or ₹17,999 for a year, then ₹1,999 a month or the yearly price. Setup ₹9,999, free for the first 5 customers.
+- Trial: free for 14 days, with sample patients, no card needed.
+- Each person after 5 adds ₹300 a month. Reception staff are not counted.
+
+Questions:
+- Who is it for? Physiotherapists, dentists and other small clinics in India, and professionals who visit patients at home. One person can use it alone, or a team can share it.
+- Can patients book without an app? Yes. They open your page from a link, pick a free time and book. There is no app to install and no password.
+- Does it work for home visits? Yes. You list the areas you visit and the travel time to keep free. Clinic and home visits sit in one diary.
+- Can I book a whole course of treatment at once? Yes. You set the days, the number of visits and the fee. The patient sees every date and the full cost, accepts once, and all the visits are booked.
+- Do you take a share of my fees? No. Patients pay you directly, by UPI or in person. You pay us the same price however many patients you see.
+- Who can read my patients’ notes? Professionals see their own patients. Reception sees every visit but cannot read visit notes.
+
+## Jaagta Real Estate
+
+Real estate CRM and agent website. Your website, enquiries, buyers and homes in one place. For agents who work alone or with a small team. Page: https://jaagta.in/real-estate
+
+What is inside:
+- Agency website: A page for every home and project, with search, call and WhatsApp buttons.
+- Enquiries: New buyers in one list. Whoever has waited longest is first.
+- Home matching: The homes that fit each buyer, ready to send on WhatsApp.
+- Buyers: Stage, notes, budget and next action for every buyer.
+- Homes: Every unit with its price, area, floor and status.
+- Team: Invite people by link. Agents see their own buyers, managers see all.
+- Tasks: Calls and follow-ups with a date and an owner.
+- Reports: Leads and deals by stage, source and person.
+
+Prices, without GST:
+- One agent: ₹1,500 a month. Setup ₹9,999, free for the first 5 customers.
+- Team of up to 5: ₹2,999 a month. Setup ₹14,999, free for the first 5 customers.
+- Each person after 5 adds ₹500 a month.
+
+Questions:
+- Who is it for? Real estate agents and brokers in India who work alone or with a small team, and who sell or rent homes.
+- Do I get my own website? Yes. It has a page for every home and project you mark as available, a search, and call and WhatsApp buttons. When a home is sold or rented, it comes off.
+- What happens when a buyer sends an enquiry? It arrives with the home they asked about and becomes a task to call them back. Whoever has waited longest is always first in the list.
+- Can I bring in the buyers I already have? Yes. You can bring in your list from a file, and add budget, size and notes for each buyer.
+- Does it reply on WhatsApp by itself? No. It opens WhatsApp with the buyer or the homes ready, and you send the message yourself.
+- Do you take a commission on my deals? No. You pay one monthly price, whatever you sell.
+
+## Pages
+
+- [Jaagta | Software for clinics and real estate agents in India](https://jaagta.in/): Jaagta builds and runs software for clinics and real estate agents in India: your own website, online booking, enquiries, buyers and patient records.
+- [Clinic and physiotherapy booking software | Jaagta Clinics](https://jaagta.in/clinics): Booking software for physiotherapists, dentists and small clinics in India. Patients book clinic or home visits from your own page. Free for 14 days.
+- [Clinic software and real estate CRM prices | Jaagta](https://jaagta.in/pricing): What Jaagta costs in rupees: every plan for clinics and real estate agents, setup, the 14-day free trial for clinics, and our launch and referral offers.
+- [All clinic and real estate software | Jaagta](https://jaagta.in/products): Everything inside Jaagta Clinics and Jaagta Real Estate, grouped by what it helps you do: get found, answer and book, keep track and run the team.
+- [Real estate CRM and website for agents in India | Jaagta](https://jaagta.in/real-estate): A website for your homes and one list for every buyer enquiry, for real estate agents in India who work alone or with a small team. See the price.
+
+Contact: WhatsApp +919742487044

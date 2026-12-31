@@ -5,9 +5,18 @@
 window.CATALOG = {
   products: [
     {
-      id: 'clinics', name: 'Jaagta Clinics', short: 'Clinics', page: '/clinics', demo: 'demo-physiotherapy', signIn: 'Your diary, patients and treatment plans.', icon: 'cal',
+      id: 'clinics', name: 'Jaagta Clinics', short: 'Clinics', page: '/clinics', category: 'Clinic booking software', demo: 'demo-physiotherapy', signIn: 'Your diary, patients and treatment plans.', icon: 'cal',
       line: 'Bookings, repeat visits and patient records in one place.', who: 'For clinics and professionals who visit patients at home',
       business: 'a clinic', img: '/img/clinic-d.webp', alt: 'A sample physiotherapist’s page with the next free times and a button to book a visit.',
+      // Answers must match the prices above and what the software does today
+      questions: [
+        ['Who is it for?', 'Physiotherapists, dentists and other small clinics in India, and professionals who visit patients at home. One person can use it alone, or a team can share it.'],
+        ['Can patients book without an app?', 'Yes. They open your page from a link, pick a free time and book. There is no app to install and no password.'],
+        ['Does it work for home visits?', 'Yes. You list the areas you visit and the travel time to keep free. Clinic and home visits sit in one diary.'],
+        ['Can I book a whole course of treatment at once?', 'Yes. You set the days, the number of visits and the fee. The patient sees every date and the full cost, accepts once, and all the visits are booked.'],
+        ['Do you take a share of my fees?', 'No. Patients pay you directly, by UPI or in person. You pay us the same price however many patients you see.'],
+        ['Who can read my patients’ notes?', 'Professionals see their own patients. Reception sees every visit but cannot read visit notes.'],
+      ],
       price: {
         freeSetup: true, offer: 'Free setup for our first 5 clinics', setupWith: 'a 3-month or yearly plan',
         trial: 'Free for 14 days', // plans with a trial also need first, firstFull, year and yearFull
@@ -22,9 +31,17 @@ window.CATALOG = {
       },
     },
     {
-      id: 'real-estate', name: 'Jaagta Real Estate', short: 'Real estate', page: '/real-estate', demo: 'blockferns', signIn: 'Your enquiries, buyers, homes and website.', icon: 'home',
+      id: 'real-estate', name: 'Jaagta Real Estate', short: 'Real estate', page: '/real-estate', category: 'Real estate CRM and agent website', demo: 'blockferns', signIn: 'Your enquiries, buyers, homes and website.', icon: 'home',
       line: 'Your website, enquiries, buyers and homes in one place.', who: 'For agents who work alone or with a small team',
       business: 'a real estate business', img: '/img/enquiries-d.webp', alt: 'The enquiries screen: buyers waiting for a reply, with call and WhatsApp buttons.',
+      questions: [
+        ['Who is it for?', 'Real estate agents and brokers in India who work alone or with a small team, and who sell or rent homes.'],
+        ['Do I get my own website?', 'Yes. It has a page for every home and project you mark as available, a search, and call and WhatsApp buttons. When a home is sold or rented, it comes off.'],
+        ['What happens when a buyer sends an enquiry?', 'It arrives with the home they asked about and becomes a task to call them back. Whoever has waited longest is always first in the list.'],
+        ['Can I bring in the buyers I already have?', 'Yes. You can bring in your list from a file, and add budget, size and notes for each buyer.'],
+        ['Does it reply on WhatsApp by itself?', 'No. It opens WhatsApp with the buyer or the homes ready, and you send the message yourself.'],
+        ['Do you take a commission on my deals?', 'No. You pay one monthly price, whatever you sell.'],
+      ],
       price: {
         freeSetup: true, offer: 'Free setup for our first 5 real estate customers', setupWith: 'any monthly plan',
         plans: [

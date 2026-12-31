@@ -3,17 +3,20 @@ import { MessageCircle } from 'lucide-react'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 
+import { Facts } from '@/components/site/facts'
 import { HomeCard } from '@/components/site/home-card'
 import { SearchForm } from '@/components/site/search-form'
 import { pageOf } from '@/lib/links'
 import { leaveSite, readSite } from '@/lib/site/read'
-import { findHomes, homeFacts, homePrice, homeTitle, isRental, pricePerFoot, readSearch, siteAreas } from '@/lib/site/types'
+import { found, homesFacts, homesTitle } from '@/lib/site/seo'
+import { areaPage, findHomes, homeFacts, homePrice, homeTitle, isRental, pricePerFoot, readSearch, siteAreas } from '@/lib/site/types'
 
 type Props = { params: Promise<{ agency: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const site = await readSite((await params).agency)
-  return site ? { title: { absolute: `Homes for sale and rent, ${site.name}` }, description: `Every home ${site.name} has on offer now, with prices and photos.` } : {}
+  // Searches and saved lists are the same homes again, so they all point to the full list
+  return site ? found(site, { inside: '/homes', title: homesTitle(site), description: `Every home ${site.name} has on offer now, with prices, photos and details.`, index: site.homes.length > 0 }) : {}
 }
 
 export default async function HomesPage({ params, searchParams }: Props) {
@@ -24,6 +27,7 @@ export default async function HomesPage({ params, searchParams }: Props) {
   const homes = findHomes(site.homes, search)
   const saved = search.ids.length > 0
   const areas = siteAreas(site)
+  const byArea = areas.filter((one) => one.homes && areaPage(one.name))
   const guide = areas.find((one) => one.about && one.name.toLowerCase() === search.area.toLowerCase())
   const host = (await headers()).get('host') ?? ''
   const list = `https://${host}${base}/homes?ids=${homes.map((home) => home.id).join(',')}`
@@ -31,6 +35,7 @@ export default async function HomesPage({ params, searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+      {homes.length === site.homes.length ? <Facts facts={homesFacts(site)} /> : null}
       <h1 className="text-4xl font-bold tracking-[-0.035em] text-balance sm:text-5xl">{saved ? 'Saved homes' : guide ? `Homes in ${guide.name}` : 'Homes on offer now'}</h1>
       {guide ? <p className="mt-4 max-w-2xl leading-7 whitespace-pre-line text-brand-navy/80">{guide.about}</p> : null}
 
@@ -63,6 +68,7 @@ export default async function HomesPage({ params, searchParams }: Props) {
       ) : (
         <div className="mt-6 rounded-2xl bg-brand-ivory p-8"><p className="text-xl font-bold">{saved ? 'These homes are no longer on offer.' : 'Nothing matches right now.'}</p><p className="mt-2 max-w-xl leading-7 text-brand-navy/75">Try fewer choices, or tell us what you need and we call you when one comes up.</p><Link href={`${base}#enquiry`} className="mt-5 inline-flex h-11 items-center rounded-lg bg-action px-5 font-semibold text-white! hover:bg-action-hover">Tell us what you need</Link></div>
       )}
+      {!saved && byArea.length ? <nav aria-label="Homes by area" className="mt-16 border-t border-brand-navy/12 pt-8"><h2 className="text-xl font-bold">Homes by area</h2><ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">{byArea.map((one) => <li key={one.name}><Link href={`${base}${areaPage(one.name)}`} className="inline-block py-1.5 font-semibold text-brand-gold-dark hover:underline">{one.name}, {one.homes}</Link></li>)}</ul></nav> : null}
     </main>
   )
 }

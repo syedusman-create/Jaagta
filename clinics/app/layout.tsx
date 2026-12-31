@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { Manrope } from 'next/font/google'
 
+import { CLINICS } from '@/lib/links'
+
 import './globals.css'
 
 const manrope = Manrope({
@@ -10,6 +12,9 @@ const manrope = Manrope({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(CLINICS),
+  // Sign-in, booking and patients' pages stay out of search engines. Pages to be found say so with found() in lib/seo.ts.
+  robots: { index: false, follow: true },
   title: {
     default: 'Jaagta Clinics',
     template: '%s | Jaagta',

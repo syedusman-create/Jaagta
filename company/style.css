@@ -131,6 +131,7 @@ h3{font-size:26px;line-height:1.25;letter-spacing:-.02em;color:var(--navy)}h3 a{
 .inside .ticks{margin-top:14px}.inside h3,.refer h3{font-size:21px}
 .terms{max-width:62em;margin-top:22px;font-size:16px;color:var(--soft)}
 #pricing .pair{margin-top:32px}.refer{border-top:2px solid var(--gold);padding-top:18px}.refer p{margin-top:8px;max-width:38em}[data-prices] .refer{margin-top:32px}
+.asked{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px clamp(32px,6vw,96px);margin-top:36px}.asked h3{font-size:21px;margin-bottom:6px}
 .phone{max-width:300px;margin:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 

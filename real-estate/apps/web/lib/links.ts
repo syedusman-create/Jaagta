@@ -1,5 +1,7 @@
 /** The Jaagta company site. Logos, "by Jaagta" lines and this app's own front page lead there. */
 export const JAAGTA = 'https://jaagta.in'
+/** Where every agency's website lives online, for search engines */
+export const HOMES = 'https://homes.jaagta.in'
 export const JAAGTA_PRODUCT = `${JAAGTA}/real-estate`
 
 /**

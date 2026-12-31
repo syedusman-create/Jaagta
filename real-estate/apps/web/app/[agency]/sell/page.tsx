@@ -3,13 +3,16 @@ import type { Metadata } from 'next'
 import { OwnerForm } from '@/components/site/forms'
 import { photoUrl } from '@/lib/photos/url'
 import { leaveSite, readSite } from '@/lib/site/read'
+import { found } from '@/lib/site/seo'
 import { siteAreas } from '@/lib/site/types'
 
 type Props = { params: Promise<{ agency: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const site = await readSite((await params).agency)
-  return site?.takes_owners ? { title: { absolute: `Sell or let your home, ${site.name}` }, description: `Tell ${site.name} about your home and get a call.` } : {}
+  if (!site?.takes_owners) return {}
+  const areas = siteAreas(site).slice(0, 2).map((one) => one.name).join(' and ')
+  return found(site, { inside: '/sell', title: `Sell or let your home${areas ? ` in ${areas}` : ''} | ${site.name}`, description: `Tell ${site.name} about your home${areas ? ` in ${areas}` : ''} and get a call about the price and the next step. Your flat number is never shown.` })
 }
 
 export default async function SellPage({ params }: Props) {

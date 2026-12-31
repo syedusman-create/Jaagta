@@ -2,13 +2,15 @@ import type { Metadata } from 'next'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 import Link from 'next/link'
 
+import { Facts } from '@/components/site/facts'
 import { EnquiryForm } from '@/components/site/forms'
 import { HomeCard } from '@/components/site/home-card'
 import { SearchForm } from '@/components/site/search-form'
 import { photoUrl } from '@/lib/photos/url'
 import { pageOf } from '@/lib/links'
 import { leaveSite, readSite } from '@/lib/site/read'
-import { homePlace, homePrice, homeTitle, isRental, PROJECT_STATUS, siteAreas, whatsappNumber } from '@/lib/site/types'
+import { found, siteDescription, siteFacts, siteTitle } from '@/lib/site/seo'
+import { areaPage, homePlace, homePrice, homeTitle, isRental, PROJECT_STATUS, siteAreas, whatsappNumber } from '@/lib/site/types'
 import { cn } from '@/lib/utils'
 
 type Props = { params: Promise<{ agency: string }> }
@@ -16,9 +18,7 @@ type Props = { params: Promise<{ agency: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const site = await readSite((await params).agency)
   if (!site) return {}
-  const description = site.headline ?? `Homes for sale and rent from ${site.name}`
-  const photo = site.homes.find((home) => home.photos.length)?.photos[0]
-  return { title: { absolute: site.name }, description, openGraph: { title: site.name, description, type: 'website', ...(photo ? { images: [photoUrl(photo, 'small')] } : {}) } }
+  return found(site, { title: siteTitle(site), description: siteDescription(site) })
 }
 
 const wrap = 'mx-auto max-w-7xl px-5 sm:px-8'
@@ -45,6 +45,7 @@ export default async function AgencySitePage({ params }: Props) {
 
   return (
     <main>
+      <Facts facts={siteFacts(site)} />
       <section className="relative isolate flex min-h-[min(46rem,86svh)] flex-col justify-end overflow-hidden bg-brand-navy text-white">
         {cover ? (
           <>
@@ -113,7 +114,7 @@ export default async function AgencySitePage({ params }: Props) {
                 <li key={area.name} className="border-t-2 border-brand-navy pt-5">
                   <h3 className="text-xl font-bold tracking-tight">{area.name}</h3>
                   <p className="mt-2 leading-7 whitespace-pre-line text-brand-navy/80">{area.about}</p>
-                  {area.homes ? <Link href={`${base}/homes?area=${encodeURIComponent(area.name)}`} className={`${more} mt-4`}>{area.homes} home{area.homes === 1 ? '' : 's'} in {area.name} <ArrowRight className="size-4" aria-hidden="true" /></Link> : null}
+                  {area.homes ? <Link href={`${base}${areaPage(area.name) ?? `/homes?area=${encodeURIComponent(area.name)}`}`} className={`${more} mt-4`}>{area.homes} home{area.homes === 1 ? '' : 's'} in {area.name} <ArrowRight className="size-4" aria-hidden="true" /></Link> : null}
                 </li>
               ))}
             </ul>
