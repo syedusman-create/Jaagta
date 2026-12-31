@@ -59,7 +59,7 @@ export default async function WebsiteSettings() {
                     <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{group.topics.map((one) => <label key={one.name} className="flex items-center gap-3 text-sm leading-7"><input type="checkbox" name="topic" value={one.name} disabled={names.has(one.name)} />{one.name}{names.has(one.name) ? <span className="text-muted-foreground">added</span> : null}</label>)}</div>
                   </fieldset>
                 ))}
-                <p className="text-sm leading-6 text-muted-foreground">We wrote these in general terms. You are responsible for what your page says, so nothing is shown until you have read it.</p>
+                <p className="text-sm leading-6 text-muted-foreground">We wrote these in general terms. You are responsible for what your page says, so nothing is shown until you have read it. Put them in your own words too: Google shows a page less when other clinics have the same text.</p>
               </SaveForm>
             </div>
           </details>

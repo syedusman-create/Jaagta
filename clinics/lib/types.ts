@@ -3,7 +3,7 @@ export type Role = 'owner' | 'professional' | 'reception'
 export type VisitStatus = 'booked' | 'unplaced' | 'done' | 'missed' | 'cancelled' | 'late'
 
 export type Practice = {
-  id: string; slug: string; name: string; tagline: string | null; about: string | null; phone: string | null; clinic_address: string | null; arrival: string | null; home_areas: string[]
+  id: string; slug: string; name: string; tagline: string | null; about: string | null; phone: string | null; clinic_address: string | null; area: string | null; city: string | null; arrival: string | null; home_areas: string[]
   upi_id: string | null; travel_minutes: number; notice_hours: number; late_hours: number; is_published: boolean
 }
 export type Member = { id: string; practice_id: string; full_name: string; email: string | null; phone: string | null; role: Role; is_active: boolean }

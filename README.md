@@ -31,6 +31,7 @@ Both products send `/` to their page on jaagta.in. Each has a `lib/links.ts` wit
 Plain HTML, CSS and JavaScript. To see it the way AWS serves it, run `node scripts/serve-company.mjs` and open http://localhost:4000.
 
 - `catalog.js` lists every product, its parts and its prices. `config.js` holds the WhatsApp number for enquiries and the addresses of the products.
-- After changing either of them, or `site.js` or `style.css`, run `node scripts/draw-company.mjs`. It writes the menu, footer, lists, prices and contact form into the HTML pages, so search engines can read them. It only touches what is between `<!--draw-->` and `<!--/draw-->`; edit the rest of a page by hand.
+- After changing either of them, or `site.js` or `style.css`, run `node scripts/draw-company.mjs`. It writes the menu, footer, lists, prices and contact form into the HTML pages, so search engines can read them. It only touches what is between `<!--draw-->` and `<!--/draw-->`; edit the rest of a page by hand. It also writes `robots.txt`, `sitemap.xml`, `llms.txt` and what search engines read at the top of each page, from the page's title and description.
+- Search engines: clinic pages are described in `clinics/lib/seo.ts`, agencies' websites in `real-estate/apps/web/lib/site/seo.ts`. A page is hidden from search engines unless its metadata comes from `found()` there. Made-up demo clients are listed in the same files as `DEMOS`, which keeps them out.
 - `amplify.jsonc` holds the addresses. They have no `.html`, and the old ones redirect. A new page needs its own lines there.
 - The screens in `img/` are from the real estate software, filled with a made-up agency and made-up buyers.

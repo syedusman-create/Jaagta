@@ -2,7 +2,7 @@ import type { Place, VisitStatus } from '@/lib/types'
 
 /** What practice_page() gives a visitor */
 export type PracticePage = {
-  name: string; slug: string; tagline: string | null; about: string | null; phone: string | null; clinic_address: string | null; arrival: string | null; home_areas: string[]; late_hours: number
+  name: string; slug: string; tagline: string | null; about: string | null; phone: string | null; clinic_address: string | null; area: string | null; city: string | null; arrival: string | null; home_areas: string[]; late_hours: number
   topics: { slug: string; name: string; summary: string; about: string; steps: string[]; urgent: string }[]
   questions: { question: string; answer: string }[]
   pictures: { id: string; caption: string; width: number; height: number }[]

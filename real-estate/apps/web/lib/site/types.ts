@@ -231,9 +231,17 @@ export function findHomes(homes: SiteHome[], search: HomeSearch) {
   return found
 }
 
+export type SiteArea = { name: string; about: string; homes: number }
+
+/** The page of an area inside an agency's website. Null when the name has no letters an address can use. */
+export const areaPage = (name: string) => (siteAddress(name) ? `/areas/${siteAddress(name)}` : null)
+
+/** An area without homes needs a real description, or its page would be nearly empty. */
+export const worthFinding = (area: SiteArea) => area.homes > 0 || area.about.trim().length >= 200
+
 /** Areas with a home on the website first, then those the agent only writes about. */
-export function siteAreas(site: AgencySite) {
-  const areas = new Map<string, { name: string; about: string; homes: number }>()
+export function siteAreas(site: { area_guides: AgencySite['area_guides']; homes: { locality: string | null }[] }) {
+  const areas = new Map<string, SiteArea>()
   for (const guide of site.area_guides) areas.set(guide.name.toLowerCase(), { ...guide, homes: 0 })
   for (const { locality } of site.homes) {
     if (!locality) continue

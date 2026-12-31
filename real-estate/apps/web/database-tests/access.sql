@@ -437,5 +437,15 @@ select pg_temp.login('bala');
 update public.agency_sites set slug = 'bala-realty';
 select pg_temp.ok('and it can be taken back', public.agency_moved('bala-homes') = 'bala-realty' and public.agency_moved('bala-realty') is null);
 
+-- What search engines get
+set role anon;
+select pg_temp.ok('the list has the pages that are online', (select bool_and(jsonb_array_length(x->'homes') = jsonb_array_length(public.agency_site(x->>'slug')->'homes')) and count(*) > 0 from jsonb_array_elements(public.published_agencies()) x));
+select pg_temp.ok('and nothing private', public.published_agencies()::text !~ 'A-101|A-102|Asha buyer|Draft home|tenant');
+reset role;
+begin;
+update public.agency_sites set is_published = false;
+select pg_temp.ok('a website taken offline leaves the list', public.published_agencies() = '[]');
+rollback;
+
 reset role;
 select pg_temp.ok('row security is on for every table', not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity));

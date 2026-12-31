@@ -31,6 +31,10 @@ export default async function PageSettings() {
               <Labelled label="Headline" hint="The large line at the top of your page. Say what you do and where, in a few words."><Input name="tagline" maxLength={140} placeholder="Physiotherapy in Indiranagar, or at your home" defaultValue={practice.tagline ?? ''} /></Labelled>
               <Labelled label="About" hint="Two or three sentences: who you help, and how you work."><textarea name="about" rows={3} maxLength={600} defaultValue={practice.about ?? ''} /></Labelled>
               <Labelled label="Clinic address" hint="Leave it empty if you only visit patients at home."><textarea name="clinic_address" rows={2} maxLength={300} defaultValue={practice.clinic_address ?? ''} /></Labelled>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Labelled label="Area" hint="Where people nearby would search, such as Indiranagar."><Input name="area" maxLength={80} defaultValue={practice.area ?? ''} /></Labelled>
+                <Labelled label="City"><Input name="city" maxLength={60} placeholder="Bengaluru" defaultValue={practice.city ?? ''} /></Labelled>
+              </div>
               <Labelled label="Finding the clinic" hint="Landmark, floor, lift and parking."><textarea name="arrival" rows={2} maxLength={400} defaultValue={practice.arrival ?? ''} /></Labelled>
               <Labelled label="Areas you visit" hint="One on each line. Patients choose theirs when they book a home visit."><textarea name="home_areas" rows={3} defaultValue={practice.home_areas.join('\n')} /></Labelled>
               <Labelled label="UPI ID" hint="Shown to your patients for paying. The money goes straight to you."><Input name="upi_id" placeholder="name@bank" autoComplete="off" defaultValue={practice.upi_id ?? ''} /></Labelled>

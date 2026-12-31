@@ -2145,6 +2145,7 @@ export type Database = {
         Args: { p_slug: string }
         Returns: Json
       }
+      published_agencies: { Args: Record<PropertyKey, never>; Returns: Json }
       bulk_ingest_leads: {
         Args: { p_rows: Json; p_workspace_id?: string | null }
         Returns: Json

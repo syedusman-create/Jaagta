@@ -304,6 +304,18 @@ select pg_temp.ok('and it can be taken back', public.practice_moved((select slug
 reset role;
 select pg_temp.ok('a reserved name is known', private.reserved_address('sign-in') and not private.reserved_address('asha-physio'));
 
+-- What search engines get
+select pg_temp.ok('only pages that are online are listed', not exists (select 1 from jsonb_array_elements(public.published_practices()) x left join public.practices p on p.slug = x->>'slug' where p.is_published is not true or not p.is_active));
+begin;
+update public.practices set is_published = true, area = 'Indiranagar', city = 'Bengaluru';
+set role anon;
+select pg_temp.ok('a visitor can read the list', exists (select 1 from jsonb_array_elements(public.published_practices()) x where jsonb_array_length(x->'people') = 2 and jsonb_array_length(x->'topics') = 1));
+select pg_temp.ok('the page has its area and city', (select public.practice_page(x->>'slug') @> '{"area":"Indiranagar","city":"Bengaluru"}' from jsonb_array_elements(public.published_practices()) x limit 1));
+reset role;
+update public.practices set is_published = false;
+select pg_temp.ok('a page taken offline leaves the list', public.published_practices() = '[]');
+rollback;
+
 -- A practice can be deleted whole, but a professional with plans or visits can't
 reset role;
 begin;

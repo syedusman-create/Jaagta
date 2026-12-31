@@ -73,7 +73,7 @@ export function Areas({ areas }: { areas: { id: string; name: string; about: str
     </>
   )
   return (
-    <Part title="Areas you know" about="Write what you tell a buyer on the phone. Use the same name as the area of your projects, so that the homes appear with it.">
+    <Part title="Areas you know" about="Write what you tell a buyer on the phone. Use the same name as the area of your projects, so that the homes appear with it. Each area gets its own page, which people can find on Google.">
       {areas.map((area) => <Entry key={area.id} summary={area.name} action={saveArea.bind(null, area.id)} remove={() => removeEntry('site_areas', area.id)}>{fields(area)}</Entry>)}
       <Entry key={`new${areas.length}`} summary="Add an area" open={!areas.length} action={saveArea.bind(null, null)}>{fields()}</Entry>
     </Part>

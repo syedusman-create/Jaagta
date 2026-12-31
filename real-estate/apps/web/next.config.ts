@@ -3,6 +3,8 @@ import type { NextConfig } from 'next'
 import { JAAGTA_PRODUCT } from './lib/links'
 
 const nextConfig: NextConfig = {
+  // Titles and descriptions come in the first part of every page, because AI crawlers don't wait for the rest
+  htmlLimitedBots: /.*/,
   // The company site describes this product, so there is no second front page here
   redirects: async () => [
     { source: '/', destination: JAAGTA_PRODUCT, permanent: true },

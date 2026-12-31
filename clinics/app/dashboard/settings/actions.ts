@@ -31,7 +31,7 @@ export async function savePractice(id: string, _: Result, form: FormData): Promi
   if (upi && !/^[\w.-]{2,64}@[A-Za-z0-9.-]{2,64}$/.test(upi)) return no('That does not look like a UPI ID, such as name@bank.')
   const backend = await createClient()
   const result = await backend.from('practices').update({
-    slug, name: text(form, 'name'), tagline: text(form, 'tagline') || null, about: text(form, 'about') || null, arrival: text(form, 'arrival') || null, phone: phone.replace(/[\s-]/g, '') || null, clinic_address: text(form, 'clinic_address') || null,
+    slug, name: text(form, 'name'), tagline: text(form, 'tagline') || null, about: text(form, 'about') || null, arrival: text(form, 'arrival') || null, phone: phone.replace(/[\s-]/g, '') || null, clinic_address: text(form, 'clinic_address') || null, area: text(form, 'area') || null, city: text(form, 'city') || null,
     home_areas: list(lines(form, 'home_areas')), upi_id: upi || null,
     travel_minutes: Number(text(form, 'travel_minutes')), notice_hours: Number(text(form, 'notice_hours')), late_hours: Number(text(form, 'late_hours')),
   }).eq('id', id).select('id')

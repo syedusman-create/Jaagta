@@ -2,8 +2,10 @@ import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { Facts } from '@/components/public/facts'
 import { buttonVariants } from '@/components/ui/button'
 import { pageOf } from '@/lib/links'
+import { found, topicFacts, topicTitle } from '@/lib/seo'
 import { leavePractice, readPractice } from '@/lib/site'
 import { rupees } from '@/lib/types'
 
@@ -16,23 +18,26 @@ async function read({ params }: Props) {
   return practice && found ? { practice, topic: found } : null
 }
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const found = await read(props)
-  return found ? { title: { absolute: `${found.topic.name}, ${found.practice.name}` }, description: found.topic.summary || undefined } : {}
+  const page = await read(props)
+  if (!page) return {}
+  const { practice, topic } = page
+  return found(practice, { inside: `/treats/${topic.slug}`, title: topicTitle(practice, topic.name), description: [topic.summary, topic.about].filter(Boolean).join(' ') || `${topic.name} at ${practice.name}` })
 }
 
 export default async function TopicPage(props: Props) {
-  const found = await read(props)
-  if (!found) {
+  const page = await read(props)
+  if (!page) {
     const { practice, topic } = await props.params
     return leavePractice(practice, `/treats/${topic}`)
   }
-  const { practice, topic } = found
+  const { practice, topic } = page
   const first = practice.services.filter((one) => one.is_first_visit)
   const fees = first.flatMap((one) => [one.clinic_fee, one.home_fee]).filter((one) => one !== null)
   const others = practice.topics.filter((one) => one.slug !== topic.slug)
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-14">
+      <Facts facts={topicFacts(practice, topic)} />
       <Link href={pageOf(practice.slug, '#treats')} className="text-sm font-semibold text-brand-gold-dark hover:underline">What we treat</Link>
       <div className="mt-4 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <article>

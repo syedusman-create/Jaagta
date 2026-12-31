@@ -10,6 +10,8 @@ const manrope = Manrope({
 })
 
 export const metadata: Metadata = {
+  // Sign-in and private pages stay out of search engines. Pages to be found say so with found() in lib/site/seo.ts.
+  robots: { index: false, follow: true },
   title: {
     default: 'Jaagta Real Estate',
     template: '%s | Jaagta',

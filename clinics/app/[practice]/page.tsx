@@ -3,9 +3,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { Credentials, Experience } from '@/components/public/person'
+import { Facts } from '@/components/public/facts'
 import { Picture } from '@/components/public/picture'
 import { buttonVariants } from '@/components/ui/button'
 import { pageOf } from '@/lib/links'
+import { found, homeFacts, placeOf, practiceDescription, practiceTitle } from '@/lib/seo'
 import { hoursOf, leavePractice, nextTimes, questionsOf, readPractice } from '@/lib/site'
 import { clock, shortDay, today } from '@/lib/time'
 import { map, PLACE, rupees, whatsapp } from '@/lib/types'
@@ -15,8 +17,7 @@ type Props = { params: Promise<{ practice: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const practice = await readPractice((await params).practice)
   if (!practice) return {}
-  const description = practice.tagline ?? practice.about ?? `Book a first visit with ${practice.name}.`
-  return { title: { absolute: practice.name }, description, openGraph: { title: practice.name, description, type: 'website' } }
+  return found(practice, { title: practiceTitle(practice), description: practiceDescription(practice) })
 }
 
 const wrap = 'mx-auto max-w-6xl px-4 sm:px-8'
@@ -35,14 +36,16 @@ export default async function PracticeSite({ params }: Props) {
   const portrait = alone?.portrait ?? null
   const cover = portrait ? null : practice.pictures[0]
   const gallery = cover ? practice.pictures.slice(1) : practice.pictures
+  const place = people.some((one) => one.title) ? placeOf(practice) : ''
   const both = practice.clinic_address && practice.home_areas.length
 
   return (
     <main>
+      <Facts facts={homeFacts(practice)} />
       <section className="border-b">
         <div className={`${wrap} grid items-center gap-10 py-10 sm:py-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16`}>
           <div>
-            <p className="font-semibold text-brand-gold-dark">{alone ? [alone.name !== practice.name ? alone.name : null, alone.title].filter(Boolean).join(', ') : [...new Set(people.map((one) => one.title))].slice(0, 3).join(', ')}</p>
+            <p className="font-semibold text-brand-gold-dark">{alone ? [alone.name !== practice.name ? alone.name : null, alone.title].filter(Boolean).join(', ') : [...new Set(people.map((one) => one.title))].slice(0, 3).join(', ')}{place ? ` in ${place}` : ''}</p>
             <h1 className="mt-3 text-[2.6rem] leading-[1.05] font-bold tracking-[-0.035em] text-balance break-words sm:text-6xl">{practice.tagline ?? practice.name}</h1>
             {practice.about ? <p className="mt-6 max-w-xl text-lg leading-8 text-pretty text-foreground/80">{practice.about}</p> : null}
             <div className="mt-8 flex flex-wrap gap-3">
