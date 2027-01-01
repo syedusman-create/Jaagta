@@ -18,7 +18,7 @@ window.CATALOG = {
         ['Who can read my patients’ notes?', 'Professionals see their own patients. Reception sees every visit but cannot read visit notes.'],
       ],
       price: {
-        freeSetup: true, offer: 'Free setup for our first 5 clinics', setupWith: 'a 3-month or yearly plan',
+        freeSetup: true, first5: 'clinics', offer: 'Free setup for our first 5 clinics', setupWith: 'a 3-month or yearly plan',
         trial: 'Free for 14 days', // plans with a trial also need first, firstFull, year and yearFull
         trialTerms: 'The trial uses sample patients. Real bookings open when your plan starts, and your 3 months or year count from that day. Nothing is charged automatically after the trial. If you stop then, you pay nothing.',
         plans: [
@@ -43,7 +43,7 @@ window.CATALOG = {
         ['Do you take a commission on my deals?', 'No. You pay one monthly price, whatever you sell.'],
       ],
       price: {
-        freeSetup: true, offer: 'Free setup for our first 5 real estate customers', setupWith: 'any monthly plan',
+        freeSetup: true, first5: 'agents', offer: 'Free setup for our first 5 real estate customers', setupWith: 'any monthly plan',
         plans: [
           { name: 'One agent', line: 'You work alone.', month: '1,500', setup: '9,999' },
           { name: 'Team of up to 5', line: 'One price for everyone, not per person.', month: '2,999', setup: '14,999' },

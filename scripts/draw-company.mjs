@@ -48,7 +48,11 @@ const link = (part) => `${products.find((p) => p.id === part.product).page}#${pa
 
 const symbol = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="-60 -128 742 266"><g fill="none" stroke="currentColor" stroke-width="27"><path d="M0-63.5V74q0 36-36 36h-10M414-63.5V74q0 36-36 36h-44M478-104V14q0 36 34 36h12M448-50h72"/><circle cx="90" r="50" fill="#d8bb7c"/><circle cx="226" r="50" fill="#d8bb7c"/><circle cx="364" r="50"/><circle cx="604" r="50"/><path d="M140-63.5V63.5M276-63.5V63.5M654-63.5V63.5"/></g><circle cy="-96" r="18.5" fill="currentColor"/><g fill="#071522"><circle cx="99" cy="-7" r="20.5"/><circle cx="235" cy="-7" r="20.5"/></g></symbol></svg>`
 
-const header = (page) => `${symbol}<div class="wrap">
+// The launch offer runs across the top of every page until no product has free setup left
+const free = products.filter((p) => p.price.freeSetup)
+const strip = free.length ? `<a class="strip" href="${free.length > 1 ? '/pricing' : `/pricing#${free[0].id}`}"><b>Free setup</b> for our first 5 ${free.map((p) => p.price.first5).join(' and first 5 ')}<span class="wide"> <u>See the offer</u></span></a>` : ''
+
+const header = (page) => `${symbol}${strip}<div class="wrap">
   <a class="logo" href="/">${logo}</a>
   <details class="menu">
     <summary><span class="wide">Products</span><span class="narrow">Menu</span></summary>
@@ -73,8 +77,8 @@ const footer = () => `<div class="wrap">
   <nav aria-label="Company"><b>Company</b><a href="/products">All products</a><a href="/pricing">Pricing</a><a href="/#how">How we work</a>${guides.map((g) => `<a href="${g.page}">${g.name}</a>`).join('')}<a href="/sign-in">Sign in</a><a href="${wa}">WhatsApp us</a></nav>
 </div>`
 
-const contact = (page, { title, text }) => `<svg class="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="none" stroke="#c6a15b" stroke-width="1.6" stroke-linejoin="round"><path d="M0 259h1200M20 259V140h90v119M34 160h16v14H34zM66 160h16v14H66zM34 192h16v14H34zM66 192h16v14H66zM34 224h16v14H34zM66 224h16v14H66zM110 259V90l45-26 45 26v169M155 64V34M128 110h54M128 134h54M128 158h54M128 182h54M128 206h54M128 230h54M200 259v-80h110v80M216 196h78v18h-78zM240 259v-30h30v30M310 259V120h70v139M326 138h12v12h-12zM352 138h12v12h-12zM326 166h12v12h-12zM352 166h12v12h-12zM326 194h12v12h-12zM352 194h12v12h-12zM326 222h12v12h-12zM352 222h12v12h-12z"/><path d="M820 259v-93h130v93M875 186h20M885 176v20M840 214h26v45h-26zM904 214h26v18h-26zM950 259V70h84v189M950 98h84M950 126h84M950 154h84M950 182h84M950 210h84M950 238h84M992 70v189M1034 259V150l50-34 50 34v109M1068 259v-46q0-16 16-16t16 16v46M1052 160h12v12h-12zM1104 160h12v12h-12zM1134 259v-70h60v70"/></g></svg>
-  <div class="wrap two">
+const contact = (page, { title, text }) => `<img class="dusk" src="/img/sunrise.webp" alt="" width="1920" height="1080" loading="lazy">
+  <div class="wrap">
     <div><h2>${title}</h2><p>${text}</p></div>
     <form id="ask">
       <label for="who">Your name</label><input id="who" autocomplete="name" required>
@@ -102,19 +106,21 @@ const list = () => jobs.map((j) => `<section><div><h2>${j.name}</h2><p>${j.line}
   return `<li data-product="${p.id}"><a href="${link(x)}">${icon(x.icon)}<b>${x.name}</b><span>${x.line}</span><em>${p.short}${p.soon ? ', coming next' : ''}</em></a></li>`
 }).join('')}</ul></section>`).join('')
 
-const offer = () => {
-  const free = products.filter((p) => p.price.freeSetup)
-  if (free.length !== products.length) return free.map((p) => `<a href="/pricing#${p.id}"><b>Launch offer</b> ${p.price.offer}</a>`).join('')
-  return '<a href="/pricing"><b>Launch offer</b> Clinics try it free for 14 days. Setup is free for our first 5 customers of each product</a>'
-}
+// Five gifts for the first five customers
+const gifts = [['navy', 392], ['gold', 377], ['rose', 415], ['cream', 381], ['plum', 386]]
+const offer = () => free.map((p, i) => `<article class="glass"><div class="gifts" aria-hidden="true">${(i ? [...gifts].reverse() : gifts).map(([g, h]) => `<span><img src="/img/gift-${g}.webp" alt="" width="360" height="${h}" loading="lazy"></span>`).join('')}</div>
+  <h3>${p.price.offer}</h3>
+  <ul>${p.price.plans.map((x) => `<li>${x.name}<span><s><span class="sr">normally </span>₹${x.setup}</s> <b>₹0</b></span></li>`).join('')}</ul>
+  <p>Comes with ${p.price.setupWith}.</p>
+  <a class="btn" href="#contact" data-pick="${p.id}" data-plan="the free setup for ${p.name}">Ask for a free setup</a></article>`).join('')
 
-const cards = () => products.map((p) => `<article>
-      <div class="art">${p.img ? `<img src="${p.img}" alt="${p.alt}" width="1500" height="985">` : '<div class="screen"><div class="bar"><b>Wednesday</b><span>Planned screen</span></div><div data-day="3"></div></div>'}</div>
-      <div class="text"><h3><a href="${p.page}">${p.name}</a>${soon(p)}</h3>
-        <p>${p.line} ${p.who}.</p>
-        <ul>${parts.filter((x) => x.product === p.id).map((x) => `<li><a href="${link(x)}">${x.name}</a></li>`).join('')}</ul>
-        <a class="btn line" href="${p.page}" aria-label="Look inside ${p.name}">Look inside</a></div>
-    </article>`).join('')
+const cards = () => products.map((p) => `<article class="glass">
+  <div class="text"><h3><a href="${p.page}">${p.name}</a>${soon(p)}</h3>
+    <p>${p.line} ${p.who}.</p>
+    <ul>${parts.filter((x) => x.product === p.id).map((x) => `<li><a href="${link(x)}">${icon(x.icon)}${x.name}</a></li>`).join('')}</ul>
+    <a class="btn" href="${p.page}" aria-label="Look inside ${p.name}">Look inside</a></div>
+  <div class="art"><img src="${p.img}" alt="${p.alt}" width="1500" height="985" loading="lazy"></div>
+</article>`).join('')
 
 const startingPrices = () => products.map((p) => `<div><h3>${p.name}</h3>
       ${p.price.freeSetup ? `<p class="deal">${p.price.offer}</p>` : ''}

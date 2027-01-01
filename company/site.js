@@ -6,6 +6,14 @@
   document.addEventListener('click', (e) => { if (!menu.contains(e.target) || e.target.closest('.drop a')) menu.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
 
+  // The logo on the office wall looks at the pointer
+  const pupils = $('.pupils');
+  if (pupils && matchMedia('(prefers-reduced-motion:no-preference)').matches) document.addEventListener('pointermove', (e) => {
+    const box = pupils.getBoundingClientRect();
+    const x = e.clientX - box.x - box.width / 2, y = e.clientY - box.y - box.height / 2, far = Math.hypot(x, y) || 1;
+    pupils.style.transform = `translate(${(x / far) * 11}px,${(y / far) * 11}px)`;
+  }, { passive: true });
+
   // Products page: show one kind of business
   $('#filter')?.addEventListener('click', (e) => {
     if (!e.target.matches('button')) return;
