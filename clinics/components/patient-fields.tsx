@@ -18,7 +18,7 @@ export function PatientFields({ patient, areas }: { patient?: Patient; areas: st
             <select name="area" defaultValue={patient?.area ?? ''}><option value="">Not set</option>{list.map((area) => <option key={area}>{area}</option>)}</select>
           </Labelled>
         ) : null}
-        <Labelled label="At the door" hint="Floor, lift, who will be home."><Input name="home_notes" maxLength={300} defaultValue={patient?.home_notes ?? ''} /></Labelled>
+        <Labelled label="At the door" hint="Floor, lift, who will be home."><textarea name="home_notes" rows={2} maxLength={300} defaultValue={patient?.home_notes ?? ''} /></Labelled>
       </div>
     </>
   )

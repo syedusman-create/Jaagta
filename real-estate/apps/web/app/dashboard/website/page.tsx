@@ -30,7 +30,7 @@ export default async function WebsitePage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Website</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Your own website for buyers. Homes and projects come from Inventory. Enquiries from it become leads, with a task to call back.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Your own website. It shows the homes you list. Everyone who writes to you there becomes a buyer, with a task to call them back.</p>
         </div>
         {site?.is_published ? (
           <Link href={pageOf(site.slug)} target="_blank" className="inline-flex h-9 items-center gap-2 rounded-md border bg-card px-4 text-sm font-medium hover:bg-muted">

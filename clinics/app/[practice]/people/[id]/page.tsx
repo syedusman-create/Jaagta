@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { Credentials, Experience } from '@/components/public/person'
 import { Facts } from '@/components/public/facts'
+import { Initials } from '@/components/public/initials'
 import { Picture } from '@/components/public/picture'
 import { buttonVariants } from '@/components/ui/button'
 import { pageOf } from '@/lib/links'
@@ -37,8 +38,8 @@ export default async function PersonPage(props: Props) {
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-14">
       <Facts facts={profileFacts(practice, person)} />
       <Link href={pageOf(practice.slug, '#people')} className="text-sm font-semibold text-brand-gold-dark hover:underline">{practice.name}</Link>
-      <div className={`mt-6 grid items-start gap-12 ${person.portrait ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16' : ''}`}>
-        {person.portrait ? <Picture id={person.portrait} alt={person.name} eager className="aspect-[4/5] w-full rounded-2xl object-top" /> : null}
+      <div className={`mt-6 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16`}>
+        {person.portrait ? <Picture id={person.portrait} alt={person.name} eager className="aspect-[4/5] w-full rounded-2xl object-top" /> : <Initials name={person.name} className="aspect-[2/1] w-full rounded-2xl lg:aspect-[4/5]" />}
         <div className="space-y-10">
           <div>
             <h1 className="text-4xl tracking-tight sm:text-5xl">{person.name}</h1>

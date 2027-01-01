@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/backend/server'
 import { formatRupees } from '@/lib/utils'
 
+import { Button } from '@/components/ui/button'
 import LeadCallHistory from '@/components/leads/lead-call-history'
 import LeadEditor from '@/components/leads/lead-editor'
 import { LeadSale } from '@/components/leads/lead-sale'
@@ -11,7 +12,6 @@ import { LogCall } from '@/components/leads/log-call'
 import LeadHeader from '@/components/leads/lead-header'
 import LeadMetrics from '@/components/leads/lead-metrics'
 import LeadNextActions from '@/components/leads/lead-next-actions'
-import LeadPropertyMatches from '@/components/leads/lead-property-matches'
 import LeadTimeline from '@/components/leads/lead-timeline'
 import ShareMatches from '@/components/leads/share-matches'
 
@@ -405,75 +405,54 @@ export default async function LeadDetailPage({
             reassignLead={reassignLead}
           />
 
-          <LeadPropertyMatches
-            matches={recommendations}
-          />
+          <section className="rounded-xl border bg-card p-5">
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-semibold">Homes that match</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {recommendations.length
+                    ? 'Choose the ones to send on WhatsApp.'
+                    : 'Fill in what the buyer wants, then look for homes you have that fit.'}
+                </p>
+              </div>
+              <form
+                action={async () => {
+                  'use server'
 
-          <LeadCallHistory
+                  await refreshRecommendations(id)
+                }}
+              >
+                <Button type="submit" variant="outline">
+                  Find homes
+                </Button>
+              </form>
+            </div>
+
+            <ShareMatches
+              leadId={id}
+              phone={primaryPhone?.normalized_phone ?? null}
+              matches={recommendations}
+              action={shareMatchedProperties}
+            />
+          </section>
+
+          {calls.length ? <LeadCallHistory
             calls={calls}
-          />
+          /> : null}
 
           <LeadTimeline
             activities={activities}
           />
         </div>
 
-        <div className="space-y-6">
+        {/* On a phone the next step and the call come first */}
+        <div className="order-first space-y-6 xl:order-none">
           <LogCall leadId={id} />
 
           <LeadNextActions
             leadId={id}
             tasks={tasks}
           />
-
-          <div className="rounded-xl border bg-card p-5">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="font-semibold">
-                  Homes that match
-                </h2>
-
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Compares what the buyer wants with your available homes.
-                </p>
-              </div>
-
-              <form
-                action={async () => {
-                  'use server'
-
-                  await refreshRecommendations(
-                    id,
-                  )
-                }}
-              >
-                <button
-                  type="submit"
-                  className="rounded-md border px-3 py-2 text-sm font-medium hover:bg-accent"
-                >
-                  Find homes
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <div className="rounded-xl border bg-card p-5">
-            <h2 className="mb-4 font-semibold">
-              Send homes on WhatsApp
-            </h2>
-
-            <ShareMatches
-              leadId={id}
-              phone={
-                primaryPhone?.normalized_phone ??
-                null
-              }
-              matches={recommendations}
-              action={
-                shareMatchedProperties
-              }
-            />
-          </div>
         </div>
       </div>
     </div>

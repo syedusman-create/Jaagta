@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 import { buttonVariants } from '@/components/ui/button'
 import { Empty, PageTitle, Section } from '@/components/ui/fields'
-import { SeenButton } from '@/components/visits/seen-button'
+import { SeenAllButton, SeenButton } from '@/components/visits/seen-button'
 import { VisitRow } from '@/components/visits/visit-row'
 import { AlertsSwitch } from '@/components/alerts/alerts-switch'
 import { RemindList } from '@/components/visits/remind-list'
@@ -131,7 +131,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         {isToday ? (
           <div className="space-y-6">
             {updates.length ? (
-              <Section title="New from patients">
+              <Section title="New from patients" aside={updates.length > 1 ? <SeenAllButton ids={updates.map((one) => one.id)} /> : undefined}>
                 <ul className="divide-y">
                   {updates.map((update) => {
                     const name = patient.get(update.patient_id)?.name ?? 'A patient'

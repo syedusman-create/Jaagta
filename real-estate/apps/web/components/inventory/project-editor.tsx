@@ -70,7 +70,7 @@ export function ProjectEditor({
             Project identity
           </h2>
           <p className="text-sm text-muted-foreground">
-            Basic information used throughout the CRM.
+            The name, kind and place. These show on your website.
           </p>
         </div>
 
@@ -108,7 +108,7 @@ export function ProjectEditor({
 
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">
-              Property category
+              Category
             </span>
             <select
               name="property_category"
@@ -131,7 +131,7 @@ export function ProjectEditor({
 
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">
-              Property type
+              Kind
             </span>
             <select
               name="property_type"
@@ -318,7 +318,7 @@ export function ProjectEditor({
 
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">
-              Total units
+              Homes in total
             </span>
             <input
               name="total_units"

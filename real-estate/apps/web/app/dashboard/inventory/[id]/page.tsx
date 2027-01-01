@@ -130,7 +130,7 @@ export default async function InventoryDetailPage({
         phasesResult.error?.message ??
         configurationsResult.error?.message ??
         developerResult.error?.message ??
-        'Unable to load inventory.',
+        'Your homes couldn’t be loaded.',
     )
   }
 
@@ -210,12 +210,12 @@ export default async function InventoryDetailPage({
       <div>
         <div className="mt-3">
           <h1 className="text-2xl font-semibold">
-            Unit {unit.unit_number}
+            Home {unit.unit_number}
           </h1>
 
           <p className="text-sm text-muted-foreground">
             {project?.name ??
-              'Inventory unit'}
+              'Home'}
           </p>
         </div>
       </div>

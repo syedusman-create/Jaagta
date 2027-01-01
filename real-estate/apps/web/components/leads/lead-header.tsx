@@ -54,8 +54,8 @@ export default function LeadHeader({
         <span>•</span>
 
         <span>
-          Owner: <strong className="font-medium text-foreground">
-            {owner ?? 'Unassigned'}
+          Looked after by: <strong className="font-medium text-foreground">
+            {owner ?? 'Nobody yet'}
           </strong>
         </span>
       </div>

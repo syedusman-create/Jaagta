@@ -82,7 +82,7 @@ export function ImportWizard({ type, people = [], me = '' }: { type: ImportType;
             <Issues issues={result.issues} />
             <div className="flex flex-wrap gap-2">
               <Link href={words.href} className="inline-flex h-9 items-center rounded-lg bg-action px-3 text-sm font-medium text-action-foreground hover:bg-action-hover">
-                Open {type === 'leads' ? 'leads' : 'inventory'}
+                Open {type === 'leads' ? 'buyers' : 'homes'}
               </Link>
               <ImportErrorDownload issues={result.issues} />
               <Button

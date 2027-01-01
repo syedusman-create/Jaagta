@@ -1,10 +1,17 @@
 import Link from 'next/link'
+import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
-  formatProjectCurrency,
   formatProjectNumber,
   type InventoryConfiguration,
 } from '@/lib/crm/inventory/project-types'
+import { formatRupees } from '@/lib/utils'
+
+/** 900 to 1,100 sq ft, or the one number there is */
+function span(from: number | null, to: number | null, format: (value: number) => string, unit: string) {
+  const ends = [...new Set([from, to].filter((value): value is number => Boolean(value)))]
+  return ends.length ? `${ends.map(format).join(' to ')}${unit}` : null
+}
 
 type Props = {
   canManage: boolean
@@ -20,147 +27,67 @@ export function ProjectConfigurations({
   return (
     <Card>
       <CardContent className="p-0">
-        <div className="flex items-center justify-between border-b px-4 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4">
           <div>
             <h2 className="font-semibold">
-              Configurations
+              Home types
             </h2>
             <p className="text-sm text-muted-foreground">
-              Unit specifications available in this project.
+              The sizes sold in this project, such as 2 BHK or 3 BHK.
             </p>
           </div>
 
           {canManage ? (<Link
             href={`/dashboard/inventory/projects/${projectId}/configurations/new`}
-            className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+            className={buttonVariants()}
           >
-            Add configuration
+            Add a home type
           </Link>) : null}
         </div>
 
         {configurations.length === 0 ? (
           <div className="px-4 py-10 text-center">
             <p className="font-medium">
-              No configurations yet.
+              No home types yet.
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Add the first BHK/configuration for this
+              Add the first size, such as 2 BHK, for this
               project.
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[950px] text-sm">
-              <thead className="border-b bg-muted/40">
-                <tr className="text-left text-muted-foreground">
-                  <th className="px-4 py-3 font-medium">
-                    Configuration
-                  </th>
-                  <th className="px-4 py-3 font-medium">
-                    Bedrooms
-                  </th>
-                  <th className="px-4 py-3 font-medium">
-                    Bathrooms
-                  </th>
-                  <th className="px-4 py-3 font-medium">
-                    Carpet area
-                  </th>
-                  <th className="px-4 py-3 font-medium">
-                    Super built-up
-                  </th>
-                  <th className="px-4 py-3 font-medium">
-                    Price
-                  </th>
-                  <th className="px-4 py-3 font-medium">
-                    Available
-                  </th>
-                  <th className="px-4 py-3 font-medium">
-                    Action
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y">
-                {configurations.map(
-                  (configuration) => (
-                    <tr key={configuration.id}>
-                      <td className="px-4 py-3 font-medium">
-                        {
-                          configuration.configuration_name
-                        }
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {formatProjectNumber(
-                          configuration.bedrooms,
-                        )}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {formatProjectNumber(
-                          configuration.bathrooms,
-                        )}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {configuration.carpet_area_min !==
-                          null ||
-                        configuration.carpet_area_max !==
-                          null
-                          ? `${formatProjectNumber(
-                              configuration.carpet_area_min,
-                            )} – ${formatProjectNumber(
-                              configuration.carpet_area_max,
-                            )} sq.ft`
-                          : '—'}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {configuration.super_builtup_area_min !==
-                          null ||
-                        configuration.super_builtup_area_max !==
-                          null
-                          ? `${formatProjectNumber(
-                              configuration.super_builtup_area_min,
-                            )} – ${formatProjectNumber(
-                              configuration.super_builtup_area_max,
-                            )} sq.ft`
-                          : '—'}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {configuration.price_min !==
-                            null ||
-                        configuration.price_max !==
-                            null
-                          ? `${formatProjectCurrency(
-                              configuration.price_min,
-                            )} – ${formatProjectCurrency(
-                              configuration.price_max,
-                            )}`
-                          : '—'}
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {
-                          configuration.total_available_units
-                        }
-                      </td>
-
-                      <td className="px-4 py-3">
-                        {canManage ? (<Link
-                          href={`/dashboard/inventory/projects/${projectId}/configurations/${configuration.id}/edit`}
-                          className="text-sm font-medium hover:underline"
-                        >
-                          Edit
-                        </Link>) : null}
-                      </td>
-                    </tr>
-                  ),
-                )}
-              </tbody>
-            </table>
-          </div>
+          <ul className="divide-y">
+            {configurations.map((type) => (
+              <li key={type.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-4">
+                <div className="min-w-0">
+                  <p className="font-medium">{type.configuration_name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {[
+                      type.bedrooms ? `${type.bedrooms} bed` : null,
+                      type.bathrooms ? `${type.bathrooms} bath` : null,
+                      span(type.carpet_area_min, type.carpet_area_max, formatProjectNumber, ' sq ft carpet'),
+                      span(type.super_builtup_area_min, type.super_builtup_area_max, formatProjectNumber, ' sq ft super built-up'),
+                      type.total_available_units ? `${type.total_available_units} available` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <p className="font-medium tabular-nums">{span(type.price_min, type.price_max, formatRupees, '') ?? 'No price yet'}</p>
+                  {canManage ? (
+                    <Link
+                      href={`/dashboard/inventory/projects/${projectId}/configurations/${type.id}/edit`}
+                      aria-label={`Edit ${type.configuration_name}`}
+                      className={buttonVariants({ variant: 'outline' })}
+                    >
+                      Edit
+                    </Link>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </CardContent>
     </Card>

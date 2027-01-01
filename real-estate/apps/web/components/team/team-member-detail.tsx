@@ -135,7 +135,7 @@ export function TeamMemberDetail({
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Email
                 </p>
 
@@ -155,7 +155,7 @@ export function TeamMemberDetail({
               </div>
 
               <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Phone
                 </p>
 
@@ -175,7 +175,7 @@ export function TeamMemberDetail({
               </div>
 
               <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Role
                 </p>
 
@@ -186,7 +186,7 @@ export function TeamMemberDetail({
               </div>
 
               <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Joined
                 </p>
 
@@ -215,7 +215,7 @@ export function TeamMemberDetail({
 
                   <p className="mt-1 text-sm text-muted-foreground">
                     {isActive
-                      ? 'This team member can access the workspace according to their role.'
+                      ? 'This person can sign in and see what their role allows.'
                       : 'This team member is currently inactive.'}
                   </p>
                 </div>

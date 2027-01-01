@@ -48,7 +48,7 @@ export function TaskEditor({
     >
       <div>
         <h2 className="text-lg font-semibold">
-          Create task
+          Add a task
         </h2>
 
         <p className="text-sm text-muted-foreground">
@@ -70,7 +70,7 @@ export function TaskEditor({
             name="title"
             required
             maxLength={200}
-            placeholder="Call client about property shortlist"
+            placeholder="Call about the two homes in Whitefield"
             className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
@@ -163,7 +163,7 @@ export function TaskEditor({
             htmlFor="lead_id"
             className="text-sm font-medium"
           >
-            Lead / contact
+            Buyer
           </label>
 
           <select
@@ -173,7 +173,7 @@ export function TaskEditor({
             className="h-10 w-full rounded-md border bg-background px-3 text-sm"
           >
             <option value="">
-              No lead
+              No buyer
             </option>
 
             {leads.map((lead) => (
@@ -257,7 +257,7 @@ export function TaskEditor({
       >
         {pending
           ? 'Creating...'
-          : 'Create task'}
+          : 'Add a task'}
       </button>
     </ActionForm>
   )

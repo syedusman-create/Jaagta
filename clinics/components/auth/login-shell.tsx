@@ -14,10 +14,7 @@ export function LoginShell({
 }) {
   return (
     <main className="min-h-screen bg-brand-cream lg:grid lg:grid-cols-[0.95fr_1.05fr]">
-      <section className="relative hidden overflow-hidden bg-action text-action-foreground lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-brand-gold/15" />
-        <div className="absolute -right-16 top-24 h-64 w-64 rounded-full border border-brand-gold/10" />
-        <div className="absolute bottom-0 left-0 h-72 w-72 rounded-full bg-brand-gold/5 blur-3xl" />
+      <section className="relative hidden overflow-hidden bg-[linear-gradient(#0b1f33,#2c2f5c_45%,#6d4f7c_85%,#9c6076)] text-white lg:flex lg:flex-col lg:justify-between">
 
         <div className="relative p-10 xl:p-14">
           <a
@@ -32,15 +29,11 @@ export function LoginShell({
         </div>
 
         <div className="relative px-10 pb-14 xl:px-14">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-gold-light">
-            Your workspace
-          </p>
-
-          <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-[-0.035em] text-brand-ivory xl:text-5xl">
+          <h1 className="max-w-xl text-4xl font-semibold leading-tight tracking-[-0.035em] text-brand-ivory xl:text-5xl">
             Every visit of a treatment, booked in one go.
           </h1>
 
-          <p className="mt-6 max-w-lg text-base leading-7 text-brand-ivory/55">
+          <p className="mt-6 max-w-lg text-base leading-7 text-white">
             Patients book their first visit on your page. You send a plan, they accept it once, and the whole course is in your diary.
           </p>
 
@@ -72,10 +65,6 @@ export function LoginShell({
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Jaagta website
           </a>
-
-          <p className="text-xs font-medium text-brand-navy/40">
-            Secure workspace access
-          </p>
         </div>
 
         <div className="flex flex-1 items-center justify-center px-5 pb-12 pt-4 sm:px-8 lg:px-12 lg:py-16">
@@ -94,9 +83,9 @@ function LoginFeature({
   label: string
 }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.045] px-3 py-3">
+    <div className="flex items-center gap-2.5 rounded-lg border border-white/30 bg-[#0b1f33]/40 backdrop-blur px-3 py-3">
       <span className="text-brand-gold-light">{icon}</span>
-      <span className="text-xs font-medium text-brand-ivory/70">{label}</span>
+      <span className="text-xs font-medium text-white">{label}</span>
     </div>
   )
 }

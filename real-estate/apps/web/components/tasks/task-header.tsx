@@ -8,7 +8,7 @@ export function TaskHeader() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Tasks</h1>
         <p className="text-sm text-muted-foreground">
-          Manage follow-ups, calls, viewings, documents, and other CRM actions.
+          Calls, follow-ups, visits and papers, for you and your team.
         </p>
       </div>
 
@@ -16,7 +16,7 @@ export function TaskHeader() {
         href="/dashboard/tasks?create=1"
         className={buttonVariants()}
       >
-        Create task
+        Add a task
       </Link>
     </div>
   )

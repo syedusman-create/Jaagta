@@ -21,7 +21,7 @@ export default function LeadTimeline({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Activity timeline</CardTitle>
+                <CardTitle>Everything that happened</CardTitle>
             </CardHeader>
 
             <CardContent>

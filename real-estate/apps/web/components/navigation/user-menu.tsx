@@ -72,12 +72,7 @@ export default function UserMenu({
 
     return (
         <div
-            className={[
-                'shrink-0 border-t border-sidebar-border',
-                'p-3',
-                'transition-[padding] duration-300 ease-in-out',
-                'md:group-hover/sidebar:p-3',
-            ].join(' ')}
+            className="shrink-0 border-t border-sidebar-border p-3"
         >
             <DropdownMenu>
                 <DropdownMenuTrigger
@@ -98,19 +93,13 @@ export default function UserMenu({
                     </Avatar>
 
                     <div
-                        className={[
-                            'min-w-0 flex-1 overflow-hidden',
-                            'md:opacity-0 md:-translate-x-2',
-                            'transition-[opacity,transform] duration-200 ease-out',
-                            'md:group-hover/sidebar:translate-x-0',
-                            'md:group-hover/sidebar:opacity-100',
-                        ].join(' ')}
+                        className="min-w-0 flex-1 overflow-hidden"
                     >
                         <div className="truncate text-sm font-semibold text-sidebar-foreground">
                             {fullName}
                         </div>
 
-                        <div className="truncate text-xs capitalize text-sidebar-foreground/50">
+                        <div className="truncate text-xs capitalize text-sidebar-foreground/70">
                             {displayRole}
                         </div>
                     </div>

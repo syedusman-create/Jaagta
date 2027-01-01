@@ -91,13 +91,13 @@ async function getCurrentUser(): Promise<CurrentUser> {
 
   if (!user) {
     throw new Error(
-      'Your CRM user profile could not be found.',
+      'Your account couldn’t be found.',
     )
   }
 
   if (user.is_active === false) {
     throw new Error(
-      'Your CRM account is inactive.',
+      'Your account is switched off.',
     )
   }
 
@@ -113,7 +113,7 @@ async function getAuthenticatedUserForCreate() {
     !hasPermission(role, 'leads.create')
   ) {
     throw new Error(
-      'You do not have permission to create leads.',
+      'You can’t add buyers.',
     )
   }
 
@@ -137,7 +137,7 @@ async function resolveTenantId(
 
   if (error || !data) {
     throw new Error(
-      'Unable to resolve the current tenant.',
+      'We couldn’t find your agency. Sign in again.',
     )
   }
 
@@ -194,13 +194,13 @@ async function validateAssignment(
 
   if (error) {
     throw new Error(
-      'Unable to validate the selected lead owner.',
+      'We couldn’t check the person you chose.',
     )
   }
 
   if (!assignee) {
     throw new Error(
-      'The selected lead owner is not available.',
+      'The person you chose isn’t available.',
     )
   }
 
@@ -261,7 +261,7 @@ export async function getLeadCreateUsers() {
         canAssign: false,
         users: [] as LeadCreateUser[],
         message:
-          'Unable to load lead owners.',
+          'Your team couldn’t be loaded.',
       }
     }
 
@@ -288,7 +288,7 @@ export async function getLeadCreateUsers() {
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to load lead owners.',
+          : 'Your team couldn’t be loaded.',
     }
   }
 }
@@ -398,7 +398,7 @@ export async function createLead(
       return {
         ok: false,
         message:
-          'Select a valid lead priority.',
+          'Choose a priority.',
       }
     }
 
@@ -410,7 +410,7 @@ export async function createLead(
       return {
         ok: false,
         message:
-          'Select a valid lead temperature.',
+          'Choose hot, warm or cold.',
       }
     }
 
@@ -428,7 +428,7 @@ export async function createLead(
         return {
           ok: false,
           message:
-            'Lead score must be between 0 and 100.',
+            'The score must be between 0 and 100.',
         }
       }
 
@@ -455,7 +455,7 @@ export async function createLead(
       return {
         ok: false,
         message:
-          'Enter a valid lead name.',
+          'Enter the buyer’s name.',
       }
     }
 
@@ -594,7 +594,7 @@ export async function createLead(
         return {
           ok: false,
           message:
-            'Someone in your team already has this buyer. Ask your manager to assign the lead to you.',
+            'Someone in your team already has this buyer. Ask your manager to assign the buyer to you.',
         }
       }
     }
@@ -631,7 +631,7 @@ export async function createLead(
       if (personError || !person) {
         throw new Error(
           personError?.message ||
-            'Unable to create the lead contact.',
+            'The buyer couldn’t be added.',
         )
       }
 
@@ -833,7 +833,7 @@ export async function createLead(
 
     if (existingLeadError) {
       throw new Error(
-        'Unable to check for an existing lead.',
+        'We couldn’t check whether you already have this buyer.',
       )
     }
 
@@ -841,7 +841,7 @@ export async function createLead(
       return {
         ok: false,
         message:
-          'This contact already has an open lead. Open the existing lead instead of creating another one.',
+          'You already have this buyer. Open them instead of adding them again.',
       }
     }
 
@@ -875,7 +875,7 @@ export async function createLead(
         ok: false,
         message:
           leadError?.message ||
-          'Unable to create the lead.',
+          'The buyer couldn’t be added.',
       }
     }
 
@@ -912,7 +912,7 @@ export async function createLead(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to create the lead.',
+          : 'The buyer couldn’t be added.',
     }
   }
 }

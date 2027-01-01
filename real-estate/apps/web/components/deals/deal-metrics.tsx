@@ -1,45 +1,18 @@
+import { Stats } from '@/components/ui/stats'
 import type { DealMetrics } from '@/lib/crm/deals/types'
+import { formatRupees } from '@/lib/utils'
 
-type DealMetricsProps = {
-  metrics: DealMetrics
-}
-
-function formatMoney(value: number): string {
-  if (!value) return '₹0'
-
-  if (value >= 10_000_000) {
-    return `₹${(value / 10_000_000).toFixed(2)} Cr`
-  }
-
-  if (value >= 100_000) {
-    return `₹${(value / 100_000).toFixed(1)} L`
-  }
-
-  return `₹${value.toLocaleString('en-IN')}`
-}
-
-export function DealMetrics({ metrics }: DealMetricsProps) {
+export function DealMetrics({ metrics }: { metrics: DealMetrics }) {
   return (
-    <div className="metric-grid">
-      <div className="metric-card">
-        <span>Opportunities</span>
-        <strong>{metrics.total}</strong>
-      </div>
-
-      <div className="metric-card">
-        <span>Open value</span>
-        <strong>{formatMoney(metrics.openValue)}</strong>
-      </div>
-
-      <div className="metric-card">
-        <span>Weighted pipeline</span>
-        <strong>{formatMoney(metrics.weightedValue)}</strong>
-      </div>
-
-      <div className="metric-card">
-        <span>Won value</span>
-        <strong>{formatMoney(metrics.wonValue)}</strong>
-      </div>
-    </div>
+    <Stats
+      label="Sales in numbers"
+      items={[
+        { label: 'Open sales', value: metrics.open },
+        { label: 'Value of open sales', value: formatRupees(metrics.openValue) },
+        { label: 'Likely to close', value: formatRupees(metrics.weightedValue) },
+        { label: 'Won', value: metrics.won },
+        { label: 'Value won', value: formatRupees(metrics.wonValue) },
+      ]}
+    />
   )
 }

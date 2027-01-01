@@ -54,7 +54,7 @@ export function TeamFilters() {
     <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 md:flex-row md:items-center">
       <Input
         value={search}
-        placeholder="Search team members..."
+        placeholder="Name or email"
         onChange={(event) =>
           updateParams({
             search:
@@ -74,7 +74,7 @@ export function TeamFilters() {
         className="h-9 rounded-md border bg-background px-3 text-sm"
       >
         <option value="all">
-          All roles
+          Any role
         </option>
 
         {TEAM_ROLES.map(
@@ -103,7 +103,7 @@ export function TeamFilters() {
         className="h-9 rounded-md border bg-background px-3 text-sm"
       >
         <option value="all">
-          All statuses
+          Any status
         </option>
 
         <option value="active">

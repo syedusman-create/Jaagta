@@ -1,112 +1,43 @@
 import Link from 'next/link'
-import type {
-  DealPipelineRow,
-  DealStage,
-} from '@/lib/crm/deals/types'
 
-type DealStageBoardProps = {
-  stages: DealStage[]
-  deals: DealPipelineRow[]
-}
+import type { DealPipelineRow, DealStage } from '@/lib/crm/deals/types'
+import { formatRupees } from '@/lib/utils'
 
-function formatMoney(value: number | null): string {
-  if (!value) return '₹0'
-
-  if (value >= 10_000_000) {
-    return `₹${(value / 10_000_000).toFixed(2)} Cr`
-  }
-
-  if (value >= 100_000) {
-    return `₹${(value / 100_000).toFixed(1)} L`
-  }
-
-  return `₹${value.toLocaleString('en-IN')}`
-}
-
-export function DealStageBoard({
-  stages,
-  deals,
-}: DealStageBoardProps) {
-  if (!stages.length) {
-    return null
-  }
+/** The stages side by side. On a phone each stage is a short list, and empty stages are left out. */
+export function DealStageBoard({ stages, deals }: { stages: DealStage[]; deals: DealPipelineRow[] }) {
+  if (!stages.length || !deals.length) return null
 
   return (
-    <section className="panel">
-      <div className="section-title">
-        <div>
-          <h2>Stage pipeline</h2>
-          <span className="muted small">
-            Opportunities by pipeline stage
-          </span>
-        </div>
-      </div>
-
-      <div className="deal-board">
+    <section className="space-y-3">
+      <h2 className="text-lg font-semibold">By stage</h2>
+      <div className="grid gap-4 md:flex md:overflow-x-auto md:pb-2">
         {stages.map((stage) => {
-          const stageDeals = deals.filter(
-            (deal) => deal.stage_id === stage.id,
-          )
-
-          const stageValue = stageDeals.reduce(
-            (sum, deal) =>
-              sum + Number(deal.deal_value ?? 0),
-            0,
-          )
-
+          const here = deals.filter((deal) => deal.stage_id === stage.id)
           return (
-            <div
-              className="deal-column"
-              key={stage.id}
-            >
-              <div className="deal-column-header">
-                <div>
-                  <strong>{stage.name}</strong>
-
-                  <span className="muted small">
-                    {stageDeals.length} opportunities
-                  </span>
-                </div>
-
-                <span className="muted small">
-                  {formatMoney(stageValue)}
-                </span>
+            <div key={stage.id} className={`rounded-xl border bg-card p-3 md:w-60 md:shrink-0 ${here.length ? '' : 'hidden md:block'}`}>
+              <div className="flex items-baseline justify-between gap-3 px-1 pb-3">
+                <h3 className="font-semibold">
+                  {stage.name} <span className="font-normal text-muted-foreground">({here.length})</span>
+                </h3>
+                {here.length ? <span className="text-sm text-muted-foreground tabular-nums">{formatRupees(here.reduce((sum, deal) => sum + Number(deal.deal_value ?? 0), 0))}</span> : null}
               </div>
-
-              <div className="deal-column-body">
-                {stageDeals.length ? (
-                  stageDeals.map((deal) => (
-                    <Link
-                      key={deal.deal_id}
-                      href={`/dashboard/leads/${deal.lead_id}`}
-                      className="deal-card"
-                    >
-                      <strong>{deal.deal_name}</strong>
-
-                      <span className="muted small">
-                        {deal.person_name}
-                      </span>
-
-                      <div className="row-between">
-                        <span className="muted small">
-                          {formatMoney(deal.deal_value)}
+              {here.length ? (
+                <ul className="space-y-2">
+                  {here.map((deal) => (
+                    <li key={deal.deal_id}>
+                      <Link href={`/dashboard/leads/${deal.lead_id}`} className="block rounded-lg border bg-background p-3 hover:bg-muted/50">
+                        <span className="block font-medium break-words">{deal.person_name}</span>
+                        <span className="mt-1 flex justify-between gap-3 text-sm text-muted-foreground tabular-nums">
+                          <span>{deal.deal_value ? formatRupees(deal.deal_value) : 'No price yet'}</span>
+                          <span>{deal.probability ?? deal.stage_probability ?? 0}% chance</span>
                         </span>
-
-                        <span className="muted small">
-                          {deal.probability ??
-                            deal.stage_probability ??
-                            0}
-                          %
-                        </span>
-                      </div>
-                    </Link>
-                  ))
-                ) : (
-                  <div className="deal-column-empty">
-                    No opportunities
-                  </div>
-                )}
-              </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-1 pb-1 text-sm text-muted-foreground">Nobody here</p>
+              )}
             </div>
           )
         })}

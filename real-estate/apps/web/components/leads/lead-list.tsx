@@ -89,7 +89,7 @@ export default function LeadList({
     return (
       <Card>
         <CardContent className="p-8 text-center text-sm text-muted-foreground">
-          No leads match the current filters.
+          No buyers match this search.
         </CardContent>
       </Card>
     )
@@ -98,17 +98,15 @@ export default function LeadList({
   return (
     <div className="space-y-4">
       <div className="text-sm text-muted-foreground">
-        {total.toLocaleString('en-IN')}{' '}
-        lead
-        {total === 1 ? '' : 's'}
+        {total.toLocaleString('en-IN')}{total === 1 ? ' buyer' : ' buyers'}
       </div>
 
       <div className="overflow-hidden rounded-xl border bg-card">
-        <div className="hidden grid-cols-[minmax(220px,2fr)_minmax(140px,1fr)_minmax(130px,1fr)_120px_140px] gap-4 border-b bg-muted/30 px-5 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground md:grid">
-          <div>Lead</div>
-          <div>Owner</div>
+        <div className="hidden grid-cols-[minmax(220px,2fr)_minmax(140px,1fr)_minmax(130px,1fr)_120px_140px] gap-4 border-b bg-muted/30 px-5 py-3 text-sm font-medium text-muted-foreground md:grid">
+          <div>Buyer</div>
+          <div>Looked after by</div>
           <div>Stage</div>
-          <div>Status</div>
+          <div>Interest</div>
           <div>Next action</div>
         </div>
 
@@ -127,7 +125,7 @@ export default function LeadList({
                 <div className="mt-1 truncate text-xs text-muted-foreground">
                   {lead.phone ??
                     lead.email ??
-                    'No contact information'}
+                    'No phone or email'}
                 </div>
               </div>
 

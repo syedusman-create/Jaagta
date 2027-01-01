@@ -32,7 +32,7 @@ export default async function NewConfigurationPage({
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">
-          Add configuration
+          Add a home type
         </h1>
 
         <p className="mt-1 text-sm text-muted-foreground">

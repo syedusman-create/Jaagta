@@ -345,7 +345,7 @@ function validatePropertyRow(
       field: 'configuration_name',
       severity: 'warning',
       message:
-        'No configuration or unit information was provided.',
+        'This row has no home type or home number.',
     })
   }
 

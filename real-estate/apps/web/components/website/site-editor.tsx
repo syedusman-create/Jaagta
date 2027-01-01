@@ -28,7 +28,7 @@ export function SiteEditor({ site, suggestedSlug }: Props) {
         <input type="checkbox" name="is_published" defaultChecked={site?.is_published ?? false} className="mt-0.5 size-5 accent-[var(--action)]" />
         <span className="text-sm">
           <span className="block font-semibold">Show my website to everyone</span>
-          <span className="mt-0.5 block text-muted-foreground">Active listings of available homes appear on it. Unit numbers never do.</span>
+          <span className="mt-0.5 block text-muted-foreground">Active listings of available homes appear on it. Home numbers never do.</span>
         </span>
       </label>
 

@@ -1,64 +1,17 @@
-import { Card, CardContent } from '@/components/ui/card'
+import { Stats } from '@/components/ui/stats'
 
-type Props = {
-  score: number | null
-  calls: number
-  lastContact: string | null
-  nextFollowup: string | null
-}
+const date = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })
 
-function formatDate(value: string | null) {
-  if (!value) {
-    return '—'
-  }
-
-  return new Intl.DateTimeFormat('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    day: '2-digit',
-    month: 'short',
-  }).format(new Date(value))
-}
-
-export default function LeadMetrics({
-  score,
-  calls,
-  lastContact,
-  nextFollowup,
-}: Props) {
-  const metrics = [
-    {
-      label: 'Lead score',
-      value: score ?? '—',
-    },
-    {
-      label: 'Calls',
-      value: calls,
-    },
-    {
-      label: 'Last contact',
-      value: formatDate(lastContact),
-    },
-    {
-      label: 'Next follow-up',
-      value: formatDate(nextFollowup),
-    },
-  ]
-
+export default function LeadMetrics({ score, calls, lastContact, nextFollowup }: { score: number | null; calls: number; lastContact: string | null; nextFollowup: string | null }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {metrics.map((metric) => (
-        <Card key={metric.label}>
-          <CardContent className="p-4">
-            <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {metric.label}
-            </div>
-
-            <div className="mt-2 text-xl font-semibold">
-              {metric.value}
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+    <Stats
+      label="This buyer in numbers"
+      items={[
+        { label: 'Next follow-up', value: nextFollowup ? date.format(new Date(nextFollowup)) : 'Not planned', alert: !nextFollowup },
+        { label: 'Last contact', value: lastContact ? date.format(new Date(lastContact)) : 'None yet' },
+        { label: calls === 1 ? 'Call' : 'Calls', value: calls },
+        ...(score ? [{ label: 'Score out of 100', value: score }] : []),
+      ]}
+    />
   )
 }

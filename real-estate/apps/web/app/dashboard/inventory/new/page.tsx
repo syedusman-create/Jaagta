@@ -57,11 +57,11 @@ export default async function NewInventoryPage({ searchParams }: Props) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">
-          Add property
+          Add a home
         </h1>
 
         <p className="mt-1 text-sm text-muted-foreground">
-          Add one inventory unit to a project, with an optional market listing.
+          One flat, house or plot in a project. Add a listing to show it on your website.
         </p>
       </div>
 

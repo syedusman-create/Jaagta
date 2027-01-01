@@ -55,16 +55,12 @@ export function LoginForm() {
       </div>
 
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-gold-dark">
-          Workspace access
-        </p>
-
-        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-brand-navy">
+        <h1 className="text-3xl font-semibold tracking-[-0.035em] text-brand-navy">
           Welcome back.
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-brand-navy/55">
-          Sign in to continue to your Jaagta workspace.
+          Use the email and password you chose for Jaagta.
         </p>
       </div>
 
@@ -157,7 +153,7 @@ export function LoginForm() {
           type="submit"
           className="inline-flex h-11 w-full items-center justify-center rounded-md bg-action text-action-foreground px-5 text-sm font-semibold text-brand-ivory shadow-sm transition-all hover:bg-action-hover hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
         >
-          {loading ? 'Signing in…' : 'Sign in to workspace'}
+          {loading ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
 

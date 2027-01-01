@@ -65,7 +65,7 @@ async function getCurrentUserContext() {
   }
 
   if (!tenant || !tenant.is_active) {
-    throw new Error('Active tenant not found')
+    throw new Error('We couldn’t find your agency. Sign in again.')
   }
 
   return {
@@ -114,7 +114,7 @@ export async function updateUnitStatus(
 
     return {
       ok: true,
-      message: 'Unit status updated.',
+      message: 'Status saved.',
     }
   } catch (error) {
     return {
@@ -122,7 +122,7 @@ export async function updateUnitStatus(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to update unit.',
+          : 'The home couldn’t be saved.',
     }
   }
 }
@@ -153,7 +153,7 @@ export async function updateUnit(
     if (!unitNumber) {
       return {
         ok: false,
-        message: 'Unit number is required.',
+        message: 'Enter the home’s number.',
       }
     }
 
@@ -269,7 +269,7 @@ export async function updateUnit(
     return {
       ok: true,
       message:
-        'Unit updated successfully.',
+        'Home saved.',
     }
   } catch (error) {
     return {
@@ -277,7 +277,7 @@ export async function updateUnit(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to update unit.',
+          : 'The home couldn’t be saved.',
     }
   }
 }
@@ -306,7 +306,7 @@ export async function createUnit(
       return {
         ok: false,
         message:
-          'You do not have permission to manage inventory.',
+          'Only managers can change homes.',
       }
     }
 
@@ -345,7 +345,7 @@ export async function createUnit(
     if (!unitNumber) {
       return {
         ok: false,
-        message: 'Unit number is required.',
+        message: 'Enter the home’s number.',
       }
     }
 
@@ -510,7 +510,7 @@ export async function createUnit(
         return {
           ok: false,
           message:
-            'Selected configuration does not belong to the selected project.',
+            'That home type belongs to another project.',
         }
       }
     }
@@ -536,7 +536,7 @@ export async function createUnit(
       return {
         ok: false,
         message:
-          'A unit with this number already exists in this project.',
+          'This project already has a home with that number.',
       }
     }
 
@@ -671,7 +671,7 @@ export async function createUnit(
     return {
       ok: true,
       message:
-        'Property created successfully.',
+        'Home added.',
       unitId: unit.id,
     }
   } catch (error) {
@@ -680,7 +680,7 @@ export async function createUnit(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to create property.',
+          : 'The home couldn’t be added.',
     }
   }
 }
@@ -865,7 +865,7 @@ export async function createListing(
     if (!unit) {
       return {
         ok: false,
-        message: 'Unit not found.',
+        message: 'Home not found.',
       }
     }
 
@@ -934,7 +934,7 @@ export async function createListing(
     return {
       ok: true,
       message:
-        'Listing created successfully.',
+        'Listing saved.',
     }
   } catch (error) {
     return {

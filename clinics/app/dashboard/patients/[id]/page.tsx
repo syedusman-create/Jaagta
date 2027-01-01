@@ -56,6 +56,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         aside={
           <div className="flex flex-wrap gap-2">
             <a href={`tel:${patient.phone}`} className={buttonVariants({ variant: 'outline', className: 'h-10 px-4' })}><Phone aria-hidden="true" />{patient.phone}</a>
+            {arranges.length ? <a href="#book" className={buttonVariants({ variant: 'outline', className: 'h-10 px-4 lg:hidden' })}>Book a visit</a> : null}
             {readsNotes && arranges.length ? <Link href={`/dashboard/patients/${id}/plan`} className={buttonVariants({ className: 'h-10 px-4' })}>Make a treatment plan</Link> : null}
           </div>
         }
@@ -224,10 +225,10 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
           </Section>
 
           {arranges.length ? (
-            <Section title="Book a visit">
+            <div id="book" className="scroll-mt-20"><Section title="Book a visit">
               <div className="p-4 sm:p-5">
                 {services.length ? (
-                  <SaveForm action={bookVisit.bind(null, id)} submit="Book">
+                  <SaveForm action={bookVisit.bind(null, id)} submit="Book" clear>
                     <Labelled label="Service">
                       <select name="service" required>
                         {services.flatMap((service) =>
@@ -253,7 +254,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
                   <p className="text-sm leading-6 text-muted-foreground">Add a service first, in <Link href="/dashboard/settings/services" className="font-semibold underline">Settings</Link>.</p>
                 )}
               </div>
-            </Section>
+            </Section></div>
           ) : null}
 
           <Section title="Details">
@@ -267,7 +268,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
 
 function ExerciseForm({ patient, exercise }: { patient: string; exercise?: Exercise }) {
   return (
-    <SaveForm action={saveExercise.bind(null, patient, exercise?.id ?? null)} submit={exercise ? 'Save' : 'Add'} variant="outline">
+    <SaveForm action={saveExercise.bind(null, patient, exercise?.id ?? null)} submit={exercise ? 'Save' : 'Add'} variant="outline" clear={!exercise}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Labelled label="Name"><Input name="name" required maxLength={100} defaultValue={exercise?.name} placeholder="Heel slides" /></Labelled>
         <Labelled label="How often"><Input name="often" maxLength={80} defaultValue={exercise?.often} placeholder="10 times, twice a day" /></Labelled>

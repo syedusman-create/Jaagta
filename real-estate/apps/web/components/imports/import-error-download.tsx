@@ -66,7 +66,7 @@ export function ImportErrorDownload({
       onClick={download}
       className="inline-flex h-9 items-center rounded-md border px-4 text-sm font-medium hover:bg-muted"
     >
-      Download Errors
+      Download the list of problems
     </button>
   )
 }

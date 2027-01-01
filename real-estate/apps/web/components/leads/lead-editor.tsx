@@ -59,7 +59,7 @@ export default function LeadEditor({
         <div className="space-y-4">
             <Card>
                 <CardHeader>
-                    <CardTitle>Lead details</CardTitle>
+                    <CardTitle>Buyer details</CardTitle>
                 </CardHeader>
 
                 <CardContent>
@@ -136,7 +136,7 @@ export default function LeadEditor({
                                 disabled={leadPending}
                                 className="ml-auto"
                             >
-                                {leadPending ? 'Saving…' : 'Save lead'}
+                                {leadPending ? 'Saving…' : 'Save buyer'}
                             </Button>
                         </div>
                     </ActionForm>

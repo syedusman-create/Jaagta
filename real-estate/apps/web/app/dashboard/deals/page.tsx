@@ -44,19 +44,6 @@ export default async function DealsPage({
 
   const backend = await createClient()
 
-  const { data: claims } =
-    await backend.auth.getClaims()
-
-  if (!claims?.claims.sub) {
-    return (
-      <main className="page">
-        <div className="notice">
-          Please sign in to view the sales pipeline.
-        </div>
-      </main>
-    )
-  }
-
   const db = backend as any
 
   let query = db
@@ -79,7 +66,7 @@ export default async function DealsPage({
 
   const [
     { data: deals, error },
-    { data: stages },
+    { data: stages, error: stagesError },
   ] = await Promise.all([
     query as Promise<{
       data: DealPipelineRow[] | null
@@ -96,6 +83,9 @@ export default async function DealsPage({
       error: { message: string } | null
     }>,
   ])
+
+  const failed = error ?? stagesError
+  if (failed) throw new Error(failed.message)
 
   const rows = deals ?? []
 
@@ -166,15 +156,8 @@ export default async function DealsPage({
     )
 
   return (
-    <main className="page">
+    <div className="space-y-6">
       <DealHeader />
-
-      {error ? (
-        <div className="notice error">
-          Unable to load opportunities:{' '}
-          {error.message}
-        </div>
-      ) : null}
 
       <DealMetricsView
         metrics={metrics}
@@ -187,7 +170,7 @@ export default async function DealsPage({
         deals={rows}
       />
 
-      <DealList deals={rows} />
-    </main>
+      <DealList deals={rows} filtered={Boolean(queryText) || status !== 'all'} />
+    </div>
   )
 }
