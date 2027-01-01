@@ -106,8 +106,9 @@ const list = () => jobs.map((j) => `<section><div><h2>${j.name}</h2><p>${j.line}
   return `<li data-product="${p.id}"><a href="${link(x)}">${icon(x.icon)}<b>${x.name}</b><span>${x.line}</span><em>${p.short}${p.soon ? ', coming next' : ''}</em></a></li>`
 }).join('')}</ul></section>`).join('')
 
-// Five lit windows for the first five customers
-const offer = () => free.map((p) => `<article class="glass"><svg class="five" viewBox="0 0 260 62" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<g transform="translate(${i * 53})"><path d="M1 61V21a20 20 0 0 1 40 0v40z"/><path d="M21 1v60M1 32h40"/></g>`).join('')}</svg>
+// Five gifts for the first five customers
+const gifts = [['navy', 392], ['gold', 377], ['rose', 415], ['cream', 381], ['plum', 386]]
+const offer = () => free.map((p, i) => `<article class="glass"><div class="gifts" aria-hidden="true">${(i ? [...gifts].reverse() : gifts).map(([g, h]) => `<span><img src="/img/gift-${g}.webp" alt="" width="360" height="${h}" loading="lazy"></span>`).join('')}</div>
   <h3>${p.price.offer}</h3>
   <ul>${p.price.plans.map((x) => `<li>${x.name}<span><s><span class="sr">normally </span>₹${x.setup}</s> <b>₹0</b></span></li>`).join('')}</ul>
   <p>Comes with ${p.price.setupWith}.</p>

@@ -29,14 +29,14 @@ nav a{text-decoration:none;font-weight:600;font-size:16px;padding:10px 0}nav a:h
 
 /* The sky goes under the menu */
 .hero{margin-top:-74px;padding-top:74px;background:radial-gradient(60rem 30rem at 92% 0,#f6b98a8c,transparent),radial-gradient(50rem 26rem at 10% 0,#d9b3c48c,transparent)}
-.dawn{position:relative;overflow:clip;color:#fff;background:linear-gradient(#0b1f33,#243259 34%,#6d4f7c 58%,#d5826f 78%,#f7c48c 92%)}
-.dawn h1{color:#fff}.dawn .wrap{position:relative;min-height:min(820px,100svh - 54px);align-items:start;padding-block:clamp(56px,10svh,110px) 300px}
-.town{position:absolute;inset:auto 0 0;width:100%;height:clamp(250px,42svh,420px)}
-.sun{position:absolute;left:50%;bottom:-110px;width:560px;height:560px;margin-left:-272px;border-radius:50%;background:radial-gradient(#fff1c9,#fbd28e 30%,#f6a77266 52%,transparent 68%)}
+.dawn{position:relative;overflow:clip;color:#fff;background:#0b1f33}
+.dawn::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#071522d9,#0b1f338c 36%,#0b1f3300 56%),linear-gradient(#07152280,#07152200 20%,#07152200 70%,#07152299)}
+.office{position:absolute;inset:0;width:100%;height:100%}
+.dawn h1{color:#fff}.hero.dawn .wrap{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);align-content:space-between;min-height:min(860px,100svh - 54px);padding-block:clamp(56px,11svh,120px) 44px}
+.dawn .lead{max-width:min(560px,44vw)}.dawn .lead p{max-width:29em;max-width:min(29em,38vw)}
 .pupils{transition:transform .25s ease-out}
-.nights{display:grid;gap:16px;justify-items:start}
-.nights .glass{--glass:linear-gradient(135deg,#1b2a5066,#0b1f3359);--edge:#ffffff4d;width:min(350px,100%);padding:18px 22px;box-shadow:0 24px 50px -30px #071522,inset 0 1px #ffffff59}
-.nights .glass:nth-child(2){justify-self:end}.nights .glass:nth-child(3){justify-self:end;margin-right:9%}
+.nights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.nights .glass{--glass:linear-gradient(135deg,#1b2a5099,#0b1f338c);--edge:#ffffff4d;padding:18px 22px;box-shadow:0 24px 50px -30px #071522,inset 0 1px #ffffff59}
 .nights time{display:block;font-size:15px;color:#ffe3b0}.nights b{display:block;font:650 21px/1.3 var(--display)}.nights span{display:block;font-size:16px;color:#ffffffe6}
 .nights i{display:inline-block;margin:12px 8px 0 0;padding:5px 15px;border-radius:99px;background:#ffffff2e;font-style:normal;font-weight:600;font-size:15px}
 .nights u{display:inline-block;width:22px;height:22px;margin:12px 7px 0 0;border-radius:7px;background:#f0c878}
@@ -132,9 +132,11 @@ h3{font-size:26px;line-height:1.25;letter-spacing:-.01em;color:var(--navy)}h3 a{
 .small{font-size:15px;margin-top:36px;max-width:none}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(32px,6vw,96px)}.pair h2{font-size:32px;margin-bottom:12px}
 
-.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:36px}
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(100px,9vw,120px) 28px;margin-top:clamp(92px,8.5vw,116px)}
 .offers article{display:flex;flex-direction:column;align-items:start;padding:clamp(24px,3.4vw,46px)}.offers h3{margin:26px 0 12px;font-size:clamp(27px,2.7vw,36px);line-height:1.12;text-wrap:balance}
-.five{width:min(260px,100%);overflow:visible}.five path:first-child{fill:#f5bd5c;filter:drop-shadow(0 0 12px #f5b04bb3)}.five path+path{fill:none;stroke:#8f5a1c;stroke-width:2.5}
+.gifts{display:flex;align-items:end;width:100%;margin-top:clamp(-96px,-7vw,-64px)}
+.gifts span{flex:1 1 0;min-width:0;margin-right:-3.5%;filter:drop-shadow(0 16px 12px #6b3d1f4d)}.gifts span:nth-child(even){flex-grow:1.35;z-index:1}.gifts span:last-child{margin-right:0}
+.gifts img{display:block;width:100%;height:auto;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.gifts img:hover{transform:translateY(-12px) rotate(-4deg)}
 .offers ul{width:100%}.offers li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;padding:12px 0;border-top:1px solid #0b1f3321;font-weight:600;color:var(--navy)}.offers li b{margin-left:8px;font:700 34px/1 var(--display)}
 .offers p{margin:8px 0 24px}.offers .btn{margin-top:auto}
 #prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
@@ -178,16 +180,19 @@ main:not(:has(.dawn,article>table,.priced)){background:var(--wash)}
   .dawn .lead>*,.nights>*{animation:arrive .8s cubic-bezier(.2,.7,.2,1) both}
   .dawn .lead>:nth-child(2){animation-delay:.1s}.dawn .lead>:nth-child(3){animation-delay:.2s}
   .nights>*{animation-delay:.45s}.nights>:nth-child(2){animation-delay:.85s}.nights>:nth-child(3){animation-delay:1.25s}
-  .eyes{transform-origin:1146px 150px;animation:blink 6s infinite}
+  .glow{animation:wake 2.6s .3s both}
+  .gifts span{animation:bob 5s ease-in-out infinite alternate}.gifts span:nth-child(2n){animation-duration:6.2s;animation-delay:-2s}.gifts span:nth-child(3n){animation-duration:7s;animation-delay:-4s}
   @supports(animation-timeline:view()){
-    .sun{animation:rise linear both;animation-timeline:scroll();animation-range:0 90vh}
-    .far{animation:sink linear both;animation-timeline:scroll();animation-range:0 100vh;--by:90px}
-    .mid{animation:sink linear both;animation-timeline:scroll();animation-range:0 100vh;--by:46px}
+    .office{animation:near linear both;animation-timeline:scroll();animation-range:0 100vh;transform-origin:72% 40%}
     main section:not(.hero) :is(h2,.offers>*,#products>*,#prices>*,.plans>*,.three>li,.steps li,figure,form,.asked>div){animation:lift linear both;animation-timeline:view();animation-range:entry 0px entry 240px}
     .art img{animation:slide linear both;animation-timeline:view();animation-range:entry 10% cover 50%}
     .steps ul::after{animation:grow linear both;animation-timeline:view();animation-range:entry 60% cover 50%}
-    .five g{animation:light linear both;animation-timeline:view();animation-range:entry 60% cover 30%}
-    .five g:nth-child(2){animation-range:entry 90% cover 34%}.five g:nth-child(3){animation-range:cover 20% cover 38%}.five g:nth-child(4){animation-range:cover 24% cover 42%}.five g:nth-child(5){animation-range:cover 28% cover 46%}
+    .gifts img{animation:drop linear both;animation-timeline:view(block 0px -160px);animation-range:entry 0% entry 70%}
+    .gifts :nth-child(1) img{animation-range:entry 10% entry 70%}
+    .gifts :nth-child(2) img{animation-range:entry 0% entry 60%}
+    .gifts :nth-child(3) img{animation-range:entry 30% entry 90%}
+    .gifts :nth-child(4) img{animation-range:entry 15% entry 75%}
+    .gifts :nth-child(5) img{animation-range:entry 40% entry 100%}
   }
 }
 @keyframes away{to{opacity:0}}
@@ -195,15 +200,15 @@ main:not(:has(.dawn,article>table,.priced)){background:var(--wash)}
 @keyframes lift{from{opacity:0;transform:translateY(54px) scale(.97)}}
 @keyframes slide{from{transform:translateX(70px)}}
 @keyframes grow{from{transform:scaleX(0)}}@media(max-width:900px){@keyframes grow{from{transform:scaleY(0)}}}
-@keyframes light{from{opacity:.25}}
-@keyframes rise{to{transform:translateY(-230px)}}
-@keyframes sink{to{transform:translateY(var(--by))}}
-@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes near{to{transform:scale(1.14)}}
+@keyframes wake{0%,18%,26%{opacity:0}20%,24%{opacity:.5}100%{opacity:.55}}
+@keyframes bob{to{transform:translateY(-9px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-150px) rotate(-16deg)}}
 
 @media(max-width:900px){
   #products article{grid-template-columns:minmax(0,1fr)}.art{padding:0 0 0 24px}
   .steps ul{grid-template-columns:minmax(0,1fr)}.steps ul::before,.steps ul::after{left:28px;right:auto;top:30px;bottom:70px;width:3px;height:auto}.steps li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:20px}.steps b{margin-top:4px}
-  .dawn .wrap{gap:30px;padding-bottom:210px}.town{height:230px}.nights .glass{width:min(330px,92%)}
+  .hero.dawn .wrap{gap:36px;padding-block:clamp(270px,72vw,420px) 40px}.dawn .lead,.dawn .lead p{max-width:none}.office{height:clamp(330px,90vw,560px)}.dawn::after{background:linear-gradient(#07152299,#0b1f3300 90px,#0b1f3300 clamp(190px,48vw,300px),#0b1f33 clamp(326px,89vw,554px))}.nights{grid-template-columns:minmax(0,1fr)}
   .hero .wrap,.two,.flip,.navy .two,#list section{grid-template-columns:minmax(0,1fr)}.flip>figure{order:0}
 }
 @media(max-width:760px){

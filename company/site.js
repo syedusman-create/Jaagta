@@ -6,7 +6,7 @@
   document.addEventListener('click', (e) => { if (!menu.contains(e.target) || e.target.closest('.drop a')) menu.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
 
-  // The awake building on the home page looks at the pointer
+  // The logo on the office wall looks at the pointer
   const pupils = $('.pupils');
   if (pupils && matchMedia('(prefers-reduced-motion:no-preference)').matches) document.addEventListener('pointermove', (e) => {
     const box = pupils.getBoundingClientRect();
