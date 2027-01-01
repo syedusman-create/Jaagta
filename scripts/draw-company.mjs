@@ -50,7 +50,7 @@ const symbol = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 
 // The launch offer runs across the top of every page until no product has free setup left
 const free = products.filter((p) => p.price.freeSetup)
-const strip = free.length ? `<a class="strip" href="/pricing#${free[0].id}"><b>Free setup</b> for our first 5 ${free.map((p) => p.price.first5).join(' and first 5 ')}<span class="wide"> <u>See the offer</u></span></a>` : ''
+const strip = free.length ? `<a class="strip" href="${free.length > 1 ? '/pricing' : `/pricing#${free[0].id}`}"><b>Free setup</b> for our first 5 ${free.map((p) => p.price.first5).join(' and first 5 ')}<span class="wide"> <u>See the offer</u></span></a>` : ''
 
 const header = (page) => `${symbol}${strip}<div class="wrap">
   <a class="logo" href="/">${logo}</a>
