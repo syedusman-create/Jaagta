@@ -77,8 +77,8 @@ const footer = () => `<div class="wrap">
   <nav aria-label="Company"><b>Company</b><a href="/products">All products</a><a href="/pricing">Pricing</a><a href="/#how">How we work</a>${guides.map((g) => `<a href="${g.page}">${g.name}</a>`).join('')}<a href="/sign-in">Sign in</a><a href="${wa}">WhatsApp us</a></nav>
 </div>`
 
-const contact = (page, { title, text }) => `<svg class="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="none" stroke="#c6a15b" stroke-width="1.6" stroke-linejoin="round"><path d="M0 259h1200M20 259V140h90v119M34 160h16v14H34zM66 160h16v14H66zM34 192h16v14H34zM66 192h16v14H66zM34 224h16v14H34zM66 224h16v14H66zM110 259V90l45-26 45 26v169M155 64V34M128 110h54M128 134h54M128 158h54M128 182h54M128 206h54M128 230h54M200 259v-80h110v80M216 196h78v18h-78zM240 259v-30h30v30M310 259V120h70v139M326 138h12v12h-12zM352 138h12v12h-12zM326 166h12v12h-12zM352 166h12v12h-12zM326 194h12v12h-12zM352 194h12v12h-12zM326 222h12v12h-12zM352 222h12v12h-12z"/><path d="M820 259v-93h130v93M875 186h20M885 176v20M840 214h26v45h-26zM904 214h26v18h-26zM950 259V70h84v189M950 98h84M950 126h84M950 154h84M950 182h84M950 210h84M950 238h84M992 70v189M1034 259V150l50-34 50 34v109M1068 259v-46q0-16 16-16t16 16v46M1052 160h12v12h-12zM1104 160h12v12h-12zM1134 259v-70h60v70"/></g></svg>
-  <div class="wrap two">
+const contact = (page, { title, text }) => `<img class="dusk" src="/img/sunrise.webp" alt="" width="1920" height="1080" loading="lazy">
+  <div class="wrap">
     <div><h2>${title}</h2><p>${text}</p></div>
     <form id="ask">
       <label for="who">Your name</label><input id="who" autocomplete="name" required>
