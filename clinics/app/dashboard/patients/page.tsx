@@ -7,8 +7,10 @@ import { rows, session } from '@/lib/session'
 import { when } from '@/lib/time'
 import type { Patient, Visit } from '@/lib/types'
 
-export default async function PatientsPage({ searchParams }: { searchParams: Promise<{ find?: string }> }) {
-  const find = ((await searchParams).find ?? '').trim().slice(0, 60)
+export default async function PatientsPage({ searchParams }: { searchParams: Promise<{ find?: string; show?: string }> }) {
+  const query = await searchParams
+  const find = (query.find ?? '').trim().slice(0, 60)
+  const onlyFree = query.show === 'nothing-booked'
   const { backend } = await session()
   let request = backend.from('patients').select('id, name, phone, area').order('created_at', { ascending: false }).limit(100)
   const digits = find.replace(/\D/g, '')
@@ -21,6 +23,8 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
   // Latest first, so the soonest is what stays
   const next = new Map(upcoming.map((visit) => [visit.patient_id, visit.starts_at!]))
 
+  const shown = onlyFree ? patients.filter((patient) => !next.has(patient.id)) : patients
+
   return (
     <div className="space-y-6">
       <PageTitle title="Patients" aside={<Link href="/dashboard/patients/new" className={buttonVariants({ className: 'h-10 px-4' })}>Add a patient</Link>} />
@@ -28,10 +32,19 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
         <Input name="find" type="search" defaultValue={find} placeholder="Name or phone number" aria-label="Find a patient" className="max-w-sm" />
         <Button type="submit" variant="outline" className="h-10 px-4">Find</Button>
       </form>
+      {find ? null : (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Which patients">
+          {[['', 'Everyone', patients.length], ['nothing-booked', 'Nothing booked', patients.length - next.size]].map(([show, label, number]) => (
+            <Link key={show} href={show ? `/dashboard/patients?show=${show}` : '/dashboard/patients'} aria-current={onlyFree === Boolean(show) ? 'true' : undefined} className={buttonVariants({ variant: onlyFree === Boolean(show) ? 'secondary' : 'outline', size: 'lg' })}>
+              {label} <span className="text-muted-foreground tabular-nums">{number}</span>
+            </Link>
+          ))}
+        </div>
+      )}
       <div className="rounded-xl border bg-card">
-        {patients.length ? (
+        {shown.length ? (
           <ul className="divide-y">
-            {patients.map((patient) => (
+            {shown.map((patient) => (
               <li key={patient.id}>
                 <Link href={`/dashboard/patients/${patient.id}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3.5 hover:bg-muted/60 sm:px-5">
                   <span className="min-w-0">
@@ -44,7 +57,7 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
             ))}
           </ul>
         ) : (
-          <Empty>{find ? `Nobody matches “${find}”.` : 'No patients yet. They appear here when they book on your page, or when you add them.'}</Empty>
+          <Empty>{onlyFree && patients.length ? 'Every patient here has a visit coming up.' : find ? `Nobody matches “${find}”.` : 'No patients yet. They appear here when they book on your page, or when you add them.'}</Empty>
         )}
       </div>
       {patients.length === 100 ? <p className="text-sm text-muted-foreground">These are the newest 100. Search to find anyone else.</p> : null}

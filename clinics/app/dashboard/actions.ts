@@ -53,6 +53,12 @@ export async function markSeen(id: string) {
   revalidatePath('/dashboard', 'layout')
 }
 
+export async function markAllSeen(ids: string[]) {
+  const { error } = await (await createClient()).from('updates').update({ seen_at: new Date().toISOString() }).in('id', ids.slice(0, 20))
+  if (error) throw new Error(error.message)
+  revalidatePath('/dashboard', 'layout')
+}
+
 const patientFields = (form: FormData) => ({
   name: text(form, 'name').replace(/\s+/g, ' '),
   phone: text(form, 'phone').replace(/[^\d+]/g, ''),

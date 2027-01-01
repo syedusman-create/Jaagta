@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import { Credentials, Experience } from '@/components/public/person'
 import { Facts } from '@/components/public/facts'
+import { Initials } from '@/components/public/initials'
 import { Picture } from '@/components/public/picture'
 import { buttonVariants } from '@/components/ui/button'
 import { pageOf } from '@/lib/links'
@@ -150,7 +151,7 @@ export default async function PracticeSite({ params }: Props) {
               {people.map((one) => (
                 <li key={one.id}>
                   <Link href={pageOf(practice.slug, `/people/${one.id}`)} className="group block">
-                    {one.portrait ? <Picture id={one.portrait} alt="" className="mb-4 aspect-[4/5] w-full rounded-xl object-top" /> : null}
+                    {one.portrait ? <Picture id={one.portrait} alt="" className="mb-4 aspect-[4/5] w-full rounded-xl object-top" /> : <Initials name={one.name} className="mb-4 aspect-[4/5] w-full rounded-xl" />}
                     <span className="block text-xl font-semibold group-hover:underline">{one.name}</span>
                     <span className="block font-medium text-brand-gold-dark">{one.title}</span>
                     <span className="mt-1 block text-sm leading-6 text-muted-foreground">{one.qualifications}</span>

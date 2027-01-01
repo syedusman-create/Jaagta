@@ -17,18 +17,20 @@ const big = buttonVariants({ variant: 'outline', className: 'h-11 px-4' })
 export default async function VisitPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound()
-  const { backend, practice, professionals, readsNotes } = await session()
+  const { backend, practice, professionals, readsNotes, arranges } = await session()
   const visit = rows<Visit>(await backend.from('visits').select(VISIT).eq('id', id))[0]
   if (!visit) notFound()
 
-  const [patientResult, planResult, visitsResult] = await Promise.all([
+  const [patientResult, planResult, visitsResult, nextResult] = await Promise.all([
     backend.from('patients').select('*').eq('id', visit.patient_id),
     visit.plan_id ? backend.from('plans').select('*').eq('id', visit.plan_id) : { data: [], error: null },
     backend.from('visits').select('id, starts_at, number, title').eq('patient_id', visit.patient_id).eq('status', 'done').order('starts_at', { ascending: false }).limit(10),
+    backend.from('visits').select('id, starts_at').eq('patient_id', visit.patient_id).eq('status', 'booked').gte('starts_at', new Date().toISOString()).neq('id', id).order('starts_at').limit(1),
   ])
   const patient = rows<Patient>(patientResult)[0]
   if (!patient) notFound()
   const plan = rows<Plan>(planResult)[0]
+  const following = rows<Visit>(nextResult)[0]
   const earlier = rows<Visit>(visitsResult).filter((one) => one.id !== id && (!visit.starts_at || one.starts_at! < visit.starts_at)).slice(0, 3)
   const noteIds = [id, ...earlier.map((one) => one.id)]
   const notes = new Map((readsNotes ? await backend.from('visit_notes').select('*').in('visit_id', noteIds).then(rows<Note>) : []).map((note) => [note.visit_id, note]))
@@ -127,6 +129,19 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
         </div>
 
         <div className="space-y-6">
+          {visit.status === 'done' ? (
+            <Section title="What comes next">
+              <div className="space-y-4 p-4 text-sm leading-6 sm:p-5">
+                <p>{following ? <>The next visit is <Link href={`/dashboard/visits/${following.id}`} className="font-semibold underline">{when(following.starts_at!)}</Link>.</> : `${patient.name.split(' ')[0]} has nothing booked.`}</p>
+                {following || !arranges.length ? null : (
+                  <div className="flex flex-wrap gap-2">
+                    {readsNotes ? <Link href={`/dashboard/patients/${patient.id}/plan`} className={buttonVariants({ className: 'h-10 px-4' })}>Make a treatment plan</Link> : null}
+                    <Link href={`/dashboard/patients/${patient.id}#book`} className={buttonVariants({ variant: 'outline', className: 'h-10 px-4' })}>Book one visit</Link>
+                  </div>
+                )}
+              </div>
+            </Section>
+          ) : null}
           {visit.place === 'home' ? (
             <Section title="Where">
               <p className="px-4 py-4 text-sm leading-6 break-words whitespace-pre-line sm:px-5">
@@ -134,6 +149,7 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
                 {patient.area ? `\n${patient.area}` : ''}
                 {patient.home_notes ? `\n${patient.home_notes}` : ''}
               </p>
+              {visit.status === 'done' ? <p className="border-t px-4 py-3 text-sm text-muted-foreground sm:px-5">{visit.code_matched ? 'The patient’s code matched.' : 'Started without the patient’s code.'}</p> : null}
             </Section>
           ) : null}
 
@@ -171,7 +187,6 @@ export default async function VisitPage({ params }: { params: Promise<{ id: stri
               </div>
             </Section>
           ) : null}
-          {visit.place === 'home' && visit.status === 'done' ? <p className="text-sm text-muted-foreground">{visit.code_matched ? 'The patient’s code matched.' : 'Started without the patient’s code.'}</p> : null}
         </div>
       </div>
     </div>

@@ -64,7 +64,7 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
             const list = visits.filter((visit) => visit.starts_at && dayOf(visit.starts_at) === day)
             const isOff = off.some((one) => one.first_day <= day && one.last_day >= day)
             return (
-              <section key={day} aria-label={longDay(noon(day))} className="min-w-0 bg-card lg:min-h-80">
+              <section key={day} aria-label={longDay(noon(day))} className={cn('min-w-0 bg-card lg:min-h-80', !list.length && day < today() && monday <= today() && today() < addDays(monday, 7) && 'hidden lg:block')}>
                 <h2 className={cn('border-b px-3 py-2.5 text-sm', day === today() && 'bg-brand-navy text-white')}>
                   <Link href={`/dashboard?day=${day}`} className="hover:underline">{shortDay(noon(day))}</Link>
                 </h2>

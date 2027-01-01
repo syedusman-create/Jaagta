@@ -1,13 +1,13 @@
 'use client'
 
-import { useActionState } from 'react'
+import { Fragment, useActionState, useState } from 'react'
 
 import { ActionForm } from '@/components/ui/action-form'
 import { Button } from '@/components/ui/button'
 import { start, type Result } from '@/lib/result'
 
 /** A form that keeps what was typed and says whether it was saved. */
-export function SaveForm({ action, submit, variant, className, children, confirm: question }: {
+export function SaveForm({ action, submit, variant, className, children, confirm: question, clear }: {
   action: (previous: Result, form: FormData) => Promise<Result>
   submit: string
   variant?: 'default' | 'outline' | 'destructive'
@@ -15,9 +15,16 @@ export function SaveForm({ action, submit, variant, className, children, confirm
   children?: React.ReactNode
   /** Shown first, for what can't be taken back */
   confirm?: string
+  /** Empties the fields once it is saved, for forms that add something */
+  clear?: boolean
 }) {
+  const [round, setRound] = useState(0)
   const [state, send, pending] = useActionState(
-    (previous: Result, form: FormData) => action(previous, form).catch(() => ({ ok: false, message: 'We could not reach the server. Check your internet and try again.' })),
+    async (previous: Result, form: FormData) => {
+      const result = await action(previous, form).catch(() => ({ ok: false, message: 'We could not reach the server. Check your internet and try again.' }))
+      if (clear && result.ok) setRound((one) => one + 1)
+      return result
+    },
     start,
   )
   const button = (
@@ -27,7 +34,7 @@ export function SaveForm({ action, submit, variant, className, children, confirm
   )
   return (
     <ActionForm action={send} className={className ?? 'space-y-4'}>
-      {children}
+      <Fragment key={round}>{children}</Fragment>
       {question ? (
         <details className="group">
           <summary className="inline-flex h-10 cursor-pointer list-none items-center rounded-lg border bg-background px-4 text-sm font-medium hover:bg-muted [&::-webkit-details-marker]:hidden">{submit}</summary>
