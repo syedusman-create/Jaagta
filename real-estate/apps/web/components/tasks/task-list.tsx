@@ -77,7 +77,7 @@ export function TaskList({
             className: 'mt-4',
           })}
         >
-          Create task
+          Add a task
         </Link>
       </div>
     )
@@ -123,7 +123,7 @@ export function TaskList({
 
                   {overdue && (
                     <Badge variant="destructive">
-                      Overdue
+                      Late
                     </Badge>
                   )}
                 </div>
@@ -135,21 +135,16 @@ export function TaskList({
                 )}
 
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span>
-                    Status:{' '}
-                    {taskStatusLabel(
-                      task.status,
-                    )}
-                  </span>
+                  {task.status === 'in_progress' && <span>{taskStatusLabel(task.status)}</span>}
 
                   <span>
-                    Scheduled:{' '}
+                    When:{' '}
                     {formatDate(
                       task.scheduled_at,
                     )}
                   </span>
 
-                  {task.due_at && (
+                  {task.due_at && task.due_at !== task.scheduled_at && (
                     <span>
                       Due:{' '}
                       {formatDate(task.due_at)}
@@ -158,14 +153,14 @@ export function TaskList({
 
                   {task.assignee && (
                     <span>
-                      Assigned to:{' '}
+                      For:{' '}
                       {task.assignee.full_name}
                     </span>
                   )}
 
                   {task.person_name && (
                     <span>
-                      Contact:{' '}
+                      Buyer:{' '}
                       {task.lead_id ? (
                         <Link href={`/dashboard/leads/${task.lead_id}`} className="font-medium text-foreground underline underline-offset-4">
                           {task.person_name}
@@ -209,7 +204,7 @@ export function TaskList({
                       type="submit"
                       size="sm"
                     >
-                      Complete
+                      Done
                     </Button>
                   </form>
                 )}

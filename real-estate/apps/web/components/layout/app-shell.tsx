@@ -20,14 +20,14 @@ export default function AppShell({
         {sidebar}
       </div>
 
-      {/* Workspace */}
-      <div className="min-h-screen md:pl-[72px]">
+      {/* The page itself */}
+      <div className="min-h-screen md:pl-60">
         <div className="flex min-h-screen min-w-0 flex-col">
           {header}
 
-          <main className="flex min-h-0 flex-1 flex-col">
+          <div className="flex min-h-0 flex-1 flex-col">
             {content}
-          </main>
+          </div>
 
           {footer}
         </div>

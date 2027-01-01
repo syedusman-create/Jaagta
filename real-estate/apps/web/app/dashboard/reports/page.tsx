@@ -1,60 +1,149 @@
 import Link from 'next/link'
-import { createClient } from '../../../lib/backend/server'
+import type { ReactNode } from 'react'
 
-const money = (value: number) => {
-  if (!value) return '₹0'
-  if (value >= 10000000) return `₹${(value / 10000000).toFixed(2)} Cr`
-  if (value >= 100000) return `₹${(value / 100000).toFixed(1)} L`
-  return `₹${value.toLocaleString('en-IN')}`
+import { buttonVariants } from '@/components/ui/button'
+import { Stats } from '@/components/ui/stats'
+import { createClient } from '@/lib/backend/server'
+import { formatRupees, sentence } from '@/lib/utils'
+
+const day = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+function Panel({ title, note, empty, children }: { title: string; note: string; empty: string | null; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border bg-card p-5">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">{note}</p>
+      {empty ? <p className="mt-5 text-sm text-muted-foreground">{empty}</p> : <ul className="mt-4 divide-y">{children}</ul>}
+    </section>
+  )
+}
+
+function Row({ name, detail, value, note, share }: { name: ReactNode; detail: string; value: string; note: string; share?: number }) {
+  return (
+    <li className="py-3 last:pb-0">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="font-medium break-words">{name}</p>
+          <p className="text-sm text-muted-foreground">{detail}</p>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="font-semibold tabular-nums">{value}</p>
+          <p className="text-sm text-muted-foreground">{note}</p>
+        </div>
+      </div>
+      {share === undefined ? null : (
+        <div className="mt-2 h-1.5 rounded-full bg-muted" aria-hidden="true">
+          <div className="h-full rounded-full bg-brand-gold" style={{ width: `${share * 100}%` }} />
+        </div>
+      )}
+    </li>
+  )
 }
 
 export default async function ReportsPage() {
-  const backend = await createClient()
-  const { data: claims } = await backend.auth.getClaims()
-  if (!claims?.claims.sub) return <main className="page"><div className="notice">Please sign in to view reports.</div></main>
-
-  const db = backend as any
-  const [{ data: metrics }, { data: agents }, { data: stages }, { data: sources }, { data: deals }] = await Promise.all([
-    db.from('tenant_dashboard_metrics').select('total_leads, open_leads, hot_leads, calls_last_24h, overdue_tasks, active_projects, available_units, active_listings').maybeSingle(),
+  const db = (await createClient()) as any
+  const [metrics, agents, stages, sources, deals] = await Promise.all([
+    db.from('tenant_dashboard_metrics').select('total_leads').maybeSingle(),
     db.from('agent_sales_performance').select('*').order('weighted_pipeline_value', { ascending: false }),
     db.from('sales_funnel_performance').select('*').order('display_order'),
     db.from('source_sales_performance').select('*').order('won_value', { ascending: false }),
-    db.from('deal_pipeline').select('deal_id, lead_id, deal_name, person_name, deal_value, expected_close_date, probability, stage_probability, status, stage_name, owner_name').eq('status', 'open').order('expected_close_date', { ascending: true }).limit(12),
+    db
+      .from('deal_pipeline')
+      .select('deal_id, lead_id, person_name, deal_value, expected_close_date, probability, stage_probability, stage_name, owner_name')
+      .eq('status', 'open')
+      .order('expected_close_date', { ascending: true })
+      .limit(12),
   ])
+  const failed = [metrics, agents, stages, sources, deals].find((result) => result.error)
+  if (failed) throw new Error(failed.error.message)
 
-  const agentRows = agents ?? []
-  const stageRows = stages ?? []
-  const sourceRows = sources ?? []
-  const dealRows = deals ?? []
-  const totalPipeline = agentRows.reduce((sum: number, row: any) => sum + Number(row.pipeline_value ?? 0), 0)
-  const weightedPipeline = agentRows.reduce((sum: number, row: any) => sum + Number(row.weighted_pipeline_value ?? 0), 0)
-  const wonValue = agentRows.reduce((sum: number, row: any) => sum + Number(row.won_value ?? 0), 0)
-  const wonDeals = agentRows.reduce((sum: number, row: any) => sum + Number(row.won_opportunities ?? 0), 0)
-  const opportunityCount = agentRows.reduce((sum: number, row: any) => sum + Number(row.opportunities ?? 0), 0)
-  const maxAgentPipeline = Math.max(...agentRows.map((row: any) => Number(row.pipeline_value ?? 0)), 1)
-  const maxStage = Math.max(...stageRows.map((row: any) => Number(row.opportunities ?? 0)), 1)
+  const people: any[] = agents.data ?? []
+  const steps: any[] = stages.data ?? []
+  const from: any[] = sources.data ?? []
+  const closing: any[] = deals.data ?? []
+  const sum = (key: string) => people.reduce((total, row) => total + Number(row[key] ?? 0), 0)
+  const mostOpen = Math.max(...people.map((row) => Number(row.pipeline_value ?? 0)), 1)
+  const mostBuyers = Math.max(...steps.map((row) => Number(row.opportunities ?? 0)), 1)
 
-  return <main className="page">
-    <div className="page-header"><div><div className="eyebrow">MANAGEMENT INTELLIGENCE</div><h1>Reports</h1><p className="muted">Understand where revenue is sitting, who is converting, and which channels are producing opportunities.</p></div><Link className="button secondary" href="/dashboard/deals">Open pipeline</Link></div>
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Reports</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Where your sales stand, who is closing them, and where your buyers come from.</p>
+        </div>
+        <Link href="/dashboard/deals" className={buttonVariants({ variant: 'outline' })}>
+          All sales
+        </Link>
+      </div>
 
-    <div className="metric-grid">
-      <div className="metric-card"><span>Total leads</span><strong>{metrics?.total_leads ?? 0}</strong></div>
-      <div className="metric-card"><span>Open pipeline</span><strong>{money(totalPipeline)}</strong></div>
-      <div className="metric-card"><span>Weighted pipeline</span><strong>{money(weightedPipeline)}</strong></div>
-      <div className="metric-card"><span>Won value</span><strong>{money(wonValue)}</strong></div>
+      <Stats
+        label="The agency in numbers"
+        items={[
+          { label: 'Buyers so far', value: metrics.data?.total_leads ?? 0 },
+          { label: 'Value of open sales', value: formatRupees(sum('pipeline_value')) },
+          { label: 'Likely to close', value: formatRupees(sum('weighted_pipeline_value')) },
+          { label: 'Sales won', value: sum('won_opportunities') },
+          { label: 'Value won', value: formatRupees(sum('won_value')) },
+        ]}
+      />
+
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <Panel title="By stage" note="How many sales are at each stage, and what they are worth." empty={steps.length ? null : 'No sales yet.'}>
+          {steps.map((stage) => (
+            <Row
+              key={stage.stage_id ?? stage.stage_name}
+              name={stage.stage_name ?? 'No stage'}
+              detail={count(Number(stage.opportunities ?? 0), 'sale', 'sales')}
+              value={formatRupees(stage.value)}
+              note={`${Number(stage.win_probability ?? 0)}% chance`}
+              share={Number(stage.opportunities ?? 0) / mostBuyers}
+            />
+          ))}
+        </Panel>
+
+        <Panel title="By person" note="Open sales each person is handling, and how many they have won." empty={people.length ? null : 'Nobody has a buyer yet.'}>
+          {people.map((agent) => (
+            <Row
+              key={agent.agent_id ?? agent.agent_name}
+              name={agent.agent_name}
+              detail={`${count(Number(agent.leads ?? 0), 'buyer', 'buyers')} · ${count(Number(agent.opportunities ?? 0), 'sale', 'sales')}`}
+              value={formatRupees(agent.pipeline_value)}
+              note={`${Number(agent.won_opportunities ?? 0)} won`}
+              share={Number(agent.pipeline_value ?? 0) / mostOpen}
+            />
+          ))}
+        </Panel>
+
+        <Panel title="Where buyers come from" note="Which sources bring buyers, and which of them buy." empty={from.length ? null : 'No buyers yet.'}>
+          {from.slice(0, 10).map((source) => (
+            <Row
+              key={`${source.platform}-${source.source_name}`}
+              name={source.source_name}
+              detail={[source.platform && source.platform !== source.source_name ? sentence(source.platform) : null, count(Number(source.leads ?? 0), 'buyer', 'buyers')].filter(Boolean).join(' · ')}
+              value={formatRupees(source.won_value)}
+              note={`${Number(source.won_opportunities ?? 0)} won`}
+            />
+          ))}
+        </Panel>
+
+        <Panel title="Closing next" note="Open sales, soonest closing date first." empty={closing.length ? null : 'No open sales.'}>
+          {closing.map((deal) => (
+            <Row
+              key={deal.deal_id}
+              name={
+                <Link href={`/dashboard/leads/${deal.lead_id}`} className="hover:underline">
+                  {deal.person_name}
+                </Link>
+              }
+              detail={[deal.stage_name ?? 'No stage', deal.owner_name ?? 'Not assigned'].join(' · ')}
+              value={deal.deal_value ? formatRupees(deal.deal_value) : 'No price yet'}
+              note={deal.expected_close_date ? day.format(new Date(deal.expected_close_date)) : 'No closing date'}
+            />
+          ))}
+        </Panel>
+      </div>
     </div>
-
-    <div className="content-grid">
-      <section className="panel"><div className="section-title"><div><h2>Funnel</h2><p className="muted small">Opportunity count and weighted value by sales stage.</p></div></div>{stageRows.length ? stageRows.map((stage: any) => <div className="report-row" key={stage.stage_id ?? stage.stage_name}><div className="report-label"><strong>{stage.stage_name ?? 'Unstaged'}</strong><span className="muted small">{stage.opportunities ?? 0} opportunities</span></div><div className="report-bar"><span style={{ width: `${Math.max(3, Number(stage.opportunities ?? 0) / maxStage * 100)}%` }} /></div><div className="report-value"><strong>{money(Number(stage.value ?? 0))}</strong><span className="muted small">{Number(stage.win_probability ?? 0)}% target</span></div></div>) : <div className="empty">No opportunity data yet.</div>}</section>
-
-      <section className="panel"><div className="section-title"><div><h2>Sales team</h2><p className="muted small">Pipeline ownership and conversion activity.</p></div></div>{agentRows.length ? agentRows.slice(0, 8).map((agent: any) => { const pipeline = Number(agent.pipeline_value ?? 0); const winRate = Number(agent.opportunities ?? 0) ? Number(agent.won_opportunities ?? 0) / Number(agent.opportunities) * 100 : 0; return <div className="report-row compact" key={agent.agent_id ?? agent.agent_name}><div className="report-label"><strong>{agent.agent_name}</strong><span className="muted small">{agent.leads ?? 0} leads · {agent.opportunities ?? 0} opps · {agent.won_opportunities ?? 0} won</span></div><div className="report-bar"><span style={{ width: `${Math.max(3, pipeline / maxAgentPipeline * 100)}%` }} /></div><div className="report-value"><strong>{money(pipeline)}</strong><span className="muted small">{winRate.toFixed(0)}% win rate</span></div></div> }) : <div className="empty">No agent data yet.</div>}</section>
-    </div>
-
-    <div className="content-grid">
-      <section className="panel"><div className="section-title"><div><h2>Lead source performance</h2><p className="muted small">From lead generation through booked revenue.</p></div></div>{sourceRows.length ? sourceRows.slice(0, 10).map((source: any) => <div className="list-row" key={`${source.platform}-${source.source_name}`}><div><strong>{source.source_name}</strong><div className="muted small">{source.platform} · {source.leads} leads · {source.opportunities} opportunities</div></div><div className="deal-summary"><strong>{money(Number(source.won_value ?? 0))}</strong><span className="muted small">{source.won_opportunities ?? 0} won</span></div></div>) : <div className="empty">No source attribution data yet.</div>}</section>
-      <section className="panel"><div className="section-title"><div><h2>Pipeline health</h2><p className="muted small">Current open opportunities ordered by expected close.</p></div><span className="badge warm">{opportunityCount} total opps</span></div>{dealRows.length ? dealRows.map((deal: any) => <div className="list-row" key={deal.deal_id}><div><strong>{deal.deal_name}</strong><div className="muted small"><Link className="table-link" href={`/dashboard/leads/${deal.lead_id}`}>{deal.person_name}</Link> · {deal.stage_name ?? 'No stage'} · {deal.owner_name ?? 'Unassigned'}</div></div><div className="deal-summary"><strong>{money(Number(deal.deal_value ?? 0))}</strong><span className="muted small">{deal.expected_close_date ? `Close ${new Date(deal.expected_close_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'No close date'} · {deal.probability ?? deal.stage_probability ?? 0}%</span></div></div>) : <div className="empty">No open opportunities.</div>}</section>
-    </div>
-
-    <section className="panel" style={{ marginTop: 14 }}><div className="section-title"><div><h2>Executive snapshot</h2><p className="muted small">A compact operating view for the current tenant.</p></div></div><div className="detail-grid"><div><span>Hot leads</span><strong>{metrics?.hot_leads ?? 0}</strong></div><div><span>Calls · 24h</span><strong>{metrics?.calls_last_24h ?? 0}</strong></div><div><span>Overdue tasks</span><strong>{metrics?.overdue_tasks ?? 0}</strong></div><div><span>Active projects</span><strong>{metrics?.active_projects ?? 0}</strong></div><div><span>Available units</span><strong>{metrics?.available_units ?? 0}</strong></div><div><span>Won opportunities</span><strong>{wonDeals}</strong></div></div></section>
-  </main>
+  )
 }

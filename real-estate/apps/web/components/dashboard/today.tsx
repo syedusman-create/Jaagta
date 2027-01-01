@@ -174,7 +174,7 @@ export async function Today() {
       ) : null}
 
       {idle.length ? (
-        <List title="No next step planned" count={idleResult.count ?? idle.length} more={{ href: '/dashboard/leads', label: 'All leads' }}>
+        <List title="No next step planned" count={idleResult.count ?? idle.length} more={{ href: '/dashboard/leads', label: 'All buyers' }}>
           {idle.map((buyer: any) => (
             <Row
               key={buyer.lead_id}

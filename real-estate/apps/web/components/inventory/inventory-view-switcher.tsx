@@ -42,7 +42,7 @@ export function InventoryViewSwitcher({
             : 'text-muted-foreground hover:text-foreground'
         }`}
       >
-        Table
+        List
       </button>
 
       <button
@@ -54,7 +54,7 @@ export function InventoryViewSwitcher({
             : 'text-muted-foreground hover:text-foreground'
         }`}
       >
-        Matrix
+        By floor
       </button>
     </div>
   )

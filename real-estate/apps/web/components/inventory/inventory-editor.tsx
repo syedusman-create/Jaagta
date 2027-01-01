@@ -96,12 +96,11 @@ export function InventoryEditor({
     >
       <div>
         <h2 className="text-lg font-semibold">
-          Unit details
+          Home details
         </h2>
 
         <p className="text-sm text-muted-foreground">
-          Update physical inventory and pricing
-          information.
+          Size, price and where it is.
         </p>
       </div>
 
@@ -199,7 +198,7 @@ export function InventoryEditor({
 
         <label className="space-y-1.5 text-sm">
           <span className="font-medium">
-            Unit number
+            Home number
           </span>
 
           <input
@@ -236,7 +235,7 @@ export function InventoryEditor({
 
         <label className="space-y-1.5 text-sm">
           <span className="font-medium">
-            Configuration
+            Home type
           </span>
 
           <select
@@ -247,7 +246,7 @@ export function InventoryEditor({
             className="h-9 w-full rounded-md border bg-background px-3"
           >
             <option value="">
-              No configuration
+              No home type
             </option>
 
             {projectConfigurations.map(
@@ -442,7 +441,7 @@ export function InventoryEditor({
         type="submit"
         className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
       >
-        Save unit
+        Save home
       </button>
     </form>
   )

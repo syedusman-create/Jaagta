@@ -124,12 +124,11 @@ export function InventoryCreateForm({
       <section className="space-y-4">
         <div>
           <h2 className="font-semibold">
-            Property hierarchy
+            Where it is
           </h2>
 
           <p className="text-sm text-muted-foreground">
-            Identify exactly where this unit
-            belongs.
+            The project, and the tower if it has one.
           </p>
         </div>
 
@@ -223,7 +222,7 @@ export function InventoryCreateForm({
 
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">
-              Unit number
+              Home number
             </span>
 
             <input
@@ -249,7 +248,7 @@ export function InventoryCreateForm({
 
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">
-              Configuration
+              Home type
             </span>
 
             <select
@@ -257,7 +256,7 @@ export function InventoryCreateForm({
               className="h-9 w-full rounded-md border bg-background px-3"
             >
               <option value="">
-                No configuration
+                No home type
               </option>
 
               {visibleConfigurations.map(
@@ -280,7 +279,7 @@ export function InventoryCreateForm({
       <section className="space-y-4">
         <div>
           <h2 className="font-semibold">
-            Unit details
+            Home details
           </h2>
         </div>
 
@@ -364,7 +363,7 @@ export function InventoryCreateForm({
       <section className="space-y-4">
         <div>
           <h2 className="font-semibold">
-            Areas & pricing
+            Size and price
           </h2>
         </div>
 
@@ -452,19 +451,18 @@ export function InventoryCreateForm({
       <section className="space-y-4">
         <div>
           <h2 className="font-semibold">
-            Optional listing
+            Show it to buyers (optional)
           </h2>
 
           <p className="text-sm text-muted-foreground">
-            Leave listing type empty if this unit
-            should remain inventory-only.
+            Choose sale or rent to show this home on your website. Leave it empty to keep it to yourself.
           </p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">
-              Listing type
+              Sale or rent
             </span>
 
             <select
@@ -505,11 +503,11 @@ export function InventoryCreateForm({
               className="h-9 w-full rounded-md border bg-background px-3"
             >
               <option value="draft">
-                Draft
+                Draft, not on your website
               </option>
 
               <option value="active">
-                Active
+                Active, on your website
               </option>
 
               <option value="reserved">
@@ -524,7 +522,7 @@ export function InventoryCreateForm({
 
           <label className="space-y-1.5 text-sm">
             <span className="font-medium">
-              Listing asking price
+              Price shown to buyers
             </span>
 
             <input
@@ -596,7 +594,7 @@ export function InventoryCreateForm({
         >
           {pending
             ? 'Creating...'
-            : 'Create property'}
+            : 'Add home'}
         </button>
       </div>
     </ActionForm>

@@ -38,7 +38,7 @@ export async function importRows(type: ImportType, rows: ImportRow[], ownerId: s
       result.issues.push({ rowNumber, severity: 'error', message: item.error ?? 'Not added.' })
     } else if (item.owner_preserved) {
       result.skippedRows += 1
-      result.issues.push({ rowNumber, severity: 'warning', message: 'You already have an open lead for this buyer.' })
+      result.issues.push({ rowNumber, severity: 'warning', message: 'You already have this buyer.' })
     } else result.importedRows += 1
   }
   return result

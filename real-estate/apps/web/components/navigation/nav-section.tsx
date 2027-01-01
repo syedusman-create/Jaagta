@@ -1,35 +1,10 @@
 import type { ReactNode } from 'react'
 
-type NavSectionProps = {
-  title: string
-  children: ReactNode
-}
-
-export default function NavSection({
-  title,
-  children,
-}: NavSectionProps) {
+export default function NavSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="px-2 py-3">
-      <div
-        className={[
-          'mb-2 px-3',
-          'overflow-hidden',
-          'text-[10px] font-bold uppercase tracking-[0.16em]',
-          'text-sidebar-foreground/40',
-          'whitespace-nowrap',
-          'md:opacity-0 md:-translate-x-2',
-          'transition-[opacity,transform] duration-200 ease-out',
-          'md:group-hover/sidebar:translate-x-0',
-          'md:group-hover/sidebar:opacity-100',
-        ].join(' ')}
-      >
-        {title}
-      </div>
-
-      <div className="space-y-1">
-        {children}
-      </div>
+    <section className="px-2 py-2.5">
+      <div className="mb-1.5 px-5 text-xs font-semibold text-sidebar-foreground/60">{title}</div>
+      <div className="space-y-0.5">{children}</div>
     </section>
   )
 }

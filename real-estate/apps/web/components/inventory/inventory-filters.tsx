@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { MoreFilters } from '@/components/ui/more-filters'
+import { sentence } from '@/lib/utils'
 import {
   LISTING_TYPES,
   PROPERTY_TYPES,
@@ -78,7 +80,7 @@ export function InventoryFilters({
     setQuery(initial.q)
   }, [initial.q])
 
-  useEffect(() => {
+  useEffect(() => {    if (query.trim() === initial.q) return
     const timer = window.setTimeout(() => {
       const params = new URLSearchParams(
         searchParams.toString(),
@@ -96,8 +98,8 @@ export function InventoryFilters({
     }, 300)
 
     return () => window.clearTimeout(timer)
-  }, [
-    query,
+  }, [    query,
+    initial.q,
     pathname,
     router,
     searchParams,
@@ -183,254 +185,59 @@ export function InventoryFilters({
     )
   }
 
-  const hasFilters =
-    Boolean(initial.project) ||
-    Boolean(initial.developer) ||
-    Boolean(initial.phase) ||
-    Boolean(initial.tower) ||
-    Boolean(initial.configuration) ||
-    Boolean(initial.status) ||
-    Boolean(initial.propertyType) ||
-    Boolean(initial.listingType) ||
-    Boolean(initial.bedrooms)
+  const choices: [key: keyof typeof initial, label: string, options: { value: string; label: string }[]][] = [
+    ['project', 'All projects', named(projects)],
+    ['bedrooms', 'Any size', ['1', '2', '3', '4', '5'].map((n) => ({ value: n, label: `${n} BHK` }))],
+    ['status', 'Any status', UNIT_STATUSES.map((value) => ({ value, label: sentence(value) }))],
+    ['listingType', 'Sale or rent', LISTING_TYPES.map((value) => ({ value, label: sentence(value) }))],
+    ['propertyType', 'Any kind', PROPERTY_TYPES.map((value) => ({ value, label: sentence(value) }))],
+    ['developer', 'All developers', named(developers)],
+    ['phase', 'All phases', named(visiblePhases)],
+    ['tower', 'All towers', named(visibleTowers)],
+    ['configuration', 'All home types', named(visibleConfigurations)],
+  ]
+  const active = choices.filter(([key]) => initial[key]).length
 
   return (
-    <div className="space-y-4 rounded-lg border bg-card p-4">
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-        <input
-          value={query}
-          onChange={(event) =>
-            setQuery(event.target.value)
-          }
-          placeholder="Search unit, project, tower..."
-          className="h-9 rounded-md border bg-background px-3 text-sm md:col-span-2"
-        />
+    <div className="grid gap-3 rounded-xl border bg-card p-4">
+      <input
+        type="search"
+        aria-label="Search homes"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Home number, project or tower"
+        className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+      />
 
-        <select
-          value={initial.project}
-          onChange={(event) =>
-            updateFilter(
-              'project',
-              event.target.value,
-            )
-          }
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="">
-            All projects
-          </option>
-
-          {projects.map((project) => (
-            <option
-              key={project.id}
-              value={project.id}
+      <MoreFilters active={active} className="grid-cols-2 lg:grid-cols-5">
+        {choices.map(([key, label, options]) =>
+          // Nothing to choose between: leave it out
+          options.length ? (
+            <select
+              key={key}
+              aria-label={label}
+              value={initial[key]}
+              onChange={(event) => updateFilter(key, event.target.value)}
+              className="h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm"
             >
-              {project.name}
-            </option>
-          ))}
-        </select>
+              <option value="">{label}</option>
+              {options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          ) : null,
+        )}
+      </MoreFilters>
 
-        <select
-          value={initial.developer}
-          onChange={(event) =>
-            updateFilter(
-              'developer',
-              event.target.value,
-            )
-          }
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="">
-            All developers
-          </option>
-
-          {developers.map((developer) => (
-            <option
-              key={developer.id}
-              value={developer.id}
-            >
-              {developer.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={initial.phase}
-          onChange={(event) =>
-            updateFilter(
-              'phase',
-              event.target.value,
-            )
-          }
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="">
-            All phases
-          </option>
-
-          {visiblePhases.map((phase) => (
-            <option
-              key={phase.id}
-              value={phase.id}
-            >
-              {phase.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={initial.tower}
-          onChange={(event) =>
-            updateFilter(
-              'tower',
-              event.target.value,
-            )
-          }
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="">
-            All towers
-          </option>
-
-          {visibleTowers.map((tower) => (
-            <option
-              key={tower.id}
-              value={tower.id}
-            >
-              {tower.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={initial.configuration}
-          onChange={(event) =>
-            updateFilter(
-              'configuration',
-              event.target.value,
-            )
-          }
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="">
-            All configurations
-          </option>
-
-          {visibleConfigurations.map(
-            (configuration) => (
-              <option
-                key={configuration.id}
-                value={configuration.id}
-              >
-                {configuration.name}
-              </option>
-            ),
-          )}
-        </select>
-
-        <select
-          value={initial.status}
-          onChange={(event) =>
-            updateFilter(
-              'status',
-              event.target.value,
-            )
-          }
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="">
-            All statuses
-          </option>
-
-          {UNIT_STATUSES.map((status) => (
-            <option
-              key={status}
-              value={status}
-            >
-              {status.replaceAll('_', ' ')}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={initial.bedrooms}
-          onChange={(event) =>
-            updateFilter(
-              'bedrooms',
-              event.target.value,
-            )
-          }
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="">
-            All BHK
-          </option>
-
-          <option value="1">1 BHK</option>
-          <option value="2">2 BHK</option>
-          <option value="3">3 BHK</option>
-          <option value="4">4 BHK</option>
-          <option value="5">5 BHK</option>
-        </select>
-
-        <select
-          value={initial.propertyType}
-          onChange={(event) =>
-            updateFilter(
-              'propertyType',
-              event.target.value,
-            )
-          }
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="">
-            All property types
-          </option>
-
-          {PROPERTY_TYPES.map((type) => (
-            <option
-              key={type}
-              value={type}
-            >
-              {type.replaceAll('_', ' ')}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={initial.listingType}
-          onChange={(event) =>
-            updateFilter(
-              'listingType',
-              event.target.value,
-            )
-          }
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="">
-            All listing types
-          </option>
-
-          {LISTING_TYPES.map((type) => (
-            <option
-              key={type}
-              value={type}
-            >
-              {type.replaceAll('_', ' ')}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {hasFilters && (
-        <button
-          type="button"
-          onClick={clearFilters}
-          className="text-sm text-muted-foreground hover:text-foreground hover:underline"
-        >
+      {active ? (
+        <button type="button" onClick={clearFilters} className="justify-self-start text-sm font-medium underline underline-offset-4">
           Clear filters
         </button>
-      )}
+      ) : null}
     </div>
   )
 }
+
+const named = (options: Option[]) => options.map((option) => ({ value: option.id, label: option.name }))

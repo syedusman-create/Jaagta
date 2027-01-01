@@ -10,8 +10,8 @@ function parentOf(path: string): { href: string; label: string } | null {
   const project = path.match(/^(\/dashboard\/inventory\/projects\/[^/]+)\/.+/)
   if (project?.[1]) return { href: project[1], label: 'Project' }
   if (path.startsWith('/dashboard/inventory/projects/')) return { href: '/dashboard/inventory/projects', label: 'Projects' }
-  if (path.startsWith('/dashboard/inventory/')) return { href: '/dashboard/inventory', label: 'Inventory' }
-  if (path.startsWith('/dashboard/leads/')) return { href: '/dashboard/leads', label: 'Leads' }
+  if (path.startsWith('/dashboard/inventory/')) return { href: '/dashboard/inventory', label: 'Homes' }
+  if (path.startsWith('/dashboard/leads/')) return { href: '/dashboard/leads', label: 'Buyers' }
   if (path.startsWith('/dashboard/imports/')) return { href: '/dashboard/imports', label: 'Import' }
   return null
 }

@@ -69,7 +69,7 @@ export function LeadCreateForm({
           </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Add the basic information for the new lead.
+            Name and one way to reach them are enough to start.
           </p>
         </div>
 
@@ -91,8 +91,8 @@ export function LeadCreateForm({
           </Field>
 
           <Field
-            label="Display name"
-            hint="Leave blank to generate it from first and last name."
+            label="Name to show"
+            hint="Leave it empty to use the first and last name."
           >
             <Input
               name="display_name"
@@ -146,11 +146,11 @@ export function LeadCreateForm({
       <section className="rounded-2xl border border-border/70 bg-card shadow-sm">
         <div className="border-b border-border/60 px-6 py-5">
           <h2 className="text-base font-semibold text-foreground">
-            Lead qualification
+            How likely they are to buy
           </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Set the initial sales priority and temperature.
+            You can change these at any time.
           </p>
         </div>
 
@@ -181,8 +181,8 @@ export function LeadCreateForm({
           </Field>
 
           <Field
-            label="Lead score"
-            hint="Optional score from 0 to 100."
+            label="Score out of 100"
+            hint="Optional."
           >
             <Input
               name="lead_score"
@@ -200,19 +200,19 @@ export function LeadCreateForm({
       <section className="rounded-2xl border border-border/70 bg-card shadow-sm">
         <div className="border-b border-border/60 px-6 py-5">
           <h2 className="text-base font-semibold text-foreground">
-            Ownership
+            Who looks after them
           </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose who should own the lead.
+            Choose who looks after this buyer.
           </p>
         </div>
 
         <div className="p-6">
           {canAssign ? (
             <Field
-              label="Lead owner"
-              hint="Only active users in your current workspace are shown."
+              label="Looked after by"
+              hint="Only people who can sign in are shown."
             >
               <select
                 name="assigned_user_id"
@@ -240,8 +240,7 @@ export function LeadCreateForm({
                 </p>
 
                 <p className="mt-1 text-xs text-muted-foreground">
-                  New leads created from your account are assigned to
-                  you.
+                  Buyers you add are yours to look after.
                 </p>
               </div>
             </>
@@ -257,7 +256,7 @@ export function LeadCreateForm({
           </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Capture anything useful for the sales team.
+            Your team can read these.
           </p>
         </div>
 
@@ -265,7 +264,7 @@ export function LeadCreateForm({
           <textarea
             name="notes"
             rows={5}
-            placeholder="Add lead notes, source information, preferences, or context..."
+            placeholder="Anything worth remembering, such as where they want to live"
             className="w-full resize-y rounded-md border border-input bg-card px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/20"
           />
         </div>
@@ -294,7 +293,7 @@ export function LeadCreateForm({
           ) : (
             <>
               <UserPlus className="mr-2 size-4" />
-              Create lead
+              Add buyer
             </>
           )}
         </button>

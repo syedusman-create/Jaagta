@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import { Button } from '@/components/ui/button'
+import { MoreFilters } from '@/components/ui/more-filters'
 import {
     TASK_PRIORITIES,
     TASK_STATUSES,
@@ -59,6 +61,8 @@ export function TaskFilters({
         return `/dashboard/tasks?${params.toString()}`
     }
 
+    const active = [filters.status, filters.taskType, filters.priority, filters.assignedTo].filter((value) => value !== 'all').length
+
     const scopes: Array<{
         value: TaskListFilters['scope']
         label: string
@@ -87,7 +91,7 @@ export function TaskFilters({
                             scope: scope.value,
                         })}
                         className={[
-                            'rounded-md border px-3 py-1.5 text-sm transition-colors',
+                            'inline-flex h-10 items-center rounded-md border px-4 text-sm transition-colors',
                             filters.scope === scope.value
                                 ? 'border-brand-gold bg-brand-gold text-brand-navy font-semibold shadow-sm hover:bg-brand-gold-dark'
                                 : 'bg-background text-foreground hover:bg-muted',
@@ -98,23 +102,28 @@ export function TaskFilters({
                 ))}
             </div>
 
-            <form
-                method="get"
-                className="grid gap-3 md:grid-cols-2 lg:grid-cols-5"
-            >
-                <input
-                    name="q"
-                    defaultValue={filters.q}
-                    placeholder="Search tasks..."
-                    className="h-9 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
-                />
+            <form method="get" className="grid gap-3">
+                {filters.scope !== 'all' ? <input type="hidden" name="scope" value={filters.scope} /> : null}
+                <div className="flex gap-2">
+                    <input
+                        type="search"
+                        name="q"
+                        aria-label="Search tasks"
+                        defaultValue={filters.q}
+                        placeholder="Search tasks"
+                        className="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                    />
+                    <Button type="submit" size="lg">Search</Button>
+                </div>
 
+                <MoreFilters active={active} className="grid-cols-2 lg:grid-cols-4">
                 <select
                     name="status"
+                    aria-label="Any status"
                     defaultValue={filters.status}
-                    className="h-9 rounded-md border bg-background px-3 text-sm"
+                    className="h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm"
                 >
-                    <option value="all">All statuses</option>
+                    <option value="all">Any status</option>
 
                     {TASK_STATUSES.map((status) => (
                         <option
@@ -128,10 +137,11 @@ export function TaskFilters({
 
                 <select
                     name="taskType"
+                    aria-label="Any kind"
                     defaultValue={filters.taskType}
-                    className="h-9 rounded-md border bg-background px-3 text-sm"
+                    className="h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm"
                 >
-                    <option value="all">All task types</option>
+                    <option value="all">Any kind</option>
 
                     {TASK_TYPES.map((type) => (
                         <option
@@ -145,10 +155,11 @@ export function TaskFilters({
 
                 <select
                     name="priority"
+                    aria-label="Any priority"
                     defaultValue={filters.priority}
-                    className="h-9 rounded-md border bg-background px-3 text-sm"
+                    className="h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm"
                 >
-                    <option value="all">All priorities</option>
+                    <option value="all">Any priority</option>
 
                     {TASK_PRIORITIES.map((priority) => (
                         <option
@@ -162,11 +173,12 @@ export function TaskFilters({
 
                 <select
                     name="assignedTo"
+                    aria-label="Everyone"
                     defaultValue={filters.assignedTo}
-                    className="h-9 rounded-md border bg-background px-3 text-sm"
+                    className="h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm"
                 >
                     <option value="all">
-                        All assignees
+                        Everyone
                     </option>
 
                     {users.map((user) => (
@@ -179,21 +191,13 @@ export function TaskFilters({
                     ))}
                 </select>
 
-                <div className="flex gap-2 md:col-span-2 lg:col-span-5">
-                    <button
-                        type="submit"
-                        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-                    >
-                        Apply filters
-                    </button>
+                </MoreFilters>
 
-                    <Link
-                        href="/dashboard/tasks"
-                        className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
-                    >
-                        Reset
+                {active || filters.q ? (
+                    <Link href="/dashboard/tasks" className="justify-self-start text-sm font-medium underline underline-offset-4">
+                        Clear filters
                     </Link>
-                </div>
+                ) : null}
             </form>
         </div>
     )

@@ -257,7 +257,7 @@ export async function createConfiguration(
 
     return {
       ok: true,
-      message: 'Configuration created successfully.',
+      message: 'Home type added.',
       configurationId: data.id,
     }
   } catch (error) {
@@ -266,7 +266,7 @@ export async function createConfiguration(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to create configuration.',
+          : 'The home type couldn’t be added.',
     }
   }
 }
@@ -413,7 +413,7 @@ export async function updateConfiguration(
 
     return {
       ok: true,
-      message: 'Configuration updated successfully.',
+      message: 'Home type saved.',
       configurationId,
     }
   } catch (error) {
@@ -422,7 +422,7 @@ export async function updateConfiguration(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to update configuration.',
+          : 'The home type couldn’t be saved.',
     }
   }
 }
@@ -453,7 +453,7 @@ export async function deleteConfiguration(
       return {
         ok: false,
         message:
-          'This configuration cannot be deleted because units are linked to it.',
+          'This home type has homes in it, so it can’t be deleted.',
       }
     }
 
@@ -482,7 +482,7 @@ export async function deleteConfiguration(
 
     return {
       ok: true,
-      message: 'Configuration deleted successfully.',
+      message: 'Home type deleted.',
     }
   } catch (error) {
     return {
@@ -490,7 +490,7 @@ export async function deleteConfiguration(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to delete configuration.',
+          : 'The home type couldn’t be deleted.',
     }
   }
 }

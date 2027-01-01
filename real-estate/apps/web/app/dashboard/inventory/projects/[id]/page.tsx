@@ -138,7 +138,7 @@ export default async function ProjectPage({
           href={`/dashboard/inventory?project=${id}`}
           className="inline-flex h-9 items-center justify-center rounded-md border px-4 text-sm font-medium hover:bg-muted"
         >
-          View project inventory
+          See its homes
         </Link>
       </div>
 

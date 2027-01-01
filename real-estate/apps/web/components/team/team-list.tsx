@@ -30,7 +30,7 @@ export function TeamList({
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card">
-      <div className="hidden border-b px-5 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground md:grid md:grid-cols-[2fr_1.2fr_1fr_1fr_80px] md:gap-4">
+      <div className="hidden border-b px-5 py-3 text-sm text-muted-foreground md:grid md:grid-cols-[2fr_1.2fr_1fr_1fr_80px] md:gap-4">
         <div>Name</div>
         <div>Contact</div>
         <div>Role</div>

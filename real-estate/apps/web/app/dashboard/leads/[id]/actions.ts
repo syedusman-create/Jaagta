@@ -113,7 +113,7 @@ export async function updateLead(
     if (!leadId) {
       return {
         ok: false,
-        message: 'Lead reference is missing.',
+        message: 'The buyer is missing. Reload the page.',
       }
     }
 
@@ -123,7 +123,7 @@ export async function updateLead(
     ) {
       return {
         ok: false,
-        message: 'Lead values are invalid.',
+        message: 'Some of these details aren’t valid.',
       }
     }
 
@@ -137,7 +137,7 @@ export async function updateLead(
     if (leadError || !lead) {
       return {
         ok: false,
-        message: 'Lead not found or not accessible.',
+        message: 'This buyer doesn’t exist, or isn’t yours to open.',
       }
     }
 
@@ -175,7 +175,7 @@ export async function updateLead(
 
     return {
       ok: true,
-      message: 'Lead details saved.',
+      message: 'Buyer saved.',
     }
   } catch (error) {
     return {
@@ -183,7 +183,7 @@ export async function updateLead(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to save lead.',
+          : 'The buyer couldn’t be saved.',
     }
   }
 }
@@ -208,7 +208,7 @@ export async function updateRequirement(
     if (!leadId) {
       return {
         ok: false,
-        message: 'Lead reference is missing.',
+        message: 'The buyer is missing. Reload the page.',
       }
     }
 
@@ -311,7 +311,7 @@ export async function updateRequirement(
       return {
         ok: false,
         message:
-          'Lead not found or not accessible.',
+          'This buyer doesn’t exist, or isn’t yours to open.',
       }
     }
 
@@ -328,7 +328,7 @@ export async function updateRequirement(
         return {
           ok: false,
           message:
-            'You can only edit requirements for leads assigned to you.',
+            'You can only change buyers assigned to you.',
         }
       }
     }
@@ -458,7 +458,7 @@ export async function reassignLead(
 
     return {
       ok: true,
-      message: 'Lead reassigned successfully.',
+      message: 'Buyer moved to the new person.',
     }
   } catch (error) {
     return {
@@ -466,7 +466,7 @@ export async function reassignLead(
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to reassign lead.',
+          : 'The buyer couldn’t be moved.',
     }
   }
 }
@@ -477,7 +477,7 @@ export async function refreshRecommendations(
   const { backend } = await currentUser()
 
   if (!leadId) {
-    throw new Error('Lead reference is missing.')
+    throw new Error('The buyer is missing. Reload the page.')
   }
 
   const { data: lead, error: leadError } =
@@ -489,7 +489,7 @@ export async function refreshRecommendations(
 
   if (leadError || !lead) {
     throw new Error(
-      'Lead not found or not accessible.',
+      'This buyer doesn’t exist, or isn’t yours to open.',
     )
   }
 

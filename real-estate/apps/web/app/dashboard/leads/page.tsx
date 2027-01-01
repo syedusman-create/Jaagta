@@ -1,6 +1,8 @@
 import Link from 'next/link'
-import { Plus, Users } from 'lucide-react'
+import { redirect } from 'next/navigation'
+import { Plus } from 'lucide-react'
 
+import { buttonVariants } from '@/components/ui/button'
 import LeadFilters from '@/components/leads/lead-filters'
 import LeadList from '@/components/leads/lead-list'
 import { createClient } from '@/lib/backend/server'
@@ -20,7 +22,7 @@ type LeadsPageProps = {
 }
 
 export const metadata = {
-  title: 'Leads',
+  title: 'Buyers',
 }
 
 function parseTemperature(
@@ -84,30 +86,8 @@ export default async function LeadsPage({
     error: claimsError,
   } = await backend.auth.getClaims()
 
-  if (
-    claimsError ||
-    !claimsData?.claims?.sub
-  ) {
-    return (
-      <div className="space-y-7">
-        <header className="flex items-start gap-4">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold-dark">
-            <Users className="size-5" />
-          </div>
-
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Leads
-            </h1>
-
-            <p className="mt-2 text-sm text-muted-foreground">
-              Authentication is required to view leads.
-            </p>
-          </div>
-        </header>
-      </div>
-    )
-  }
+  if (claimsError) throw claimsError
+  if (!claimsData?.claims?.sub) redirect('/login')
 
   const userId =
     claimsData.claims.sub
@@ -125,30 +105,7 @@ export default async function LeadsPage({
 
   if (currentUserError) throw new Error(currentUserError.message)
 
-  if (
-    !currentUser ||
-    currentUser.is_active === false
-  ) {
-    return (
-      <div className="space-y-7">
-        <header className="flex items-start gap-4">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold-dark">
-            <Users className="size-5" />
-          </div>
-
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Leads
-            </h1>
-
-            <p className="mt-2 text-sm text-muted-foreground">
-              Your CRM user profile could not be loaded.
-            </p>
-          </div>
-        </header>
-      </div>
-    )
-  }
+  if (!currentUser || currentUser.is_active === false) redirect('/unauthorized')
 
   /*
    * lead_dashboard exposes tenant_id, so resolve the tenant UUID
@@ -168,27 +125,7 @@ export default async function LeadsPage({
 
   if (tenantError) throw new Error(tenantError.message)
 
-  if (!tenant) {
-    return (
-      <div className="space-y-7">
-        <header className="flex items-start gap-4">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold-dark">
-            <Users className="size-5" />
-          </div>
-
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Leads
-            </h1>
-
-            <p className="mt-2 text-sm text-muted-foreground">
-              The current tenant could not be resolved.
-            </p>
-          </div>
-        </header>
-      </div>
-    )
-  }
+  if (!tenant) throw new Error('This agency could not be found.')
 
   const tenantId = tenant.id as string
 
@@ -214,7 +151,7 @@ export default async function LeadsPage({
 
   if (search) {
     const escapedSearch =
-      search.replace(/[%_]/g, '\\$&')
+      search.replace(/[,()\\]/g, ' ').replace(/[%_]/g, '\\$&')
 
     query = query.or(
       [
@@ -247,31 +184,7 @@ export default async function LeadsPage({
     initialTo,
   )
 
-  if (leadsError) {
-    return (
-      <div className="space-y-7">
-        <header className="flex items-start gap-4">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold-dark">
-            <Users className="size-5" />
-          </div>
-
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Leads
-            </h1>
-
-            <p className="mt-2 text-sm text-destructive">
-              Unable to load leads.
-            </p>
-
-            <p className="mt-1 text-xs text-muted-foreground">
-              {leadsError.message}
-            </p>
-          </div>
-        </header>
-      </div>
-    )
-  }
+  if (leadsError) throw new Error(leadsError.message)
 
   const total = count ?? 0
 
@@ -303,27 +216,7 @@ export default async function LeadsPage({
       error: correctedError,
     } = await query.range(from, to)
 
-    if (correctedError) {
-      return (
-        <div className="space-y-7">
-          <header className="flex items-start gap-4">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold-dark">
-              <Users className="size-5" />
-            </div>
-
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                Leads
-              </h1>
-
-              <p className="mt-2 text-sm text-destructive">
-                Unable to load leads.
-              </p>
-            </div>
-          </header>
-        </div>
-      )
-    }
+    if (correctedError) throw new Error(correctedError.message)
 
     leads = correctedLeads ?? []
   }
@@ -332,35 +225,14 @@ export default async function LeadsPage({
     leads as LeadListItem[]
 
   return (
-    <div className="space-y-7">
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-start gap-4">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold-dark">
-            <Users className="size-5" />
-          </div>
-
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">
-              Sales workspace
-            </p>
-
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Leads
-            </h1>
-
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Manage prospects, follow-ups, qualification, and lead
-              ownership from one workspace.
-            </p>
-          </div>
+    <div className="space-y-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Buyers</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Everyone looking to buy or rent, whoever has changed last first.</p>
         </div>
-
-        <Link
-          href="/dashboard/leads/new"
-          className="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-action px-3 text-sm font-semibold text-action-foreground shadow-sm transition-colors hover:bg-action-hover"
-        >
-          <Plus className="mr-2 size-4" />
-          Create lead
+        <Link href="/dashboard/leads/new" className={buttonVariants()}>
+          <Plus aria-hidden="true" /> Add a buyer
         </Link>
       </header>
 

@@ -63,19 +63,18 @@ export function ConfigurationEditor({
       <div>
         <h2 className="text-lg font-semibold">
           {configuration
-            ? 'Edit configuration'
-            : 'Add configuration'}
+            ? 'Edit home type'
+            : 'Add a home type'}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Define the inventory specification and pricing
-          range for this configuration.
+          The size and price range buyers see for this home type.
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <label className="space-y-1.5 text-sm">
           <span className="font-medium">
-            Configuration name
+            Name of the home type
           </span>
           <input
             name="configuration_name"
@@ -284,7 +283,7 @@ export function ConfigurationEditor({
 
         <label className="space-y-1.5 text-sm">
           <span className="font-medium">
-            Available units
+            Homes available
           </span>
           <input
             name="total_available_units"
@@ -307,8 +306,8 @@ export function ConfigurationEditor({
           {pending
             ? 'Saving...'
             : configuration
-              ? 'Save configuration'
-              : 'Create configuration'}
+              ? 'Save home type'
+              : 'Add home type'}
         </button>
 
         <Link

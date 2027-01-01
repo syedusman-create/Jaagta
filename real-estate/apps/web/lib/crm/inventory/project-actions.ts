@@ -91,7 +91,7 @@ function getProjectEnums(formData: FormData) {
     )
   ) {
     return {
-      error: 'Invalid property category.',
+      error: 'Choose a category.',
     } as const
   }
 
@@ -101,7 +101,7 @@ function getProjectEnums(formData: FormData) {
     )
   ) {
     return {
-      error: 'Invalid property type.',
+      error: 'Choose a kind.',
     } as const
   }
 

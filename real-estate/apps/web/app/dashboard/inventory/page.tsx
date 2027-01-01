@@ -379,7 +379,7 @@ export default async function InventoryPage({
 
       {projectsBySize.length ? <ProjectSection projects={projectsBySize} /> : null}
 
-      <h2 className="text-lg font-semibold">Units</h2>
+      <h2 className="text-lg font-semibold">Single homes</h2>
 
       <InventoryMetrics
         metrics={metrics}
@@ -392,7 +392,7 @@ export default async function InventoryPage({
             <span className="font-medium text-foreground">
               {items.length}
             </span>{' '}
-            of {units.length} units
+            of {units.length} homes
           </p>
         </div>
 

@@ -23,12 +23,12 @@ export function InventoryMatrix({
     return (
       <div className="rounded-lg border bg-card p-10 text-center">
         <h2 className="text-lg font-semibold">
-          No inventory found
+          No homes found
         </h2>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          Adjust the filters or add a property
-          to see the inventory matrix.
+          Change the filters or add a home
+          to see them floor by floor.
         </p>
       </div>
     )
@@ -90,12 +90,12 @@ export function InventoryMatrix({
                   total + row.units.length,
                 0,
               )}{' '}
-              units
+              homes
             </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <div className="min-w-[760px] p-4">
+          <div>
+            <div className="p-4">
               {tower.rows.map((row) => (
                 <div
                   key={
@@ -103,7 +103,7 @@ export function InventoryMatrix({
                       ? 'unassigned'
                       : row.floor
                   }
-                  className="grid grid-cols-[100px_minmax(0,1fr)] border-b last:border-b-0"
+                  className="grid grid-cols-[72px_minmax(0,1fr)] sm:grid-cols-[100px_minmax(0,1fr)] border-b last:border-b-0"
                 >
                   <div className="flex items-start border-r px-3 py-3 text-xs font-medium text-muted-foreground">
                     {row.label}

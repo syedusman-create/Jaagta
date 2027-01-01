@@ -38,7 +38,7 @@ export default function LeadNextActions({
       <CardContent>
         {!pending.length ? (
           <p className="text-sm text-muted-foreground">
-            No pending actions for this lead.
+            Nothing planned. Add a task so this buyer isn’t forgotten.
           </p>
         ) : (
           <div className="space-y-3">

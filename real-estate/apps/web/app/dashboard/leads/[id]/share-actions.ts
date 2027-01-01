@@ -72,7 +72,7 @@ export async function shareMatchedProperties(
   if (!leadId) {
     return {
       ok: false,
-      message: 'Lead reference is missing.',
+      message: 'The buyer is missing. Reload the page.',
     }
   }
 
@@ -89,7 +89,7 @@ export async function shareMatchedProperties(
     return {
       ok: false,
       message:
-        'Select at least one property to share.',
+        'Choose at least one home to send.',
     }
   }
 
@@ -106,7 +106,7 @@ export async function shareMatchedProperties(
     return {
       ok: false,
       message:
-        'Lead not found or not accessible.',
+        'This buyer doesn’t exist, or isn’t yours to open.',
     }
   }
 
@@ -123,7 +123,7 @@ export async function shareMatchedProperties(
       return {
         ok: false,
         message:
-          'You can only share properties for leads assigned to you.',
+          'You can only send homes to buyers assigned to you.',
       }
     }
   }
@@ -159,7 +159,7 @@ export async function shareMatchedProperties(
   if (!parsed.length) {
     return {
       ok: false,
-      message: 'Selected properties are invalid.',
+      message: 'The homes you chose couldn’t be read. Reload the page.',
     }
   }
 
@@ -338,7 +338,7 @@ export async function shareMatchedProperties(
     return {
       ok: false,
       message:
-        'None of the selected properties are currently shareable.',
+        'None of the homes you chose is available now.',
     }
   }
 
@@ -349,7 +349,7 @@ export async function shareMatchedProperties(
     return {
       ok: false,
       message:
-        'This lead has no primary phone number.',
+        'This buyer has no phone number.',
     }
   }
 

@@ -30,10 +30,10 @@ export type NavigationGroup = {
 
 const NAVIGATION: { label: string; items: (NavigationItem & { permission: CrmPermission })[] }[] = [
   {
-    label: 'Workspace',
+    label: 'Every day',
     items: [
       {
-        label: 'Overview',
+        label: 'Today',
         href: '/dashboard',
         icon: 'dashboard',
         permission: 'dashboard.view',
@@ -51,13 +51,13 @@ const NAVIGATION: { label: string; items: (NavigationItem & { permission: CrmPer
         permission: 'leads.view',
       },
       {
-        label: 'Leads',
+        label: 'Buyers',
         href: '/dashboard/leads',
         icon: 'leads',
         permission: 'leads.view',
       },
       {
-        label: 'Opportunities',
+        label: 'Sales',
         href: '/dashboard/deals',
         icon: 'deals',
         permission: 'deals.view',
@@ -77,10 +77,10 @@ const NAVIGATION: { label: string; items: (NavigationItem & { permission: CrmPer
     ],
   },
   {
-    label: 'Sales',
+    label: 'What you sell',
     items: [
       {
-        label: 'Inventory',
+        label: 'Homes',
         href: '/dashboard/inventory',
         icon: 'inventory',
         permission: 'inventory.view',
@@ -94,7 +94,7 @@ const NAVIGATION: { label: string; items: (NavigationItem & { permission: CrmPer
     ],
   },
   {
-    label: 'Management',
+    label: 'Your agency',
     items: [
       {
         label: 'Reports',

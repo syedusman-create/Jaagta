@@ -65,7 +65,6 @@ export default function NavItem({
     <Link
       href={href}
       aria-current={isActive ? 'page' : undefined}
-      title={label}
       className={[
         'group/nav-item relative mx-2 flex min-h-10',
         'items-center gap-3 rounded-xl',
@@ -107,18 +106,7 @@ export default function NavItem({
         />
       ) : null}
 
-      <span
-        className={[
-          'min-w-0 truncate',
-          'md:opacity-0 md:-translate-x-2',
-          'transition-[opacity,transform] duration-200 ease-out',
-          'md:group-hover/sidebar:translate-x-0',
-          'md:group-hover/sidebar:opacity-100',
-          'whitespace-nowrap',
-        ].join(' ')}
-      >
-        {label}
-      </span>
+      <span className="min-w-0 truncate">{label}</span>
     </Link>
   )
 }

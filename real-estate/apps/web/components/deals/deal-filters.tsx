@@ -3,13 +3,13 @@ import { Input } from '@/components/ui/input'
 
 export function DealFilters({ query, status }: { query: string; status: string }) {
   return (
-    <form method="get" className="panel flex flex-wrap items-end gap-3">
-      <label className="min-w-48 flex-1 space-y-2">
+    <form method="get" className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
+      <label className="min-w-48 flex-1 space-y-1.5">
         <span className="text-sm font-medium">Search</span>
-        <Input name="q" defaultValue={query} placeholder="Buyer's name" />
+        <Input name="q" defaultValue={query} placeholder="Buyer's name" className="h-10" />
       </label>
-      <label className="w-full space-y-2 sm:w-44">
-        <span className="text-sm font-medium">Show</span>
+      <label className="space-y-1.5">
+        <span className="block text-sm font-medium">Show</span>
         <select key={status} name="status" defaultValue={status} className="h-10 rounded-md border bg-background px-3 text-sm">
           <option value="all">All</option>
           <option value="open">Open</option>

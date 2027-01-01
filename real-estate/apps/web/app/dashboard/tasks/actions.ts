@@ -45,7 +45,7 @@ async function getCurrentProfile() {
   }
 
   if (!profile || !profile.is_active) {
-    throw new Error('Active CRM profile not found.')
+    throw new Error('Your account couldn’t be found.')
   }
 
   return {
